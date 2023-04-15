@@ -1,0 +1,134 @@
+/********* Includes ********/
+#include "mainwindow.h"
+#include "ui_mainwindow.h"
+#include "QMessageBox"
+#include "QDate"
+#include "string.h"
+
+/********* Defines ********/
+#define MIN_YEAR (2000)
+#define MAX_DAYS_IN_MONTH (31)
+
+
+/********* Attributes ********/
+const QStringList MONTH_NAMES_EN = {
+    "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
+};
+
+MainWindow::MainWindow(QWidget *parent)
+    : QMainWindow(parent)
+    , ui(new Ui::MainWindow)
+{
+
+    ui->setupUi(this);
+    this->setMinimumWidth(this->width());
+    this->setMinimumHeight(this->height());
+    ui->menubar->setMinimumWidth(this->width());
+    this->setWindowTitle("Billing for smol companies");
+
+    connect(ui->actionAbout, SIGNAL(triggered()), this, SLOT(about()));
+    connect(ui->actionHow_to_use, SIGNAL(triggered()), this, SLOT(how_to_use()));
+
+    init();
+}
+
+MainWindow::~MainWindow()
+{
+    delete ui;
+}
+
+void MainWindow::init(void)
+{
+    // Initialize correct year and month
+    ui->lineEdit_year->setText(QString::number(QDate::currentDate().year()));
+    ui->lineEdit_Month->setText(MONTH_NAMES_EN.at((QDate::currentDate().month() - 1)));
+
+    // init years
+    sYear = ui->lineEdit_year->text();
+    strDataJson.u16Year = (uint16_t)sYear.toInt();
+
+    // init month
+    strDataJson.sMonth = ui->lineEdit_Month->text();
+
+    //init workdays
+    sWorkDays = ui->lineEdit_WorkDays->text();
+    strDataJson.u8WorkDays = sWorkDays.toInt();
+
+    // init TJM
+    sTJM = ui->lineEdit_TJM->text();
+    strDataJson.u16TJM = sTJM.toInt();
+}
+
+void MainWindow::on_lineEdit_year_editingFinished()
+{
+    sYear = ui->lineEdit_year->text();
+    strDataJson.u16Year = sYear.toInt();
+}
+
+void MainWindow::on_lineEdit_Month_editingFinished()
+{
+    strDataJson.sMonth = ui->lineEdit_Month->text();
+}
+
+void MainWindow::on_lineEdit_WorkDays_editingFinished()
+{
+    sWorkDays = ui->lineEdit_WorkDays->text();
+    strDataJson.u8WorkDays = sWorkDays.toInt();
+}
+
+void MainWindow::on_lineEdit_TJM_editingFinished()
+{
+    sTJM = ui->lineEdit_TJM->text();
+    strDataJson.u16TJM = sTJM.toInt();
+}
+
+bool MainWindow::verifyData(void)
+{
+    bool _bResult = true;
+
+    // Check the year
+    if(strDataJson.u16Year <= MIN_YEAR)
+    {
+        _bResult = false;
+    }
+    else if(strDataJson.u16Year > QDate::currentDate().year())
+    {
+        _bResult = false;
+    }
+
+    // Check the month
+    if(MONTH_NAMES_EN.contains(strDataJson.sMonth, Qt::CaseInsensitive) == false)
+    {
+        _bResult = false;
+    }
+
+    // Check number of work days
+    if(strDataJson.u8WorkDays > MAX_DAYS_IN_MONTH)
+    {
+        _bResult = false;
+    }
+
+    return _bResult;
+}
+
+void MainWindow::on_setData_button_released()
+{
+    if(verifyData())
+    {
+        oParseJson.setData(strDataJson);
+    }
+    else
+    {
+        QMessageBox::warning(this, "Données incohérentes", "Fin frérot fais un effort");
+    }
+}
+
+void MainWindow::about(void)
+{
+    QMessageBox::about(this, "About ...", "Outils de génération de facture et Excel pour les AE\n\nAlek's Company using only\n\nCopyright 2022, Nomu's production\n\nThe program is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.");
+}
+
+void MainWindow::how_to_use(void)
+{
+    QMessageBox::information(this, "How to use", "Pas d'idée encore ?");
+}

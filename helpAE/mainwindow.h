@@ -1,0 +1,48 @@
+#ifndef MAINWINDOW_H
+#define MAINWINDOW_H
+
+#include <QMainWindow>
+#include <qstring.h>
+#include "parsejson.h"
+
+QT_BEGIN_NAMESPACE
+namespace Ui { class MainWindow; }
+QT_END_NAMESPACE
+
+class MainWindow : public QMainWindow
+{
+    Q_OBJECT
+
+public:
+    MainWindow(QWidget *parent = nullptr);
+    ~MainWindow();
+
+private slots:
+
+    void on_lineEdit_year_editingFinished();
+
+    void on_lineEdit_Month_editingFinished();
+
+    void on_lineEdit_WorkDays_editingFinished();
+
+    void on_lineEdit_TJM_editingFinished();
+
+    void on_setData_button_released();
+
+    void about(void);
+    void how_to_use(void);
+
+private:
+    bool verifyData(void);
+    void init(void);
+
+    Ui::MainWindow *ui;
+
+    parseJson oParseJson;
+
+    QString sYear;
+    QString sWorkDays;
+    QString sTJM;
+    sDataForJson strDataJson;
+};
+#endif // MAINWINDOW_H
