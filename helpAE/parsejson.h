@@ -10,10 +10,13 @@
 
 /****** Defines *******/
 // Define constants for JSON keys
+#define KEY_ANNEE "Année"
 #define KEY_YEAR "year"
 #define KEY_YEARS "years"
+#define KEY_MOIS "Mois"
 #define KEY_MONTHS "months"
 #define KEY_MONTH "month"
+#define KEY_JOURTRAVAILLES "Jour(s) travaillé(s)"
 #define KEY_WORKDAYS "workdays"
 #define KEY_TJM "TJM"
 
@@ -22,7 +25,7 @@ typedef struct
 {
     uint16_t u16Year;
     QString sMonth;
-    uint8_t u8WorkDays;
+    double dWorkDays;
     uint16_t u16TJM;
 }sDataForJson;
 

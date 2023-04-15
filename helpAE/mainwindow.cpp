@@ -8,6 +8,7 @@
 /********* Defines ********/
 #define MIN_YEAR (2000)
 #define MAX_DAYS_IN_MONTH (31)
+#define MIN_DAYS_IN_MONTH (0)
 
 
 /********* Attributes ********/
@@ -52,7 +53,7 @@ void MainWindow::init(void)
 
     //init workdays
     sWorkDays = ui->lineEdit_WorkDays->text();
-    strDataJson.u8WorkDays = sWorkDays.toInt();
+    strDataJson.dWorkDays = sWorkDays.toDouble();
 
     // init TJM
     sTJM = ui->lineEdit_TJM->text();
@@ -73,7 +74,7 @@ void MainWindow::on_lineEdit_Month_editingFinished()
 void MainWindow::on_lineEdit_WorkDays_editingFinished()
 {
     sWorkDays = ui->lineEdit_WorkDays->text();
-    strDataJson.u8WorkDays = sWorkDays.toInt();
+    strDataJson.dWorkDays = sWorkDays.toDouble();
 }
 
 void MainWindow::on_lineEdit_TJM_editingFinished()
@@ -103,7 +104,11 @@ bool MainWindow::verifyData(void)
     }
 
     // Check number of work days
-    if(strDataJson.u8WorkDays > MAX_DAYS_IN_MONTH)
+    if(strDataJson.dWorkDays > MAX_DAYS_IN_MONTH)
+    {
+        _bResult = false;
+    }
+    else if(strDataJson.dWorkDays <= MIN_DAYS_IN_MONTH)
     {
         _bResult = false;
     }

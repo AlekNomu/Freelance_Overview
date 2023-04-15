@@ -5,6 +5,7 @@
 #include <QJsonValue>
 #include <QJsonParseError>
 #include "parsejson.h"
+#include "QDir"
 #include "xlsxdocument.h"
 #include "xlsxchartsheet.h"
 #include "xlsxcellrange.h"
@@ -13,11 +14,12 @@
 #include "xlsxworkbook.h"
 using namespace QXlsx;
 
-const QString sFilePath = "F:/Code/helpAE_APP/helpAE/test.json";
-
 convertToExcel::convertToExcel()
 {
     // Init variables here
+    QDir currentDir = QDir::current();
+    QString sCurrentPath = currentDir.absolutePath();
+    QString sFilePath = sCurrentPath + "/" + "information_AE.json";
     jsonFile.setFileName(sFilePath);
 }
 
@@ -39,7 +41,7 @@ bool convertToExcel::convert(void)
 
     uint16_t _u16Year = 0;
     QString _sMonth = NULL;
-    uint8_t _u8Workdays = 0;
+    float _dWorkdays = 0;
     uint16_t _u16TJM = 0;
 
     QXlsx::Document excel;
@@ -93,11 +95,13 @@ bool convertToExcel::convert(void)
         monthsArray = yearObj[KEY_MONTHS].toArray();
 
         // Écrire l'année dans le fichier Excel
-        excel.write(_u16Row, _u16Col, "Année");
-        excel.write(_u16Row, (_u16Col + 1), _u16Year);
+        excel.write(_u16Row, _u16Col, KEY_ANNEE);
+        excel.write(_u16Row, (_u16Col + 1), "-");
+        excel.write(_u16Row, (_u16Col + 2), "-");
+        excel.write(_u16Row, (_u16Col + 3), _u16Year);
 
-        // Incrémenter le numéro de ligne pour écrire la prochaine ligne
-        _u16Row++;
+        // Increment the number line for next iteration
+        _u16Row += 2;
 
         // Check all months
         foreach(const QJsonValue &monthValue, monthsArray)
@@ -118,20 +122,28 @@ bool convertToExcel::convert(void)
 
             _sMonth = monthObj[KEY_MONTH].toString();
             _u16TJM = monthObj[KEY_TJM].toInt();
-            _u8Workdays = monthObj[KEY_WORKDAYS].toInt();
+            _dWorkdays = monthObj[KEY_WORKDAYS].toDouble();
 
-            // Utiliser les valeurs pour générer les données de la feuille Excel
-            // Vous pouvez utiliser une bibliothèque de génération Excel, comme QtXlsxWriter ou SimpleXlsxWriter, pour écrire les données dans un fichier Excel.
-            excel.write(_u16Row, _u16Col, _sMonth);
+            // Write data into the xlsx file
+            excel.write(_u16Row, _u16Col, KEY_MOIS);
+            excel.write(_u16Row, (_u16Col + 1), _sMonth);
+            _u16Row ++;
+            excel.write(_u16Row, _u16Col, KEY_TJM);
             excel.write(_u16Row, (_u16Col + 1), _u16TJM);
-            excel.write(_u16Row, (_u16Col + 2), _u8Workdays);
+            _u16Row ++;
+            excel.write(_u16Row, _u16Col, KEY_JOURTRAVAILLES);
+            excel.write(_u16Row, (_u16Col + 1), _dWorkdays);
 
-            // Incrémenter le numéro de ligne pour écrire la prochaine ligne
-            _u16Row++;
+            // Increment the number line for next iteration
+            _u16Row += 2;
         }
     }
 
-    excel.saveAs("F:/Code/helpAE_APP/helpAE/fichier.xlsx");
+    // Create the path for the output file
+    QDir currentDir = QDir::current();
+    QString sCurrentPath = currentDir.absolutePath();
+    QString sFilePath = sCurrentPath + "/" + "information_AE.xlsx";
+    excel.saveAs(sFilePath);
     _bResult = true;
 
     return _bResult;
