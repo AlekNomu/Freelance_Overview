@@ -14,7 +14,7 @@
    <string>MainWindow</string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <widget class="QWidget" name="">
+   <widget class="QWidget" name="layoutWidget">
     <property name="geometry">
      <rect>
       <x>10</x>
@@ -149,6 +149,19 @@
       </widget>
      </item>
     </layout>
+   </widget>
+   <widget class="QPushButton" name="jsonToExcel_button">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>310</y>
+      <width>299</width>
+      <height>24</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Générer le fichier excel</string>
+    </property>
    </widget>
   </widget>
   <widget class="QMenuBar" name="menubar">

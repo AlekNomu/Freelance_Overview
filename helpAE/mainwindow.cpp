@@ -116,11 +116,17 @@ void MainWindow::on_setData_button_released()
     if(verifyData())
     {
         oParseJson.setData(strDataJson);
+        QMessageBox::information(this, "Succès", "Données sauvegardées avec succès !");
     }
     else
     {
         QMessageBox::warning(this, "Données incohérentes", "Fin frérot fais un effort");
     }
+}
+
+void MainWindow::on_jsonToExcel_button_released()
+{
+    oConvertToExcel.convert();
 }
 
 void MainWindow::about(void)

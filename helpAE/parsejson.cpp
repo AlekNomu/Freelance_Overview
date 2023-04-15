@@ -4,22 +4,13 @@
 #include <QJsonDocument>
 #include <QJsonValue>
 #include <QJsonParseError>
-#include <QFile>
-
-// Define constants for JSON keys
-#define KEY_YEAR "year"
-#define KEY_YEARS "years"
-#define KEY_MONTHS "months"
-#define KEY_MONTH "month"
-#define KEY_WORKDAYS "workdays"
-#define KEY_TJM "TJM"
 
 // Define constants for month names
 const QStringList MONTH_NAMES_EN = {
     "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
 };
 
-const QString sfilePath = "F:/Code/helpAE/test.json";
+const QString sfilePath = "F:/Code/helpAE_APP/helpAE/test.json";
 
 parseJson::parseJson()
 {
@@ -34,9 +25,12 @@ parseJson::~parseJson()
 
 void parseJson::setData(sDataForJson _strData)
 {
-    bool yearFound = false;
-    bool monthFound = false;
+    bool _bYearFound = false;
+    bool _bMonthFound = false;
     QJsonDocument _sExistingJson;
+    QJsonObject yearObject;
+    QJsonArray monthsArray;
+    QJsonObject monthObject;
 
     _sExistingJson = getJson();
 
@@ -44,64 +38,64 @@ void parseJson::setData(sDataForJson _strData)
     QJsonObject rootObject = _sExistingJson.object();
     QJsonArray yearsArray = rootObject[KEY_YEARS].toArray();
 
-    for (int i = 0; i < yearsArray.size(); i++)
+    for (uint32_t _i32I = 0; _i32I < yearsArray.size(); _i32I++)
     {
-        QJsonObject yearObject = yearsArray[i].toObject();
-        int year = yearObject[KEY_YEAR].toInt();
+        yearObject = yearsArray[_i32I].toObject();
+        uint16_t _u16Year = yearObject[KEY_YEAR].toInt();
 
-        if (year == _strData.u16Year)
+        if (_u16Year == _strData.u16Year)
         {
-            yearFound = true;
+            _bYearFound = true;
             QJsonArray monthsArray = yearObject[KEY_MONTHS].toArray();
 
-            for (int j = 0; j < monthsArray.size(); j++)
+            for (uint32_t _i32J = 0; _i32J < monthsArray.size(); _i32J++)
             {
-                QJsonObject monthObject = monthsArray[j].toObject();
+                monthObject = monthsArray[_i32J].toObject();
                 QString sMonth = monthObject[KEY_MONTH].toString();
 
-                if (sMonth == _strData.sMonth)
+                // If this is the same month & already contains TJM & Workdays
+                if (sMonth == _strData.sMonth &&
+                   (monthObject.contains(KEY_WORKDAYS) && monthObject.contains(KEY_TJM)))
                 {
-                    if (monthObject.contains(KEY_WORKDAYS) && monthObject.contains(KEY_TJM))
-                    {
                         // Update the existing month with new values
                         monthObject[KEY_WORKDAYS] = _strData.u8WorkDays;
                         monthObject[KEY_TJM] = QJsonValue(_strData.u16TJM);
-                        monthsArray[j] = monthObject;
+                        monthsArray[_i32J] = monthObject;
                         yearObject[KEY_MONTHS] = monthsArray;
-                        yearsArray[i] = yearObject;
-                        monthFound = true; // Marquer que le mois a été trouvé
+                        yearsArray[_i32I] = yearObject;
+
+                        // Month is found
+                        _bMonthFound = true;
                         break;
-                    }
                 }
             }
 
-            if (!monthFound)
+            if (!_bMonthFound)
             {
                 // Add the new values to the existing year
-                QJsonObject monthObject;
                 monthObject.insert(KEY_MONTH, QJsonValue(_strData.sMonth));
                 monthObject[KEY_WORKDAYS] = _strData.u8WorkDays;
                 monthObject[KEY_TJM] = QJsonValue(_strData.u16TJM);
                 monthsArray.append(monthObject);
+
                 yearObject[KEY_MONTHS] = monthsArray;
-                yearsArray[i] = yearObject;
+                yearsArray[_i32I] = yearObject;
             }
 
             break;
         }
     }
 
-    if (!yearFound)
+    if (!_bYearFound)
     {
         // Add a new year with the month and values
-        QJsonObject yearObject;
         yearObject[KEY_YEAR] = QJsonValue(_strData.u16Year);
-        QJsonArray monthsArray;
-        QJsonObject monthObject;
+
         monthObject.insert(KEY_MONTH, QJsonValue(_strData.sMonth));
         monthObject[KEY_WORKDAYS] = QJsonValue(_strData.u8WorkDays);
         monthObject[KEY_TJM] = QJsonValue(_strData.u16TJM);
         monthsArray.append(monthObject);
+
         yearObject[KEY_MONTHS] = monthsArray;
         yearsArray.append(yearObject);
     }

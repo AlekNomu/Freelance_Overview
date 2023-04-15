@@ -9,7 +9,13 @@
 #include <QFile>
 
 /****** Defines *******/
-
+// Define constants for JSON keys
+#define KEY_YEAR "year"
+#define KEY_YEARS "years"
+#define KEY_MONTHS "months"
+#define KEY_MONTH "month"
+#define KEY_WORKDAYS "workdays"
+#define KEY_TJM "TJM"
 
 /****** Structs *******/
 typedef struct
@@ -33,8 +39,8 @@ public:
 
 private:
     /****** Private functions *******/
-
     QJsonDocument getJson(void);
+
     /***** Private variables ******/
     QFile jsonFile;
 };

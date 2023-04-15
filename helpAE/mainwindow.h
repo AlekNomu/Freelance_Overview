@@ -4,6 +4,7 @@
 #include <QMainWindow>
 #include <qstring.h>
 #include "parsejson.h"
+#include "converttoexcel.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -32,6 +33,8 @@ private slots:
     void about(void);
     void how_to_use(void);
 
+    void on_jsonToExcel_button_released();
+
 private:
     bool verifyData(void);
     void init(void);
@@ -39,6 +42,7 @@ private:
     Ui::MainWindow *ui;
 
     parseJson oParseJson;
+    convertToExcel oConvertToExcel;
 
     QString sYear;
     QString sWorkDays;
