@@ -22,8 +22,6 @@ private slots:
 
     void on_lineEdit_year_editingFinished();
 
-    void on_lineEdit_Month_editingFinished();
-
     void on_lineEdit_WorkDays_editingFinished();
 
     void on_lineEdit_TJM_editingFinished();
@@ -34,6 +32,8 @@ private slots:
     void how_to_use(void);
 
     void on_jsonToExcel_button_released();
+
+    void on_comboBox_currentIndexChanged(int index);
 
 private:
     bool verifyData(void);

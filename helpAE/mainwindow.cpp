@@ -30,6 +30,12 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->actionAbout, SIGNAL(triggered()), this, SLOT(about()));
     connect(ui->actionHow_to_use, SIGNAL(triggered()), this, SLOT(how_to_use()));
 
+    // Init combobox text
+    for(uint8_t _u8I = 0; _u8I < MONTH_NAMES_EN.size(); _u8I++)
+    {
+        ui->comboBox->addItem(MONTH_NAMES_EN.at(_u8I));
+    }
+
     init();
 }
 
@@ -42,14 +48,14 @@ void MainWindow::init(void)
 {
     // Initialize correct year and month
     ui->lineEdit_year->setText(QString::number(QDate::currentDate().year()));
-    ui->lineEdit_Month->setText(MONTH_NAMES_EN.at((QDate::currentDate().month() - 1)));
+
+    // Init months, current month - 1 because our array starts at 0
+    ui->comboBox->setCurrentIndex((QDate::currentDate().month() - 1));
+    strDataJson.sMonth = ui->comboBox->currentText();
 
     // init years
     sYear = ui->lineEdit_year->text();
     strDataJson.u16Year = (uint16_t)sYear.toInt();
-
-    // init month
-    strDataJson.sMonth = ui->lineEdit_Month->text();
 
     //init workdays
     sWorkDays = ui->lineEdit_WorkDays->text();
@@ -66,11 +72,6 @@ void MainWindow::on_lineEdit_year_editingFinished()
     strDataJson.u16Year = sYear.toInt();
 }
 
-void MainWindow::on_lineEdit_Month_editingFinished()
-{
-    strDataJson.sMonth = ui->lineEdit_Month->text();
-}
-
 void MainWindow::on_lineEdit_WorkDays_editingFinished()
 {
     sWorkDays = ui->lineEdit_WorkDays->text();
@@ -81,6 +82,11 @@ void MainWindow::on_lineEdit_TJM_editingFinished()
 {
     sTJM = ui->lineEdit_TJM->text();
     strDataJson.u16TJM = sTJM.toInt();
+}
+
+void MainWindow::on_comboBox_currentIndexChanged(int index)
+{
+    strDataJson.sMonth = MONTH_NAMES_EN.at(index);
 }
 
 bool MainWindow::verifyData(void)
