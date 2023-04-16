@@ -39,6 +39,7 @@ MainWindow::MainWindow(QWidget *parent)
     for(uint8_t _u8I = 0; _u8I < MONTH_NAMES_EN.size(); _u8I++)
     {
         ui->comboBox->addItem(MONTH_NAMES_EN.at(_u8I));
+        ui->comboBoxPDF->addItem(MONTH_NAMES_EN.at(_u8I));
     }
 
     /* -------- Init of the excel msg box -------------- */
@@ -67,10 +68,13 @@ void MainWindow::init(void)
 {
     // Initialize correct year and month
     ui->lineEdit_year->setText(QString::number(QDate::currentDate().year()));
+    ui->lineEdit_yearPDF->setText(QString::number(QDate::currentDate().year()));
 
     // Init months, current month - 1 because our array starts at 0
     ui->comboBox->setCurrentIndex((QDate::currentDate().month() - 1));
     strDataJson.sMonth = ui->comboBox->currentText();
+
+    ui->comboBoxPDF->setCurrentIndex((QDate::currentDate().month() - 1));
 
     // init years
     sYear = ui->lineEdit_year->text();
@@ -183,6 +187,34 @@ void MainWindow::on_jsonToExcel_button_released()
         {
             // User has accepted the popup
         }
+    }
+}
+
+void MainWindow::on_BillingPDF_button_released()
+{
+    QString _sYearPDF;
+
+    _sYearPDF = ui->lineEdit_yearPDF->text();
+    // Call the function to do the PDF file
+    switch(oConvertToWord.getDataFromJson(_sYearPDF.toInt(), ui->comboBoxPDF->currentText()))
+    {
+        case E_ERROR_NO:
+            // Manage the others events
+            break;
+        case E_ERROR_JSON_WRONG:
+            QMessageBox::critical(this, "Erreur", "Le fichier n'existe pas.");
+            break;
+        case E_ERROR_NO_YEAR:
+            QMessageBox::critical(this, "Erreur", "Cette année n'a jamais été remplie.");
+            break;
+        case E_ERROR_NO_MONTH:
+            QMessageBox::critical(this, "Erreur", "Ce mois n'a jamais été rempli pour cette année là.");
+            break;
+        case E_ERROR_NO_DATA:
+            QMessageBox::critical(this, "Erreur", "Il n'y a pas de données pour ce mois-ci.");
+            break;
+        default:
+            break;
     }
 }
 

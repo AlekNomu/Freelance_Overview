@@ -6,6 +6,7 @@
 #include <qstring.h>
 #include "parsejson.h"
 #include "converttoexcel.h"
+#include "converttoword.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -36,6 +37,8 @@ private slots:
 
     void on_comboBox_currentIndexChanged(int index);
 
+    void on_BillingPDF_button_released();
+
 private:
     bool verifyData(void);
     void init(void);
@@ -49,6 +52,7 @@ private:
 
     parseJson oParseJson;
     convertToExcel oConvertToExcel;
+    convertToWord oConvertToWord;
 
     QString sYear;
     QString sWorkDays;

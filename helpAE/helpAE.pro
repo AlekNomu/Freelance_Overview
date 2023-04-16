@@ -12,12 +12,14 @@ include(third_party/qtxlsx/QXlsx/QXlsx.pri)
 
 SOURCES += \
     converttoexcel.cpp \
+    converttoword.cpp \
     main.cpp \
     mainwindow.cpp \
     parsejson.cpp
 
 HEADERS += \
     converttoexcel.h \
+    converttoword.h \
     mainwindow.h \
     parsejson.h
 
