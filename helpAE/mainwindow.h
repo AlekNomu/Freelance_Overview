@@ -2,6 +2,7 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QMessageBox>
 #include <qstring.h>
 #include "parsejson.h"
 #include "converttoexcel.h"
@@ -40,6 +41,11 @@ private:
     void init(void);
 
     Ui::MainWindow *ui;
+    // Excel message box variables
+    QMessageBox msgBoxExcel;
+    QPushButton * btnOptionOpenExcel;
+    QPushButton * btnOptionOKExcel;
+    QString sFilePathExcel;
 
     parseJson oParseJson;
     convertToExcel oConvertToExcel;

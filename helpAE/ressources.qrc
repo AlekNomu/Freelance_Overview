@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/icons">
+        <file>help_AE_icon.ico</file>
+    </qresource>
+</RCC>

@@ -1,9 +1,12 @@
 /********* Includes ********/
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
-#include "QMessageBox"
 #include "QDate"
 #include "string.h"
+#include <QDesktopServices>
+#include <QUrl>
+#include <QDir>
+#include <QIcon>
 
 /********* Defines ********/
 #define MIN_YEAR (2000)
@@ -26,6 +29,8 @@ MainWindow::MainWindow(QWidget *parent)
     this->setMinimumHeight(this->height());
     ui->menubar->setMinimumWidth(this->width());
     this->setWindowTitle("Billing for smol companies");
+    QIcon icon(":/icons/help_AE_icon.ico");
+    this->setWindowIcon(icon);
 
     connect(ui->actionAbout, SIGNAL(triggered()), this, SLOT(about()));
     connect(ui->actionHow_to_use, SIGNAL(triggered()), this, SLOT(how_to_use()));
@@ -35,6 +40,20 @@ MainWindow::MainWindow(QWidget *parent)
     {
         ui->comboBox->addItem(MONTH_NAMES_EN.at(_u8I));
     }
+
+    /* -------- Init of the excel msg box -------------- */
+    msgBoxExcel.setWindowTitle("Succès");
+    msgBoxExcel.setText("Voulez-vous ouvrir le fichier ?");
+
+    // Ajout de plusieurs boutons
+    btnOptionOpenExcel = msgBoxExcel.addButton("Oui", QMessageBox::YesRole);
+    btnOptionOKExcel = msgBoxExcel.addButton("Non", QMessageBox::NoRole);
+
+    // Create the path for the output file
+    QDir currentDir = QDir::current();
+    QString sCurrentPath = currentDir.absolutePath();
+    sFilePathExcel = sCurrentPath + "/" + "information_AE.xlsx";
+    /* -------- End of init of the excel msg box -------------- */
 
     init();
 }
@@ -137,7 +156,34 @@ void MainWindow::on_setData_button_released()
 
 void MainWindow::on_jsonToExcel_button_released()
 {
-    oConvertToExcel.convert();
+    // Verify is the data exists before
+    if(!oConvertToExcel.convert())
+    {
+        QMessageBox::critical(this, "Erreur", "Aucune information n'a été entrée auparavant.");
+    }
+    else
+    { // If it exists, propose the user to open the excel file
+        // Open the msgBox and wait an answer
+        msgBoxExcel.exec();
+
+        // Check which button is clicked
+        if (msgBoxExcel.clickedButton() == btnOptionOpenExcel)
+        {
+            // Open the excel file
+            if (QFile::exists(sFilePathExcel))
+            {
+                QDesktopServices::openUrl(QUrl::fromLocalFile(sFilePathExcel));
+            }
+            else
+            {
+                QMessageBox::critical(this, "Erreur", "Le fichier n'existe pas.");
+            }
+        }
+        else if (msgBoxExcel.clickedButton() == btnOptionOKExcel)
+        {
+            // User has accepted the popup
+        }
+    }
 }
 
 void MainWindow::about(void)
