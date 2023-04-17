@@ -6,6 +6,8 @@
 #include <QJsonParseError>
 #include "parsejson.h"
 #include "QDir"
+#include <QCoreApplication>
+#include <QProcess>
 
 convertToWord::convertToWord()
 {
@@ -13,9 +15,7 @@ convertToWord::convertToWord()
     u8WorkDays = 0;
 
     // Init variables here
-    QDir currentDir = QDir::current();
-    QString sCurrentPath = currentDir.absolutePath();
-    QString sFilePath = sCurrentPath + "/" + "information_AE.json";
+    QString sFilePath = QDir::current().absolutePath() + "/" + "information_AE.json";
     jsonFile.setFileName(sFilePath);
 }
 
@@ -110,7 +110,7 @@ uint8_t convertToWord::getDataFromJson(uint16_t _u16Year, QString sMonth)
             u8WorkDays = requestedMonthObj[KEY_WORKDAYS].toInt();
 
             // Use the data from the JSON
-
+            convert(u16TJM, u8WorkDays);
         }
         else
         { // No TJM & work days data
@@ -125,9 +125,41 @@ uint8_t convertToWord::getDataFromJson(uint16_t _u16Year, QString sMonth)
     return E_ERROR_NO;
 }
 
-bool convertToWord::convert(void)
+bool convertToWord::convert(uint16_t _u16TJM, uint8_t _u8WorkDays)
 {
     bool _bResult = false;
+    QString sourceFilePath = "F:/Code/helpAE_APP/helpAE/billing_template.docx";
+    QString destinationFilePath = QDir::current().absolutePath() + "/" + "billing1.docx";
+    QString pythonScript = "F:/Code/helpAE_APP/helpAE/convertWord.py";
+    QProcess process;
+    QStringList arguments;
+
+    arguments << pythonScript
+              << sourceFilePath
+              << "VAR1"
+              << "zozolil"//QString::number(_u16TJM)
+              << "VAR2"
+              << "cocolal"//QString::number(_u8WorkDays)
+              << destinationFilePath;
+
+    // Définir la commande d'exécution du processus // C:\Users\Alek\AppData\Local\Programs\Python\Python311\python.exe
+    process.start("python", arguments);
+
+    // Attendre que le processus se termine
+    process.waitForBytesWritten(-1);
+
+    if (process.error() != QProcess::UnknownError) {
+            qDebug() << "Erreur lors de l'exécution du processus : " << process.errorString();
+            // Gérer l'erreur ici
+        } else {
+            // Attendre que le processus se termine
+            process.waitForFinished(-1);
+            // Récupérer la sortie standard et d'erreur du processus (si nécessaire)
+            QString output = process.readAllStandardOutput();
+            QString error = process.readAllStandardError();
+
+            qDebug() << "toto" << output << error;
+        }
 
     return _bResult;
 }

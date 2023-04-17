@@ -14,6 +14,7 @@
 #define MIN_DAYS_IN_MONTH (0)
 
 
+// https://www.google.com/search?q=word+facture+ind%C3%A9pendant+micro+entrepreneur+developpeur&tbm=isch&ved=2ahUKEwiC2cautq7-AhVBokwKHeKYAqYQ2-cCegQIABAA&oq=word+facture+ind%C3%A9pendant+micro+entrepreneur+developpeur&gs_lcp=CgNpbWcQAzoECCMQJ1CAEVjJJWDbJmgAcAB4AIABL4gBgAaSAQIyMJgBAKABAaoBC2d3cy13aXotaW1nwAEB&sclient=img&ei=DO07ZIKjFcHEsgLisYqwCg&bih=937&biw=1920&rlz=1C1GCEA_enFR982FR982#imgrc=SKJ7r-Y-2u4O3M
 /********* Attributes ********/
 const QStringList MONTH_NAMES_EN = {
     "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
@@ -51,9 +52,7 @@ MainWindow::MainWindow(QWidget *parent)
     btnOptionOKExcel = msgBoxExcel.addButton("Non", QMessageBox::NoRole);
 
     // Create the path for the output file
-    QDir currentDir = QDir::current();
-    QString sCurrentPath = currentDir.absolutePath();
-    sFilePathExcel = sCurrentPath + "/" + "information_AE.xlsx";
+    sFilePathExcel = QDir::current().absolutePath() + "/" + "information_AE.xlsx";
     /* -------- End of init of the excel msg box -------------- */
 
     init();

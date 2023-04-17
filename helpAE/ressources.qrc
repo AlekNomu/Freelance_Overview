@@ -5,4 +5,7 @@
     <qresource prefix="/template">
         <file>billing_template.docx</file>
     </qresource>
+    <qresource prefix="/pyfiles">
+        <file>convertWord.py</file>
+    </qresource>
 </RCC>

@@ -17,9 +17,7 @@ using namespace QXlsx;
 convertToExcel::convertToExcel()
 {
     // Init variables here
-    QDir currentDir = QDir::current();
-    QString sCurrentPath = currentDir.absolutePath();
-    QString sFilePath = sCurrentPath + "/" + "information_AE.json";
+    QString sFilePath = QDir::current().absolutePath() + "/" + "information_AE.json";
     jsonFile.setFileName(sFilePath);
 }
 

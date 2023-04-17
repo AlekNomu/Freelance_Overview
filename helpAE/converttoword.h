@@ -33,7 +33,7 @@ public:
     uint8_t getDataFromJson(uint16_t _u16Year, QString sMonth);
 private:
     /****** Private functions *******/
-    bool convert(void);
+    bool convert(uint16_t _u16TJM, uint8_t _u8WorkDays);
 
     /***** Private variables ******/
     QFile jsonFile;
