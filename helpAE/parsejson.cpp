@@ -59,7 +59,8 @@ void parseJson::setData(sDataForJson _strData)
                 {
                         // Update the existing month with new values
                         monthObject[KEY_WORKDAYS] = _strData.dWorkDays;
-                        monthObject[KEY_TJM] = QJsonValue(_strData.u16TJM);
+                        monthObject[KEY_TJM] = _strData.u16TJM;
+                        monthObject[KEY_TOTAL] = _strData.dWorkDays * _strData.u16TJM;
                         monthsArray[_i32J] = monthObject;
                         yearObject[KEY_MONTHS] = monthsArray;
                         yearsArray[_i32I] = yearObject;
@@ -75,7 +76,8 @@ void parseJson::setData(sDataForJson _strData)
                 // Add the new values to the existing year
                 monthObject.insert(KEY_MONTH, QJsonValue(_strData.sMonth));
                 monthObject[KEY_WORKDAYS] = _strData.dWorkDays;
-                monthObject[KEY_TJM] = QJsonValue(_strData.u16TJM);
+                monthObject[KEY_TJM] = _strData.u16TJM;
+                monthObject[KEY_TOTAL] = _strData.dWorkDays * _strData.u16TJM;
                 monthsArray.append(monthObject);
 
                 yearObject[KEY_MONTHS] = monthsArray;
@@ -92,8 +94,9 @@ void parseJson::setData(sDataForJson _strData)
         yearObject[KEY_YEAR] = QJsonValue(_strData.u16Year);
 
         monthObject.insert(KEY_MONTH, QJsonValue(_strData.sMonth));
-        monthObject[KEY_WORKDAYS] = QJsonValue(_strData.dWorkDays);
-        monthObject[KEY_TJM] = QJsonValue(_strData.u16TJM);
+        monthObject[KEY_WORKDAYS] = _strData.dWorkDays;
+        monthObject[KEY_TJM] = _strData.u16TJM;
+        monthObject[KEY_TOTAL] = _strData.dWorkDays * _strData.u16TJM;
         monthsArray.append(monthObject);
 
         yearObject[KEY_MONTHS] = monthsArray;

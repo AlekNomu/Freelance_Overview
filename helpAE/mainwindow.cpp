@@ -152,21 +152,19 @@ bool MainWindow::verifyData(void)
     return _bResult;
 }
 
-void MainWindow::on_setData_button_released()
+void MainWindow::on_jsonToExcel_button_released()
 {
     if(verifyData())
     {
         oParseJson.setData(strDataJson);
-        QMessageBox::information(this, "Succès", "Données sauvegardées avec succès !");
     }
     else
     {
-        QMessageBox::warning(this, "Données incohérentes", "Fin frérot fais un effort");
+        // Don't go to next parts because the data are wrong.
+        QMessageBox::warning(this, "Données incohérentes", "Les données sont incorrectes.");
+        return;
     }
-}
 
-void MainWindow::on_jsonToExcel_button_released()
-{
     // Verify is the data exists before
     if(!oConvertToExcel.convert())
     {

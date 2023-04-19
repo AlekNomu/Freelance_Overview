@@ -28,8 +28,6 @@ private slots:
 
     void on_lineEdit_TJM_editingFinished();
 
-    void on_setData_button_released();
-
     void about(void);
     void how_to_use(void);
 

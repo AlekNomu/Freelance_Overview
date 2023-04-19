@@ -6,12 +6,6 @@
 #include <QJsonParseError>
 #include "parsejson.h"
 #include "QDir"
-#include "xlsxdocument.h"
-#include "xlsxchartsheet.h"
-#include "xlsxcellrange.h"
-#include "xlsxchart.h"
-#include "xlsxrichstring.h"
-#include "xlsxworkbook.h"
 using namespace QXlsx;
 
 convertToExcel::convertToExcel()
@@ -19,6 +13,9 @@ convertToExcel::convertToExcel()
     // Init variables here
     QString sFilePath = QDir::current().absolutePath() + "/" + "information_AE.json";
     jsonFile.setFileName(sFilePath);
+
+    u16Row = 1;
+    u16Col = 1;
 }
 
 convertToExcel::~convertToExcel()
@@ -39,12 +36,13 @@ bool convertToExcel::convert(void)
 
     uint16_t _u16Year = 0;
     QString _sMonth = NULL;
-    float _dWorkdays = 0;
+    double _dWorkdays = 0;
     uint16_t _u16TJM = 0;
+    uint16_t _u16Total = 0;
 
-    QXlsx::Document excel;
-    uint16_t _u16Row = 1;
-    uint16_t _u16Col = 1;
+    // Reinit var.
+    u16Col = 1;
+    u16Row = 1;
 
     // If the file can't be open, return error
     if (!jsonFile.open(QIODevice::ReadOnly))
@@ -93,13 +91,13 @@ bool convertToExcel::convert(void)
         monthsArray = yearObj[KEY_MONTHS].toArray();
 
         // Écrire l'année dans le fichier Excel
-        excel.write(_u16Row, _u16Col, KEY_ANNEE);
-        excel.write(_u16Row, (_u16Col + 1), "-");
-        excel.write(_u16Row, (_u16Col + 2), "-");
-        excel.write(_u16Row, (_u16Col + 3), _u16Year);
+        excel.write(u16Row, u16Col, KEY_ANNEE);
+        excel.write(u16Row, (u16Col + 1), "-");
+        excel.write(u16Row, (u16Col + 2), "-");
+        excel.write(u16Row, (u16Col + 3), _u16Year);
 
         // Increment the number line for next iteration
-        _u16Row += 2;
+        u16Row += 2;
 
         // Check all months
         foreach(const QJsonValue &monthValue, monthsArray)
@@ -113,7 +111,7 @@ bool convertToExcel::convert(void)
             monthObj = monthValue.toObject();
 
             // Verify if it contains all the keys
-            if (!monthObj.contains(KEY_MONTH) || !monthObj.contains(KEY_TJM) || !monthObj.contains(KEY_WORKDAYS))
+            if (!monthObj.contains(KEY_MONTH) || !monthObj.contains(KEY_TJM) || !monthObj.contains(KEY_WORKDAYS) || !monthObj.contains(KEY_TOTAL))
             {
                 continue;
             }
@@ -121,19 +119,18 @@ bool convertToExcel::convert(void)
             _sMonth = monthObj[KEY_MONTH].toString();
             _u16TJM = monthObj[KEY_TJM].toInt();
             _dWorkdays = monthObj[KEY_WORKDAYS].toDouble();
+            _u16Total = monthObj[KEY_TOTAL].toInt();
+
 
             // Write data into the xlsx file
-            excel.write(_u16Row, _u16Col, KEY_MOIS);
-            excel.write(_u16Row, (_u16Col + 1), _sMonth);
-            _u16Row ++;
-            excel.write(_u16Row, _u16Col, KEY_TJM);
-            excel.write(_u16Row, (_u16Col + 1), _u16TJM);
-            _u16Row ++;
-            excel.write(_u16Row, _u16Col, KEY_JOURTRAVAILLES);
-            excel.write(_u16Row, (_u16Col + 1), _dWorkdays);
+            writeInFile(KEY_MOIS, _sMonth);
+            writeInFile(KEY_TJM, _u16TJM);
+            writeInFile(KEY_JOURTRAVAILLES, _dWorkdays);
+            writeInFile(KEY_TOTAL, _u16Total);
 
             // Increment the number line for next iteration
-            _u16Row += 2;
+            u16Row += 2;
+
         }
     }
 
@@ -143,4 +140,11 @@ bool convertToExcel::convert(void)
     _bResult = true;
 
     return _bResult;
+}
+
+void convertToExcel::writeInFile(QString _sData, QVariant _pvData)
+{
+    excel.write(u16Row, u16Col, _sData);
+    excel.write(u16Row, (u16Col + 1), _pvData);
+    u16Row++;
 }

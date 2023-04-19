@@ -19,6 +19,7 @@
 #define KEY_JOURTRAVAILLES "Jour(s) travaillé(s)"
 #define KEY_WORKDAYS "workdays"
 #define KEY_TJM "TJM"
+#define KEY_TOTAL "Total"
 
 /****** Structs *******/
 typedef struct
