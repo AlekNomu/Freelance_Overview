@@ -24,7 +24,6 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
 {
-
     ui->setupUi(this);
     this->setMinimumWidth(this->width());
     this->setMinimumHeight(this->height());
@@ -47,13 +46,22 @@ MainWindow::MainWindow(QWidget *parent)
     msgBoxExcel.setWindowTitle("Succès");
     msgBoxExcel.setText("Voulez-vous ouvrir le fichier ?");
 
-    // Ajout de plusieurs boutons
+    // Add 2 buttons
     btnOptionOpenExcel = msgBoxExcel.addButton("Oui", QMessageBox::YesRole);
     btnOptionOKExcel = msgBoxExcel.addButton("Non", QMessageBox::NoRole);
 
     // Create the path for the output file
     sFilePathExcel = QDir::current().absolutePath() + "/" + "information_AE.xlsx";
     /* -------- End of init of the excel msg box -------------- */
+
+    /* -------- Init of the PDF msg box -------------- */
+    msgBoxPDF.setWindowTitle("Succès");
+    msgBoxPDF.setText("Voulez-vous ouvrir le fichier ?");
+
+    // Add 2 buttons
+    btnOptionOpenPDF = msgBoxPDF.addButton("Oui", QMessageBox::YesRole);
+    btnOptionOKPDF = msgBoxPDF.addButton("Non", QMessageBox::NoRole);
+    /* -------- End of init of the PDF msg box -------------- */
 
     init();
 }
@@ -192,13 +200,30 @@ void MainWindow::on_jsonToExcel_button_released()
 void MainWindow::on_BillingPDF_button_released()
 {
     QString _sYearPDF;
+    QString _sOutputFilePath; // Output pdf path
 
     _sYearPDF = ui->lineEdit_yearPDF->text();
     // Call the function to do the PDF file
-    switch(oConvertToWord.getDataFromJson(_sYearPDF.toInt(), ui->comboBoxPDF->currentText()))
+    switch(oConvertToWord.getDataFromJson(_sYearPDF.toInt(), ui->comboBoxPDF->currentText(), &_sOutputFilePath))
     {
         case E_ERROR_NO:
-            // Manage the others events
+            // Open the msgBox and wait an answer
+            msgBoxPDF.exec();
+
+            // Check which button is clicked
+            if (msgBoxPDF.clickedButton() == btnOptionOpenPDF)
+            {
+                // Open the PDF file
+                _sOutputFilePath.replace(FILE_TYPE_DOCX, FILE_TYPE_PDF);
+                if (QFile::exists(_sOutputFilePath))
+                {
+                    QDesktopServices::openUrl(QUrl::fromLocalFile(_sOutputFilePath));
+                }
+                else
+                {
+                    QMessageBox::critical(this, "Erreur", "Le fichier n'existe pas.");
+                }
+            }
             break;
         case E_ERROR_JSON_WRONG:
             QMessageBox::critical(this, "Erreur", "Le fichier n'existe pas.");
@@ -211,6 +236,9 @@ void MainWindow::on_BillingPDF_button_released()
             break;
         case E_ERROR_NO_DATA:
             QMessageBox::critical(this, "Erreur", "Il n'y a pas de données pour ce mois-ci.");
+            break;
+        case E_ERROR_PYTHON_NO_PATH:
+            QMessageBox::critical(this, "Erreur", "Votre python est mal configuré ou non installé.");
             break;
         default:
             break;

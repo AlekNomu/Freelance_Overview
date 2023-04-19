@@ -138,9 +138,7 @@ bool convertToExcel::convert(void)
     }
 
     // Create the path for the output file
-    QDir currentDir = QDir::current();
-    QString sCurrentPath = currentDir.absolutePath();
-    QString sFilePath = sCurrentPath + "/" + "information_AE.xlsx";
+    QString sFilePath = QDir::current().absolutePath() + "/" + "information_AE.xlsx";
     excel.saveAs(sFilePath);
     _bResult = true;
 

@@ -8,6 +8,11 @@
 #include "QDir"
 #include <QCoreApplication>
 #include <QProcess>
+#include <QLocale>
+
+#define PYTHONPATH "python"
+#define VARIABLE1_TO_SET "VAR1"
+#define VARIABLE2_TO_SET "VAR2"
 
 convertToWord::convertToWord()
 {
@@ -24,7 +29,7 @@ convertToWord::~convertToWord()
 
 }
 
-uint8_t convertToWord::getDataFromJson(uint16_t _u16Year, QString sMonth)
+uint8_t convertToWord::getDataFromJson(uint16_t _u16Year, QString sMonth, QString * _sOutputPath)
 {
     QByteArray jsonData;
     QJsonDocument jsonDoc;
@@ -35,6 +40,7 @@ uint8_t convertToWord::getDataFromJson(uint16_t _u16Year, QString sMonth)
     QJsonObject monthObj;
     QJsonObject requestedMonthObj;
     QJsonArray monthsArray;
+    uint8_t _u8ErrorConvert = E_ERROR_NO;
 
     // If the file can't be open, return error
     if (!jsonFile.open(QIODevice::ReadOnly))
@@ -110,7 +116,12 @@ uint8_t convertToWord::getDataFromJson(uint16_t _u16Year, QString sMonth)
             u8WorkDays = requestedMonthObj[KEY_WORKDAYS].toInt();
 
             // Use the data from the JSON
-            convert(u16TJM, u8WorkDays);
+            _u8ErrorConvert = convert(u16TJM, u8WorkDays, _sOutputPath);
+
+            // If there is an error return it
+            if(_u8ErrorConvert != E_ERROR_NO) {
+                return _u8ErrorConvert;
+            }
         }
         else
         { // No TJM & work days data
@@ -125,41 +136,45 @@ uint8_t convertToWord::getDataFromJson(uint16_t _u16Year, QString sMonth)
     return E_ERROR_NO;
 }
 
-bool convertToWord::convert(uint16_t _u16TJM, uint8_t _u8WorkDays)
+uint8_t convertToWord::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, QString * _sOutputPath)
 {
-    bool _bResult = false;
-    QString sourceFilePath = "F:/Code/helpAE_APP/helpAE/billing_template.docx";
-    QString destinationFilePath = QDir::current().absolutePath() + "/" + "billing1.docx";
-    QString pythonScript = "F:/Code/helpAE_APP/helpAE/convertWord.py";
-    QProcess process;
-    QStringList arguments;
+    uint8_t _u8Result = E_ERROR_NO;
+    QString _sSourceFilePath = "F:/Code/helpAE_APP/helpAE/billing_template.docx";
+    QString _sFileNameBilling = "Facture-" + QString::number(QDate::currentDate().day()) + "_" + QString::number(QDate::currentDate().month()) + "_" +
+            QString::number(QDate::currentDate().year()) + ".docx";
+    QString _sDestinationFilePath = QDir::current().absolutePath() + "/" + _sFileNameBilling;
+    QString _sPythonScript = "F:/Code/helpAE_APP/helpAE/convertWord.py";
+    QProcess _vProcess;
+    QStringList _asArguments;
 
-    arguments << pythonScript
-              << sourceFilePath
-              << "VAR1"
-              << "zozolil"//QString::number(_u16TJM)
-              << "VAR2"
-              << "cocolal"//QString::number(_u8WorkDays)
-              << destinationFilePath;
+    *_sOutputPath = _sDestinationFilePath;
 
-    // Définir la commande d'exécution du processus // C:\Users\Alek\AppData\Local\Programs\Python\Python311\python.exe
-    process.start("python", arguments);
+    // Initialize arguments with values
+    _asArguments << _sPythonScript
+              << _sSourceFilePath
+              << VARIABLE1_TO_SET
+              << QString::number(_u16TJM)
+              << VARIABLE2_TO_SET
+              << QString::number(_u8WorkDays)
+              << _sDestinationFilePath;
 
-    // Attendre que le processus se termine
-    process.waitForBytesWritten(-1);
+    // Define the process to start in python
+    _vProcess.start(PYTHONPATH, _asArguments);
 
-    if (process.error() != QProcess::UnknownError) {
-            qDebug() << "Erreur lors de l'exécution du processus : " << process.errorString();
-            // Gérer l'erreur ici
-        } else {
-            // Attendre que le processus se termine
-            process.waitForFinished(-1);
-            // Récupérer la sortie standard et d'erreur du processus (si nécessaire)
-            QString output = process.readAllStandardOutput();
-            QString error = process.readAllStandardError();
-
-            qDebug() << "toto" << output << error;
+    // Wait until it is started
+    if(_vProcess.waitForStarted(-1))
+    {
+        if (_vProcess.error() != QProcess::UnknownError)
+        {
+            qDebug() << "Error during the process : " << _vProcess.errorString();
+            _u8Result = E_ERROR_PYTHON_NO_PATH;
         }
+        else
+        {
+            // Wait the end of the python script
+            _vProcess.waitForFinished(-1);
+        }
+    }
 
-    return _bResult;
+    return _u8Result;
 }

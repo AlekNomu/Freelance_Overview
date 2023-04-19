@@ -1,55 +1,53 @@
 import sys
 import docx
+import os
+from docx2pdf import convert
 
-def modifier_fichier_word(chemin_fichier_word, mot_cle1, remplacement1, mot_cle2, remplacement2, chemin_sortie):
+def modify_docx(docx_path, keyword1, replace_word1, keyword2, replace_word2, output_file_path):
     """
-    Fonction pour rechercher et remplacer deux mots clés dans un fichier Word.
-
-    Args:
-        chemin_fichier_word (str): Le chemin vers le fichier Word à modifier.
-        mot_cle1 (str): Le premier mot clé à rechercher dans le fichier Word.
-        remplacement1 (str): Le texte de remplacement pour le premier mot clé.
-        mot_cle2 (str): Le deuxième mot clé à rechercher dans le fichier Word.
-        remplacement2 (str): Le texte de remplacement pour le deuxième mot clé.
-        chemin_sortie (str): Le chemin de sortie pour le nouveau fichier Word modifié.
+    Function to search and replace 2 keywords into a docx document.
     """
     try:
-        # Charger le fichier Word
-        doc = docx.Document(chemin_fichier_word)
+        # Verify if the 2 files exists, if yes, delete them
+        if os.path.exists(output_file_path):
+            os.remove(output_file_path)
 
-        # Parcourir tous les paragraphes du document
+        pdf_sortie = output_file_path.replace(".docx", ".pdf")
+        if os.path.isfile(pdf_sortie):
+            os.remove(pdf_sortie)
+
+        # Load the docx file
+        doc = docx.Document(docx_path)
+
+        # Go to all the paragraph of the document
         for paragraph in doc.paragraphs:
-            # Rechercher le mot clé 1 et le remplacer
-            if mot_cle1 in paragraph.text:
-                paragraph.text = paragraph.text.replace(mot_cle1, remplacement1)
+            # Search for the keyword and replace it
+            paragraph.text = paragraph.text.replace(keyword1, replace_word1)
+            paragraph.text = paragraph.text.replace(keyword2, replace_word2)
 
-            # Rechercher le mot clé 2 et le remplacer
-            if mot_cle2 in paragraph.text:
-                paragraph.text = paragraph.text.replace(mot_cle2, remplacement2)
+        # Save the modified docx into the new path
+        doc.save(output_file_path)
 
-        # Enregistrer le fichier Word modifié
-        doc.save(chemin_sortie)
-
-        # Imprimer un message de succès
-        print("Le fichier Word a été modifié avec succès.")
+        # Convert the docx to pdf
+        convert(output_file_path)
     except docx.exceptions.PackageNotFoundError as e:
-        # Gérer l'erreur de fichier Word introuvable
+        # The docx file can't be find
         print("Erreur : Le fichier Word n'a pas pu être ouvert. Vérifiez que le chemin est correct et que le fichier existe.")
         sys.exit(1)
     except Exception as e:
-        # Gérer les autres erreurs
+        # Manages the others errors
         print("Erreur lors de la modification du fichier Word :", e)
         sys.exit(1)
 
-# Appeler la fonction avec les arguments nécessaires
+# Call the function with the necessary args
 if __name__ == "__main__":
     if len(sys.argv) != 7:
-        print("Usage: python script.py <chemin_fichier_word> <mot_cle1> <remplacement1> <mot_cle2> <remplacement2> <chemin_sortie>")
+        print("Usage: python script.py <docx_path> <keyword1> <replace_word1> <keyword2> <replace_word2> <output_file_path>")
         sys.exit(1)
-    chemin_fichier_word = sys.argv[1]
-    mot_cle1 = sys.argv[2]
-    remplacement1 = sys.argv[3]
-    mot_cle2 = sys.argv[4]
-    remplacement2 = sys.argv[5]
-    chemin_sortie = sys.argv[6]
-    modifier_fichier_word(chemin_fichier_word, mot_cle1, remplacement1, mot_cle2, remplacement2, chemin_sortie)
+    docx_path = sys.argv[1]
+    keyword1 = sys.argv[2]
+    replace_word1 = sys.argv[3]
+    keyword2 = sys.argv[4]
+    replace_word2 = sys.argv[5]
+    output_file_path = sys.argv[6]
+    modify_docx(docx_path, keyword1, replace_word1, keyword2, replace_word2, output_file_path)

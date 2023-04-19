@@ -50,6 +50,11 @@ private:
     QPushButton * btnOptionOKExcel;
     QString sFilePathExcel;
 
+    // PDF message box variables
+    QMessageBox msgBoxPDF;
+    QPushButton * btnOptionOpenPDF;
+    QPushButton * btnOptionOKPDF;
+
     parseJson oParseJson;
     convertToExcel oConvertToExcel;
     convertToWord oConvertToWord;
