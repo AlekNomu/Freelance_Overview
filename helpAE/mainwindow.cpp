@@ -252,5 +252,5 @@ void MainWindow::about(void)
 
 void MainWindow::how_to_use(void)
 {
-    QMessageBox::information(this, "How to use", "Pas d'idée encore ?");
+    QMessageBox::information(this, "How to use", "Il faut installer python et ajouter PYTHONPATH avec le chemin vers votre interpréteur python dans vos variables d'environnements. Il faut aussi les librairies python : docx & docx2pdf");
 }
