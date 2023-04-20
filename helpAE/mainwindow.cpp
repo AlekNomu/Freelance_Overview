@@ -7,12 +7,13 @@
 #include <QUrl>
 #include <QDir>
 #include <QIcon>
+#include <QStandardItemModel>
 
 /********* Defines ********/
 #define MIN_YEAR (2000)
 #define MAX_DAYS_IN_MONTH (31)
 #define MIN_DAYS_IN_MONTH (0)
-
+#define FIRST_DAY_IN_MONTH (1)
 
 // https://www.google.com/search?q=word+facture+ind%C3%A9pendant+micro+entrepreneur+developpeur&tbm=isch&ved=2ahUKEwiC2cautq7-AhVBokwKHeKYAqYQ2-cCegQIABAA&oq=word+facture+ind%C3%A9pendant+micro+entrepreneur+developpeur&gs_lcp=CgNpbWcQAzoECCMQJ1CAEVjJJWDbJmgAcAB4AIABL4gBgAaSAQIyMJgBAKABAaoBC2d3cy13aXotaW1nwAEB&sclient=img&ei=DO07ZIKjFcHEsgLisYqwCg&bih=937&biw=1920&rlz=1C1GCEA_enFR982FR982#imgrc=SKJ7r-Y-2u4O3M
 /********* Attributes ********/
@@ -78,10 +79,11 @@ void MainWindow::init(void)
     ui->lineEdit_yearPDF->setText(QString::number(QDate::currentDate().year()));
 
     // Init months, current month - 1 because our array starts at 0
-    ui->comboBox->setCurrentIndex((QDate::currentDate().month() - 1));
+    u8Month = QDate::currentDate().month();
+    ui->comboBox->setCurrentIndex((u8Month - 1));
     strDataJson.sMonth = ui->comboBox->currentText();
 
-    ui->comboBoxPDF->setCurrentIndex((QDate::currentDate().month() - 1));
+    ui->comboBoxPDF->setCurrentIndex((u8Month - 1));
 
     // init years
     sYear = ui->lineEdit_year->text();
@@ -94,29 +96,8 @@ void MainWindow::init(void)
     // init TJM
     sTJM = ui->lineEdit_TJM->text();
     strDataJson.u16TJM = sTJM.toInt();
-}
 
-void MainWindow::on_lineEdit_year_editingFinished()
-{
-    sYear = ui->lineEdit_year->text();
-    strDataJson.u16Year = sYear.toInt();
-}
-
-void MainWindow::on_lineEdit_WorkDays_editingFinished()
-{
-    sWorkDays = ui->lineEdit_WorkDays->text();
-    strDataJson.dWorkDays = sWorkDays.toDouble();
-}
-
-void MainWindow::on_lineEdit_TJM_editingFinished()
-{
-    sTJM = ui->lineEdit_TJM->text();
-    strDataJson.u16TJM = sTJM.toInt();
-}
-
-void MainWindow::on_comboBox_currentIndexChanged(int index)
-{
-    strDataJson.sMonth = MONTH_NAMES_EN.at(index);
+    setListView(strDataJson.u16Year, u8Month);
 }
 
 bool MainWindow::verifyData(void)
@@ -150,6 +131,31 @@ bool MainWindow::verifyData(void)
     }
 
     return _bResult;
+}
+
+void MainWindow::setListView(uint16_t _u16Year, uint8_t _u8Month)
+{
+    QStandardItemModel * _qModel = new QStandardItemModel(ui->listView);
+    QDate _qDate(_u16Year, _u8Month, FIRST_DAY_IN_MONTH);
+    int daysInMonth = _qDate.daysInMonth();
+
+    ui->listView->setModel(_qModel);
+
+    // For every days in the month
+    for (uint8_t _u8Day = FIRST_DAY_IN_MONTH; _u8Day <= daysInMonth; _u8Day++)
+    {
+        // Get the current day and the day of the week
+        QDate currentDate(_u16Year, _u8Month, _u8Day);
+        int dayOfWeek = currentDate.dayOfWeek();
+
+        // Get the day name and uppercase on the first case
+        QString _sDayName = QLocale(QLocale::system()).dayName(dayOfWeek, QLocale::LongFormat);
+        QString _sCapitalizedDayName = _sDayName.left(1).toUpper() + _sDayName.mid(1);
+
+        // Add the items to the list
+        QStandardItem * _qItem = new QStandardItem(QString("%1 %2").arg(_sCapitalizedDayName, QString::number(_u8Day)));
+        _qModel->appendRow(_qItem);
+    }
 }
 
 void MainWindow::on_jsonToExcel_button_released()
@@ -241,6 +247,45 @@ void MainWindow::on_BillingPDF_button_released()
         default:
             break;
     }
+}
+
+void MainWindow::on_lineEdit_year_textEdited(const QString &arg1)
+{
+    sYear = arg1;
+    strDataJson.u16Year = sYear.toInt();
+
+    // check the min year before that
+    if(strDataJson.u16Year >= MIN_YEAR)
+    {
+        // Set the list view when the year change
+        setListView(strDataJson.u16Year, u8Month);
+    }
+}
+
+void MainWindow::on_lineEdit_WorkDays_editingFinished()
+{
+    sWorkDays = ui->lineEdit_WorkDays->text();
+    strDataJson.dWorkDays = sWorkDays.toDouble();
+}
+
+void MainWindow::on_lineEdit_TJM_editingFinished()
+{
+    sTJM = ui->lineEdit_TJM->text();
+    strDataJson.u16TJM = sTJM.toInt();
+}
+
+void MainWindow::on_comboBox_currentIndexChanged(int index)
+{
+    u8Month = index + 1;
+    strDataJson.sMonth = MONTH_NAMES_EN.at(index);
+
+    // Set the list view when the year change
+    setListView(strDataJson.u16Year, u8Month);
+}
+
+void MainWindow::on_listView_indexesMoved(const QModelIndexList &indexes)
+{
+
 }
 
 void MainWindow::about(void)

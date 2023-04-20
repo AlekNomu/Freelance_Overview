@@ -4,6 +4,7 @@
 #include <QMainWindow>
 #include <QMessageBox>
 #include <qstring.h>
+#include <QModelIndexList>
 #include "parsejson.h"
 #include "converttoexcel.h"
 #include "converttoword.h"
@@ -22,8 +23,6 @@ public:
 
 private slots:
 
-    void on_lineEdit_year_editingFinished();
-
     void on_lineEdit_WorkDays_editingFinished();
 
     void on_lineEdit_TJM_editingFinished();
@@ -37,9 +36,14 @@ private slots:
 
     void on_BillingPDF_button_released();
 
+    void on_listView_indexesMoved(const QModelIndexList &indexes);
+
+    void on_lineEdit_year_textEdited(const QString &arg1);
+
 private:
     bool verifyData(void);
     void init(void);
+    void setListView(uint16_t _u16Year, uint8_t _u8Month);
 
     Ui::MainWindow *ui;
     // Excel message box variables
@@ -60,6 +64,7 @@ private:
     QString sYear;
     QString sWorkDays;
     QString sTJM;
+    uint8_t u8Month;
     sDataForJson strDataJson;
 };
 #endif // MAINWINDOW_H
