@@ -36,6 +36,10 @@ private slots:
 
     void on_lineEdit_year_textEdited(const QString &arg1);
 
+    void on_selectDaysToWork_button_released();
+
+    void on_unselectDaysToWork_button_released();
+
 private:
     bool verifyData(void);
     void init(void);
@@ -62,6 +66,6 @@ private:
     uint8_t u8Month;
     sDataForJson strDataJson;
 
-    QModelIndexList _qSelectedIndexes;
+    QModelIndexList qSelectedIndexes;
 };
 #endif // MAINWINDOW_H

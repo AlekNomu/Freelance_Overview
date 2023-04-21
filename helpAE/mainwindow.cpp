@@ -14,6 +14,8 @@
 #define MAX_DAYS_IN_MONTH (31)
 #define MIN_DAYS_IN_MONTH (0)
 #define FIRST_DAY_IN_MONTH (1)
+#define WEEK_END_DAY (6)
+#define MAX_TJM (2000)
 
 // https://www.google.com/search?q=word+facture+ind%C3%A9pendant+micro+entrepreneur+developpeur&tbm=isch&ved=2ahUKEwiC2cautq7-AhVBokwKHeKYAqYQ2-cCegQIABAA&oq=word+facture+ind%C3%A9pendant+micro+entrepreneur+developpeur&gs_lcp=CgNpbWcQAzoECCMQJ1CAEVjJJWDbJmgAcAB4AIABL4gBgAaSAQIyMJgBAKABAaoBC2d3cy13aXotaW1nwAEB&sclient=img&ei=DO07ZIKjFcHEsgLisYqwCg&bih=937&biw=1920&rlz=1C1GCEA_enFR982FR982#imgrc=SKJ7r-Y-2u4O3M
 /********* Attributes ********/
@@ -108,10 +110,10 @@ bool MainWindow::verifyData(void)
     strDataJson.dWorkDays = 0;
 
     // Get all the selected indexes
-    _qSelectedIndexes = ui->listView->selectionModel()->selectedIndexes();
+    qSelectedIndexes = ui->listView->selectionModel()->selectedIndexes();
 
     // Set the days list for every elements selected and add a work day
-    foreach (QModelIndex _qIndex, _qSelectedIndexes)
+    foreach (QModelIndex _qIndex, qSelectedIndexes)
     {
         _u64DaysList |= 1 << (_qIndex.row());
         strDataJson.dWorkDays++;
@@ -142,6 +144,11 @@ bool MainWindow::verifyData(void)
         _bResult = false;
     }
     else if(strDataJson.dWorkDays <= MIN_DAYS_IN_MONTH)
+    {
+        _bResult = false;
+    }
+
+    if(strDataJson.u16TJM > MAX_TJM)
     {
         _bResult = false;
     }
@@ -293,6 +300,32 @@ void MainWindow::on_comboBox_currentIndexChanged(int index)
     setListView(strDataJson.u16Year, u8Month);
 }
 
+void MainWindow::on_selectDaysToWork_button_released()
+{
+    // Get number of days in the month
+    QDate _qDate(strDataJson.u16Year, (MONTH_NAMES_EN.indexOf(strDataJson.sMonth) + 1), FIRST_DAY_IN_MONTH);
+    int daysInMonth = _qDate.daysInMonth();
+
+    // For every days in the month
+    for (uint8_t _u8Day = FIRST_DAY_IN_MONTH; _u8Day <= daysInMonth; _u8Day++)
+    {
+        // Get the current day and the day of the week
+        QDate currentDate(strDataJson.u16Year, (MONTH_NAMES_EN.indexOf(strDataJson.sMonth) + 1), _u8Day);
+        int dayOfWeek = currentDate.dayOfWeek();
+
+        // If the day is between monday and friday, select it
+        if(dayOfWeek < WEEK_END_DAY)
+        {
+            ui->listView->setCurrentIndex(ui->listView->model()->index((_u8Day - 1), 0));
+        }
+    }
+}
+
+void MainWindow::on_unselectDaysToWork_button_released()
+{
+    ui->listView->clearSelection();
+}
+
 void MainWindow::about(void)
 {
     QMessageBox::about(this, "About ...", "Outils de génération de facture et Excel pour les AE\n\nAlek's Company using only\n\nCopyright 2022, Nomu's production\n\nThe program is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.");
@@ -302,4 +335,3 @@ void MainWindow::how_to_use(void)
 {
     QMessageBox::information(this, "How to use", "Il faut installer python et ajouter PYTHONPATH avec le chemin vers votre interpréteur python dans vos variables d'environnements. Il faut aussi les librairies python : docx & docx2pdf");
 }
-

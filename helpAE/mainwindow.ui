@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>830</width>
-    <height>396</height>
+    <width>858</width>
+    <height>458</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -108,10 +108,10 @@
    <widget class="QWidget" name="layoutWidget">
     <property name="geometry">
      <rect>
-      <x>13</x>
+      <x>14</x>
       <y>10</y>
-      <width>521</width>
-      <height>321</height>
+      <width>531</width>
+      <height>331</height>
      </rect>
     </property>
     <layout class="QHBoxLayout" name="horizontalLayout_3">
@@ -202,11 +202,49 @@
       </layout>
      </item>
      <item>
-      <widget class="QListView" name="listView">
-       <property name="selectionMode">
-        <enum>QAbstractItemView::MultiSelection</enum>
-       </property>
-      </widget>
+      <layout class="QVBoxLayout" name="ListViewDaysWorked_layout">
+       <item>
+        <widget class="QListView" name="listView">
+         <property name="editTriggers">
+          <set>QAbstractItemView::NoEditTriggers</set>
+         </property>
+         <property name="selectionMode">
+          <enum>QAbstractItemView::MultiSelection</enum>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="buttons_listView">
+         <item>
+          <widget class="QPushButton" name="selectDaysToWork_button">
+           <property name="text">
+            <string>Sélect. tous les jours</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="Spacer_buttons_selectListView">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>13</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QPushButton" name="unselectDaysToWork_button">
+           <property name="text">
+            <string>Désélectionner tout</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+      </layout>
      </item>
     </layout>
    </widget>
@@ -216,7 +254,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>830</width>
+     <width>858</width>
      <height>21</height>
     </rect>
    </property>
