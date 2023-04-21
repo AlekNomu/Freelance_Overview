@@ -23,11 +23,6 @@ public:
 
 private slots:
 
-    void on_lineEdit_TJM_editingFinished();
-
-    void about(void);
-    void how_to_use(void);
-
     void on_jsonToExcel_button_released();
 
     void on_comboBox_currentIndexChanged(int index);
@@ -40,11 +35,30 @@ private slots:
 
     void on_unselectDaysToWork_button_released();
 
+    void on_lineEdit_TJM_editingFinished();
+
+    void about(void);
+    void how_to_use(void);
+
 private:
-    bool verifyData(void);
+    /*
+     * @brief Initialize all the datas used on this class
+    */
     void init(void);
+    /*
+     * @brief Verify if the data given by the user are correct
+     * @details It takes @strDataJson data to verify
+    */
+    bool verifyData(void);
+    /*
+     * @brief Set all the days for the current month selected
+     * @details Fill the listView with elements like : "Monday 1"
+     * param[in] _u16Year : Year to select
+     * param[in] _u8Month : Month to select
+    */
     void setListView(uint16_t _u16Year, uint8_t _u8Month);
 
+    /********** private variables **************/
     Ui::MainWindow *ui;
 
     // Excel message box variables

@@ -30,16 +30,27 @@ public:
     ~convertToExcel();
 
     /****** Public functions *******/
+    /*
+     * @brief Convert the JSON data into an Excel file
+     * @details It takes @strDataJson data to put in Excel to be readable for users
+     * return status if it worked or no
+    */
     bool convert(void);
 
 private:
     /****** Private functions *******/
+    /*
+     * @brief Write data into the excel
+     * @details It writes data in the excel and go to the next row
+     * @param[in] _sData : Name of the row to fill
+     * @param[in] _pvData : Value of the raw in void mode
+    */
     void writeInFile(QString _sData, QVariant _pvData);
     /***** Private variables ******/
-    QFile jsonFile;
-    QXlsx::Document excel; // Excel file for QT
-    uint16_t u16Row;
-    uint16_t u16Col;
+    QFile jsonFile; /**< JSON file the user has filled */
+    QXlsx::Document excel; /**< Excel document for QT */
+    uint16_t u16Row; /**< Current row used in the excel file */
+    uint16_t u16Col; /**< Current col used in the excel file */
 };
 
 #endif // CONVERTTOEXCEL_H

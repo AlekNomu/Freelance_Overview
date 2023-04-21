@@ -30,14 +30,23 @@ public:
     ~parseJson();
 
     /****** Public functions *******/
+    /*
+     * @brief Get the data given by the user to set it into a JSON
+     * @details Open a JSON file and set data for the user
+     * @param[in] _strData : see @sDataForJson for more information
+    */
     void setData(sDataForJson _strData);
 
 private:
     /****** Private functions *******/
+    /*
+     * @brief Get the JSON file and reads it
+     * @return QJsonDocument JSON document
+    */
     QJsonDocument getJson(void);
 
     /***** Private variables ******/
-    QFile jsonFile;
+    QFile jsonFile; /**< JSON file the user has filled */
 };
 
 #endif // PARSEJSON_H

@@ -32,15 +32,30 @@ public:
     ~convertToWord();
 
     /****** Public functions *******/
+    /*
+     * @brief Retrieve the data from the JSON to prepare it for the Word document
+     * @details It takes @strDataJson data to put in Word to be readable for users
+     * @param[in] _u16Year : Year asked
+     * @param[in] sMonth : Month asked in string format
+     * @param[in] _sOutputPath : Output PDF file path
+     * return E_ERROR_DATA : status of the fonction
+    */
     uint8_t getDataFromJson(uint16_t _u16Year, QString sMonth, QString * _sOutputPath);
 private:
     /****** Private functions *******/
+    /*
+     * @brief Convert the user data into Word billing and then into PDF
+     * @param[in] _u16TJM : TJM for the month asked
+     * @param[in] _u8WorkDays : Worked days for the month asked
+     * @param[in] _sOutputPath : Output PDF file path
+     * return E_ERROR_DATA : status of the fonction
+    */
     uint8_t convert(uint16_t _u16TJM, uint8_t _u8WorkDays, QString * _sOutputPath);
 
     /***** Private variables ******/
-    QFile jsonFile;
-    uint16_t u16TJM;
-    uint8_t u8WorkDays;
+    QFile jsonFile; /**< JSON file the user has filled */
+    uint16_t u16TJM; /**< TJM for the month asked */
+    uint8_t u8WorkDays; /**< Worked days for the month */
 };
 
 #endif // CONVERTTOWORD_H
