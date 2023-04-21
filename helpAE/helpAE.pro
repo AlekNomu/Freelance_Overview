@@ -21,7 +21,8 @@ HEADERS += \
     converttoexcel.h \
     converttoword.h \
     mainwindow.h \
-    parsejson.h
+    parsejson.h \
+    text_utils.h
 
 FORMS += \
     mainwindow.ui

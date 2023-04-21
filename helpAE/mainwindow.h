@@ -46,6 +46,7 @@ private:
     void setListView(uint16_t _u16Year, uint8_t _u8Month);
 
     Ui::MainWindow *ui;
+
     // Excel message box variables
     QMessageBox msgBoxExcel;
     QPushButton * btnOptionOpenExcel;
@@ -57,15 +58,16 @@ private:
     QPushButton * btnOptionOpenPDF;
     QPushButton * btnOptionOKPDF;
 
+    // Others classes
     parseJson oParseJson;
     convertToExcel oConvertToExcel;
     convertToWord oConvertToWord;
 
-    QString sYear;
-    QString sTJM;
-    uint8_t u8Month;
-    sDataForJson strDataJson;
-
-    QModelIndexList qSelectedIndexes;
+    // Data for our mainWindow
+    QString sYear; // Year in string
+    QString sTJM; // TJM in string
+    uint8_t u8Month; // Month in nomber
+    sDataForJson strDataJson; // Struct to store all datas
+    QModelIndexList qSelectedIndexes; // Indexes selected for the ListView
 };
 #endif // MAINWINDOW_H

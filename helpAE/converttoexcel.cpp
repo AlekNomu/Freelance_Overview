@@ -6,15 +6,12 @@
 #include <QJsonParseError>
 #include "parsejson.h"
 #include "QDir"
+#include "text_utils.h"
 
-#define FIRST_DAY_IN_MONTH (1)
+
 #define OFFSET_ROW_EXCEL_3 (3)
 
 using namespace QXlsx;
-// Define constants for month names
-const QStringList MONTH_NAMES_EN = {
-    "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
-};
 
 convertToExcel::convertToExcel()
 {
@@ -103,8 +100,8 @@ bool convertToExcel::convert(void)
 
         // Écrire l'année dans le fichier Excel
         excel.write(u16Row, u16Col, KEY_ANNEE);
-        excel.write(u16Row, (u16Col + 1), "-");
-        excel.write(u16Row, (u16Col + 2), "-");
+        excel.write(u16Row, (u16Col + 1), TEXT_HYPHEN);
+        excel.write(u16Row, (u16Col + 2), TEXT_HYPHEN);
         excel.write(u16Row, (u16Col + 3), _u16Year);
 
         // Increment the number line for next iteration
@@ -160,7 +157,7 @@ bool convertToExcel::convert(void)
                 if((_u64DaysList >> (_u8Day - 1)) & 0x01)
                 {
                     // If yes, write a X into the excel under the corresponding day
-                    excel.write(u16Row + 1, (u16Col + _u8Day), "X");
+                    excel.write(u16Row + 1, (u16Col + _u8Day), TEXT_CROSS);
                 }
             }
             /******** End of write every days worked into schedule *******/
@@ -176,7 +173,7 @@ bool convertToExcel::convert(void)
             // After every month set a line of --- to be easier to read
             for (uint8_t _u8Day = FIRST_DAY_IN_MONTH; _u8Day <= daysInMonth; _u8Day++)
             {
-                excel.write(u16Row + 1, (u16Col + (_u8Day - 1)), "-");
+                excel.write(u16Row + 1, (u16Col + (_u8Day - 1)), TEXT_HYPHEN);
             }
 
             u16Row += OFFSET_ROW_EXCEL_3;

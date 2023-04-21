@@ -2,39 +2,39 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include "QDate"
-#include "string.h"
 #include <QDesktopServices>
 #include <QUrl>
 #include <QDir>
 #include <QIcon>
 #include <QStandardItemModel>
+#include "text_utils.h"
 
 /********* Defines ********/
 #define MIN_YEAR (2000)
 #define MAX_DAYS_IN_MONTH (31)
 #define MIN_DAYS_IN_MONTH (0)
-#define FIRST_DAY_IN_MONTH (1)
 #define WEEK_END_DAY (6)
 #define MAX_TJM (2000)
 
 // https://www.google.com/search?q=word+facture+ind%C3%A9pendant+micro+entrepreneur+developpeur&tbm=isch&ved=2ahUKEwiC2cautq7-AhVBokwKHeKYAqYQ2-cCegQIABAA&oq=word+facture+ind%C3%A9pendant+micro+entrepreneur+developpeur&gs_lcp=CgNpbWcQAzoECCMQJ1CAEVjJJWDbJmgAcAB4AIABL4gBgAaSAQIyMJgBAKABAaoBC2d3cy13aXotaW1nwAEB&sclient=img&ei=DO07ZIKjFcHEsgLisYqwCg&bih=937&biw=1920&rlz=1C1GCEA_enFR982FR982#imgrc=SKJ7r-Y-2u4O3M
 /********* Attributes ********/
-const QStringList MONTH_NAMES_EN = {
-    "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
-};
+
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+
+    // Setup the base for our UI
     this->setMinimumWidth(this->width());
     this->setMinimumHeight(this->height());
     ui->menubar->setMinimumWidth(this->width());
-    this->setWindowTitle("Billing for smol companies");
+    this->setWindowTitle(TEXT_APP_TITLE);
     QIcon icon(":/icons/help_AE_icon.ico");
     this->setWindowIcon(icon);
 
+    // Add signals for the about and how to use slot
     connect(ui->actionAbout, SIGNAL(triggered()), this, SLOT(about()));
     connect(ui->actionHow_to_use, SIGNAL(triggered()), this, SLOT(how_to_use()));
 
@@ -46,24 +46,24 @@ MainWindow::MainWindow(QWidget *parent)
     }
 
     /* -------- Init of the excel msg box -------------- */
-    msgBoxExcel.setWindowTitle("Succès");
-    msgBoxExcel.setText("Voulez-vous ouvrir le fichier ?");
+    msgBoxExcel.setWindowTitle(TEXT_SUCCESS);
+    msgBoxExcel.setText(TEXT_OPEN_FILE);
 
     // Add 2 buttons
-    btnOptionOpenExcel = msgBoxExcel.addButton("Oui", QMessageBox::YesRole);
-    btnOptionOKExcel = msgBoxExcel.addButton("Non", QMessageBox::NoRole);
+    btnOptionOpenExcel = msgBoxExcel.addButton(TEXT_YES, QMessageBox::YesRole);
+    btnOptionOKExcel = msgBoxExcel.addButton(TEXT_NO, QMessageBox::NoRole);
 
     // Create the path for the output file
     sFilePathExcel = QDir::current().absolutePath() + "/" + "information_AE.xlsx";
     /* -------- End of init of the excel msg box -------------- */
 
     /* -------- Init of the PDF msg box -------------- */
-    msgBoxPDF.setWindowTitle("Succès");
-    msgBoxPDF.setText("Voulez-vous ouvrir le fichier ?");
+    msgBoxPDF.setWindowTitle(TEXT_SUCCESS);
+    msgBoxPDF.setText(TEXT_OPEN_FILE);
 
     // Add 2 buttons
-    btnOptionOpenPDF = msgBoxPDF.addButton("Oui", QMessageBox::YesRole);
-    btnOptionOKPDF = msgBoxPDF.addButton("Non", QMessageBox::NoRole);
+    btnOptionOpenPDF = msgBoxPDF.addButton(TEXT_YES, QMessageBox::YesRole);
+    btnOptionOKPDF = msgBoxPDF.addButton(TEXT_NO, QMessageBox::NoRole);
     /* -------- End of init of the PDF msg box -------------- */
 
     init();
@@ -97,6 +97,7 @@ void MainWindow::init(void)
     sTJM = ui->lineEdit_TJM->text();
     strDataJson.u16TJM = sTJM.toInt();
 
+    // Init the listview with all the days of the current month
     setListView(strDataJson.u16Year, u8Month);
 }
 
@@ -190,14 +191,14 @@ void MainWindow::on_jsonToExcel_button_released()
     else
     {
         // Don't go to next parts because the data are wrong.
-        QMessageBox::warning(this, "Données incohérentes", "Les données sont incorrectes.");
+        QMessageBox::warning(this, TEXT_WRONG_DATA, TEXT_WRONG_DATA_LONG);
         return;
     }
 
     // Verify is the data exists before
     if(!oConvertToExcel.convert())
     {
-        QMessageBox::critical(this, "Erreur", "Aucune information n'a été entrée auparavant.");
+        QMessageBox::critical(this, TEXT_ERROR, TEXT_NO_DATA_SET);
     }
     else
     { // If it exists, propose the user to open the excel file
@@ -214,7 +215,7 @@ void MainWindow::on_jsonToExcel_button_released()
             }
             else
             {
-                QMessageBox::critical(this, "Erreur", "Le fichier n'existe pas.");
+                QMessageBox::critical(this, TEXT_ERROR, TEXT_FILE_DONT_EXIST);
             }
         }
         else if (msgBoxExcel.clickedButton() == btnOptionOKExcel)
@@ -248,24 +249,24 @@ void MainWindow::on_BillingPDF_button_released()
                 }
                 else
                 {
-                    QMessageBox::critical(this, "Erreur", "Le fichier n'existe pas.");
+                    QMessageBox::critical(this, TEXT_ERROR, TEXT_FILE_DONT_EXIST);
                 }
             }
             break;
         case E_ERROR_JSON_WRONG:
-            QMessageBox::critical(this, "Erreur", "Le fichier n'existe pas.");
+            QMessageBox::critical(this, TEXT_ERROR, TEXT_FILE_DONT_EXIST);
             break;
         case E_ERROR_NO_YEAR:
-            QMessageBox::critical(this, "Erreur", "Cette année n'a jamais été remplie.");
+            QMessageBox::critical(this, TEXT_ERROR, TEXT_YEAR_NOT_FILLED);
             break;
         case E_ERROR_NO_MONTH:
-            QMessageBox::critical(this, "Erreur", "Ce mois n'a jamais été rempli pour cette année là.");
+            QMessageBox::critical(this, TEXT_ERROR, TEXT_MONTH_NOT_FILLED);
             break;
         case E_ERROR_NO_DATA:
-            QMessageBox::critical(this, "Erreur", "Il n'y a pas de données pour ce mois-ci.");
+            QMessageBox::critical(this, TEXT_ERROR, TEXT_NO_DATA_FOR_MONTH);
             break;
         case E_ERROR_PYTHON_NO_PATH:
-            QMessageBox::critical(this, "Erreur", "Votre python est mal configuré ou non installé.");
+            QMessageBox::critical(this, TEXT_ERROR, TEXT_NO_PYTHON);
             break;
         default:
             break;
@@ -328,10 +329,10 @@ void MainWindow::on_unselectDaysToWork_button_released()
 
 void MainWindow::about(void)
 {
-    QMessageBox::about(this, "About ...", "Outils de génération de facture et Excel pour les AE\n\nAlek's Company using only\n\nCopyright 2022, Nomu's production\n\nThe program is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.");
+    QMessageBox::about(this, TEXT_ABOUT, TEXT_ABOUT_PAR);
 }
 
 void MainWindow::how_to_use(void)
 {
-    QMessageBox::information(this, "How to use", "Il faut installer python et ajouter PYTHONPATH avec le chemin vers votre interpréteur python dans vos variables d'environnements. Il faut aussi les librairies python : docx & docx2pdf");
+    QMessageBox::information(this, TEXT_HOW_TO_USE, TEXT_HOW_TO_USE_PAR);
 }

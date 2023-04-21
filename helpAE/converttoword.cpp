@@ -9,6 +9,7 @@
 #include <QCoreApplication>
 #include <QProcess>
 #include <QLocale>
+#include "text_utils.h"
 
 #define PYTHONPATH "python"
 #define VARIABLE1_TO_SET "VAR1"
