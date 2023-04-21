@@ -28,28 +28,42 @@ def modify_docx(docx_path, keyword1, billing_name, keyword2, nbDaysWorked, keywo
         keyword6 = "VAR6"
 
         # Go to all the paragraph of the document
-#        for paragraph in doc.paragraphs:
-#            # Search for the keyword and replace it
-#            paragraph.text = paragraph.text.replace(keyword1, billing_name)
-#            paragraph.text = paragraph.text.replace(keyword2, nbDaysWorked)
-#            paragraph.text = paragraph.text.replace(keyword3, TJMprice)
-#            paragraph.text = paragraph.text.replace(keyword4, totalPrice)
-#            paragraph.text = paragraph.text.replace(keyword5, current_date)
-#            paragraph.text = paragraph.text.replace(keyword6, date_month_later)
+        for paragraph in doc.paragraphs:
+            for run in paragraph.runs:
+                # Search for the keyword and replace it
+                if keyword1 in run.text:
+                    run.text = run.text.replace(keyword1, billing_name)
+                if keyword2 in run.text:
+                    run.text = run.text.replace(keyword2, nbDaysWorked)
+                if keyword3 in run.text:
+                    run.text = run.text.replace(keyword3, TJMprice)
+                if keyword4 in run.text:
+                    run.text = run.text.replace(keyword4, totalPrice)
+                if keyword5 in run.text:
+                    run.text = run.text.replace(keyword5, current_date)
+                if keyword6 in run.text:
+                    run.text = run.text.replace(keyword6, date_month_later)
 
-        # Go through all the tables of the document
-        for table in doc.tables:
-            # Go through all the rows of the table
-            for row in table.rows:
-                # Go through all the cells of the row
-                for cell in row.cells:
-                    # Search for the keywords and replace them
-                    cell.text = cell.text.replace(keyword1, billing_name)
-                    cell.text = cell.text.replace(keyword2, nbDaysWorked)
-                    cell.text = cell.text.replace(keyword3, TJMprice)
-                    cell.text = cell.text.replace(keyword4, totalPrice)
-                    cell.text = cell.text.replace(keyword5, current_date)
-                    cell.text = cell.text.replace(keyword6, date_month_later)
+            # Go through all the tables of the document
+            for table in doc.tables:
+                # Go through all the rows of the table
+                for row in table.rows:
+                    # Go through all the cells of the row
+                    for cell in row.cells:
+                        # Search for the keywords and replace them
+                        for paragraph in cell.paragraphs:
+                            if keyword1 in paragraph.text:
+                                paragraph.text = paragraph.text.replace(keyword1, billing_name)
+                            if keyword2 in paragraph.text:
+                                paragraph.text = paragraph.text.replace(keyword2, nbDaysWorked)
+                            if keyword3 in paragraph.text:
+                                paragraph.text = paragraph.text.replace(keyword3, TJMprice)
+                            if keyword4 in paragraph.text:
+                                paragraph.text = paragraph.text.replace(keyword4, totalPrice)
+                            if keyword5 in paragraph.text:
+                                paragraph.text = paragraph.text.replace(keyword5, current_date)
+                            if keyword6 in paragraph.text:
+                                paragraph.text = paragraph.text.replace(keyword6, date_month_later)
 
         # Save the modified docx into the new path
         doc.save(output_file_path)
