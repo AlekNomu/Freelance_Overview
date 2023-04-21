@@ -2,8 +2,10 @@ import sys
 import docx
 import os
 from docx2pdf import convert
+from datetime import datetime
+from dateutil.relativedelta import relativedelta
 
-def modify_docx(docx_path, keyword1, replace_word1, keyword2, replace_word2, output_file_path):
+def modify_docx(docx_path, keyword1, billing_name, keyword2, nbDaysWorked, keyword3, TJMprice, keyword4, totalPrice, output_file_path):
     """
     Function to search and replace 2 keywords into a docx document.
     """
@@ -19,11 +21,35 @@ def modify_docx(docx_path, keyword1, replace_word1, keyword2, replace_word2, out
         # Load the docx file
         doc = docx.Document(docx_path)
 
+        # Get the current date and new variable
+        current_date = datetime.today().strftime('%d/%m/%Y')
+        date_month_later = (datetime.today() + relativedelta(months=1)).strftime('%d/%m/%Y')
+        keyword5 = "VAR5"
+        keyword6 = "VAR6"
+
         # Go to all the paragraph of the document
-        for paragraph in doc.paragraphs:
-            # Search for the keyword and replace it
-            paragraph.text = paragraph.text.replace(keyword1, replace_word1)
-            paragraph.text = paragraph.text.replace(keyword2, replace_word2)
+#        for paragraph in doc.paragraphs:
+#            # Search for the keyword and replace it
+#            paragraph.text = paragraph.text.replace(keyword1, billing_name)
+#            paragraph.text = paragraph.text.replace(keyword2, nbDaysWorked)
+#            paragraph.text = paragraph.text.replace(keyword3, TJMprice)
+#            paragraph.text = paragraph.text.replace(keyword4, totalPrice)
+#            paragraph.text = paragraph.text.replace(keyword5, current_date)
+#            paragraph.text = paragraph.text.replace(keyword6, date_month_later)
+
+        # Go through all the tables of the document
+        for table in doc.tables:
+            # Go through all the rows of the table
+            for row in table.rows:
+                # Go through all the cells of the row
+                for cell in row.cells:
+                    # Search for the keywords and replace them
+                    cell.text = cell.text.replace(keyword1, billing_name)
+                    cell.text = cell.text.replace(keyword2, nbDaysWorked)
+                    cell.text = cell.text.replace(keyword3, TJMprice)
+                    cell.text = cell.text.replace(keyword4, totalPrice)
+                    cell.text = cell.text.replace(keyword5, current_date)
+                    cell.text = cell.text.replace(keyword6, date_month_later)
 
         # Save the modified docx into the new path
         doc.save(output_file_path)
@@ -41,13 +67,17 @@ def modify_docx(docx_path, keyword1, replace_word1, keyword2, replace_word2, out
 
 # Call the function with the necessary args
 if __name__ == "__main__":
-    if len(sys.argv) != 7:
-        print("Usage: python script.py <docx_path> <keyword1> <replace_word1> <keyword2> <replace_word2> <output_file_path>")
+    if len(sys.argv) != 11:
+        print("Usage: python script.py <docx_path> <keyword1> <billing_name> <keyword2> <nbDaysWorked> <keyword3> <TJMprice> <keyword4> <totalPrice> <output_file_path>")
         sys.exit(1)
     docx_path = sys.argv[1]
     keyword1 = sys.argv[2]
-    replace_word1 = sys.argv[3]
+    billing_name = sys.argv[3]
     keyword2 = sys.argv[4]
-    replace_word2 = sys.argv[5]
-    output_file_path = sys.argv[6]
-    modify_docx(docx_path, keyword1, replace_word1, keyword2, replace_word2, output_file_path)
+    nbDaysWorked = sys.argv[5]
+    keyword3 = sys.argv[6]
+    TJMprice = sys.argv[7]
+    keyword4 = sys.argv[8]
+    totalPrice = sys.argv[9]
+    output_file_path = sys.argv[10]
+    modify_docx(docx_path, keyword1, billing_name, keyword2, nbDaysWorked, keyword3, TJMprice, keyword4, totalPrice, output_file_path)

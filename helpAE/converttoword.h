@@ -47,15 +47,17 @@ private:
      * @brief Convert the user data into Word billing and then into PDF
      * @param[in] _u16TJM : TJM for the month asked
      * @param[in] _u8WorkDays : Worked days for the month asked
+     * @param[in] _u8WorkDays : Total price for the month asked
      * @param[in] _sOutputPath : Output PDF file path
      * return E_ERROR_DATA : status of the fonction
     */
-    uint8_t convert(uint16_t _u16TJM, uint8_t _u8WorkDays, QString * _sOutputPath);
+    uint8_t convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _u16TotalPrice, QString * _sOutputPath);
 
     /***** Private variables ******/
     QFile jsonFile; /**< JSON file the user has filled */
     uint16_t u16TJM; /**< TJM for the month asked */
     uint8_t u8WorkDays; /**< Worked days for the month */
+    uint16_t u16TotalPrice; /**< Total price for the month */
 };
 
 #endif // CONVERTTOWORD_H

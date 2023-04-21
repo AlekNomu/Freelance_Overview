@@ -16,10 +16,6 @@
 #define WEEK_END_DAY (6)
 #define MAX_TJM (2000)
 
-// https://www.google.com/search?q=word+facture+ind%C3%A9pendant+micro+entrepreneur+developpeur&tbm=isch&ved=2ahUKEwiC2cautq7-AhVBokwKHeKYAqYQ2-cCegQIABAA&oq=word+facture+ind%C3%A9pendant+micro+entrepreneur+developpeur&gs_lcp=CgNpbWcQAzoECCMQJ1CAEVjJJWDbJmgAcAB4AIABL4gBgAaSAQIyMJgBAKABAaoBC2d3cy13aXotaW1nwAEB&sclient=img&ei=DO07ZIKjFcHEsgLisYqwCg&bih=937&biw=1920&rlz=1C1GCEA_enFR982FR982#imgrc=SKJ7r-Y-2u4O3M
-/********* Attributes ********/
-
-
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)

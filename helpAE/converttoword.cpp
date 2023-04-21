@@ -14,11 +14,14 @@
 #define PYTHONPATH "python"
 #define VARIABLE1_TO_SET "VAR1"
 #define VARIABLE2_TO_SET "VAR2"
+#define VARIABLE3_TO_SET "VAR3"
+#define VARIABLE4_TO_SET "VAR4"
 
 convertToWord::convertToWord()
 {
     u16TJM = 0;
     u8WorkDays = 0;
+    u16TotalPrice = 0;
 
     // Init variables here
     QString sFilePath = QDir::current().absolutePath() + "/" + "information_AE.json";
@@ -110,14 +113,16 @@ uint8_t convertToWord::getDataFromJson(uint16_t _u16Year, QString sMonth, QStrin
     if (!requestedMonthObj.isEmpty())
     {
         if (requestedMonthObj.contains(KEY_TJM) && requestedMonthObj[KEY_TJM].isDouble() &&
-            requestedMonthObj.contains(KEY_WORKDAYS) && requestedMonthObj[KEY_WORKDAYS].isDouble())
+            requestedMonthObj.contains(KEY_WORKDAYS) && requestedMonthObj[KEY_WORKDAYS].isDouble() &&
+            requestedMonthObj.contains(KEY_TOTAL) && requestedMonthObj[KEY_TOTAL].isDouble())
         {
             // Data to use from the JSON
             u16TJM = requestedMonthObj[KEY_TJM].toInt();
-            u8WorkDays = requestedMonthObj[KEY_WORKDAYS].toInt();
+            u8WorkDays = requestedMonthObj[KEY_WORKDAYS].toDouble();
+            u16TotalPrice = requestedMonthObj[KEY_TOTAL].toInt();
 
             // Use the data from the JSON
-            _u8ErrorConvert = convert(u16TJM, u8WorkDays, _sOutputPath);
+            _u8ErrorConvert = convert(u16TJM, u8WorkDays, u16TotalPrice, _sOutputPath);
 
             // If there is an error return it
             if(_u8ErrorConvert != E_ERROR_NO) {
@@ -137,13 +142,13 @@ uint8_t convertToWord::getDataFromJson(uint16_t _u16Year, QString sMonth, QStrin
     return E_ERROR_NO;
 }
 
-uint8_t convertToWord::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, QString * _sOutputPath)
+uint8_t convertToWord::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _u16TotalPrice, QString * _sOutputPath)
 {
     uint8_t _u8Result = E_ERROR_NO;
     QString _sSourceFilePath = "F:/Code/helpAE_APP/helpAE/billing_template.docx";
     QString _sFileNameBilling = "Facture-" + QString::number(QDate::currentDate().day()) + "_" + QString::number(QDate::currentDate().month()) + "_" +
-    QString::number(QDate::currentDate().year()) + ".docx";
-    QString _sDestinationFilePath = QDir::current().absolutePath() + "/" + _sFileNameBilling;
+    QString::number(QDate::currentDate().year());
+    QString _sDestinationFilePath = QDir::current().absolutePath() + "/" + _sFileNameBilling + ".docx";
     QString _sPythonScript = "F:/Code/helpAE_APP/helpAE/convertWord.py";
     QProcess _vProcess;
     QStringList _asArguments;
@@ -154,9 +159,13 @@ uint8_t convertToWord::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, QString * 
     _asArguments << _sPythonScript
               << _sSourceFilePath
               << VARIABLE1_TO_SET
-              << QString::number(_u16TJM)
+              << _sFileNameBilling
               << VARIABLE2_TO_SET
               << QString::number(_u8WorkDays)
+              << VARIABLE3_TO_SET
+              << QString::number(_u16TJM)
+              << VARIABLE4_TO_SET
+              << QString::number(_u16TotalPrice)
               << _sDestinationFilePath;
 
     // Define the process to start in python
