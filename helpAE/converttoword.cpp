@@ -142,7 +142,7 @@ uint8_t convertToWord::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, QString * 
     uint8_t _u8Result = E_ERROR_NO;
     QString _sSourceFilePath = "F:/Code/helpAE_APP/helpAE/billing_template.docx";
     QString _sFileNameBilling = "Facture-" + QString::number(QDate::currentDate().day()) + "_" + QString::number(QDate::currentDate().month()) + "_" +
-            QString::number(QDate::currentDate().year()) + ".docx";
+    QString::number(QDate::currentDate().year()) + ".docx";
     QString _sDestinationFilePath = QDir::current().absolutePath() + "/" + _sFileNameBilling;
     QString _sPythonScript = "F:/Code/helpAE_APP/helpAE/convertWord.py";
     QProcess _vProcess;
