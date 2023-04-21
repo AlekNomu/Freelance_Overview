@@ -6,7 +6,15 @@
 #include <QJsonParseError>
 #include "parsejson.h"
 #include "QDir"
+
+#define FIRST_DAY_IN_MONTH (1)
+#define OFFSET_ROW_EXCEL_3 (3)
+
 using namespace QXlsx;
+// Define constants for month names
+const QStringList MONTH_NAMES_EN = {
+    "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
+};
 
 convertToExcel::convertToExcel()
 {
@@ -39,6 +47,9 @@ bool convertToExcel::convert(void)
     double _dWorkdays = 0;
     uint16_t _u16TJM = 0;
     uint16_t _u16Total = 0;
+    double _dDaysList = 0;
+    uint64_t _u64DaysList = 0;
+    uint8_t _u8Month = 0;
 
     // Reinit var.
     u16Col = 1;
@@ -111,7 +122,8 @@ bool convertToExcel::convert(void)
             monthObj = monthValue.toObject();
 
             // Verify if it contains all the keys
-            if (!monthObj.contains(KEY_MONTH) || !monthObj.contains(KEY_TJM) || !monthObj.contains(KEY_WORKDAYS) || !monthObj.contains(KEY_TOTAL))
+            if (!monthObj.contains(KEY_MONTH) || !monthObj.contains(KEY_TJM) || !monthObj.contains(KEY_WORKDAYS)
+                || !monthObj.contains(KEY_TOTAL) || !monthObj.contains(KEY_DAYS_LIST))
             {
                 continue;
             }
@@ -120,17 +132,54 @@ bool convertToExcel::convert(void)
             _u16TJM = monthObj[KEY_TJM].toInt();
             _dWorkdays = monthObj[KEY_WORKDAYS].toDouble();
             _u16Total = monthObj[KEY_TOTAL].toInt();
+            _dDaysList = monthObj[KEY_DAYS_LIST].toDouble();
+            _u64DaysList = _dDaysList;
+            _u8Month = MONTH_NAMES_EN.indexOf(_sMonth) + 1;
 
 
             // Write data into the xlsx file
             writeInFile(KEY_MOIS, _sMonth);
+
+            /******** Write every days worked into schedule *******/
+            QDate _qDate(_u16Year, _u8Month, FIRST_DAY_IN_MONTH);
+            int daysInMonth = _qDate.daysInMonth();
+
+            // For every days in the month
+            for (uint8_t _u8Day = FIRST_DAY_IN_MONTH; _u8Day <= daysInMonth; _u8Day++)
+            {
+                // Get the current day and the day of the week
+                QDate currentDate(_u16Year, _u8Month, _u8Day);
+                int dayOfWeek = currentDate.dayOfWeek();
+
+                // Get the day name and uppercase on the first case
+                QString _sDayName = QLocale(QLocale::system()).dayName(dayOfWeek, QLocale::ShortFormat);
+                QString _sDayWeek = (_sDayName.left(1).toUpper() + _sDayName.mid(1)) + " " + QString::number(_u8Day);
+                excel.write(u16Row, (u16Col + _u8Day), _sDayWeek);
+
+                // We check in the days list if this day was worked (set -1 because days starts at 1 and not 0)
+                if((_u64DaysList >> (_u8Day - 1)) & 0x01)
+                {
+                    // If yes, write a X into the excel under the corresponding day
+                    excel.write(u16Row + 1, (u16Col + _u8Day), "X");
+                }
+            }
+            /******** End of write every days worked into schedule *******/
+
+            // Add 2 rows to not delete the content above
+            u16Row += OFFSET_ROW_EXCEL_3;
+
+            // Add the others data
             writeInFile(KEY_TJM, _u16TJM);
             writeInFile(KEY_JOURTRAVAILLES, _dWorkdays);
             writeInFile(KEY_TOTAL, _u16Total);
 
-            // Increment the number line for next iteration
-            u16Row += 2;
+            // After every month set a line of --- to be easier to read
+            for (uint8_t _u8Day = FIRST_DAY_IN_MONTH; _u8Day <= daysInMonth; _u8Day++)
+            {
+                excel.write(u16Row + 1, (u16Col + (_u8Day - 1)), "-");
+            }
 
+            u16Row += OFFSET_ROW_EXCEL_3;
         }
     }
 

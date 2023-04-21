@@ -61,6 +61,7 @@ void parseJson::setData(sDataForJson _strData)
                         monthObject[KEY_WORKDAYS] = _strData.dWorkDays;
                         monthObject[KEY_TJM] = _strData.u16TJM;
                         monthObject[KEY_TOTAL] = _strData.dWorkDays * _strData.u16TJM;
+                        monthObject[KEY_DAYS_LIST] = _strData.dDaysList;
                         monthsArray[_i32J] = monthObject;
                         yearObject[KEY_MONTHS] = monthsArray;
                         yearsArray[_i32I] = yearObject;
@@ -78,6 +79,7 @@ void parseJson::setData(sDataForJson _strData)
                 monthObject[KEY_WORKDAYS] = _strData.dWorkDays;
                 monthObject[KEY_TJM] = _strData.u16TJM;
                 monthObject[KEY_TOTAL] = _strData.dWorkDays * _strData.u16TJM;
+                monthObject[KEY_DAYS_LIST] = _strData.dDaysList;
                 monthsArray.append(monthObject);
 
                 yearObject[KEY_MONTHS] = monthsArray;
@@ -97,6 +99,7 @@ void parseJson::setData(sDataForJson _strData)
         monthObject[KEY_WORKDAYS] = _strData.dWorkDays;
         monthObject[KEY_TJM] = _strData.u16TJM;
         monthObject[KEY_TOTAL] = _strData.dWorkDays * _strData.u16TJM;
+        monthObject[KEY_DAYS_LIST] = _strData.dDaysList;
         monthsArray.append(monthObject);
 
         yearObject[KEY_MONTHS] = monthsArray;

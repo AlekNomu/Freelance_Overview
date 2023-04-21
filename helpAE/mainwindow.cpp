@@ -74,6 +74,8 @@ MainWindow::~MainWindow()
 
 void MainWindow::init(void)
 {
+    memset(&strDataJson, 0, sizeof(strDataJson));
+
     // Initialize correct year and month
     ui->lineEdit_year->setText(QString::number(QDate::currentDate().year()));
     ui->lineEdit_yearPDF->setText(QString::number(QDate::currentDate().year()));
@@ -89,10 +91,6 @@ void MainWindow::init(void)
     sYear = ui->lineEdit_year->text();
     strDataJson.u16Year = (uint16_t)sYear.toInt();
 
-    //init workdays
-    sWorkDays = ui->lineEdit_WorkDays->text();
-    strDataJson.dWorkDays = sWorkDays.toDouble();
-
     // init TJM
     sTJM = ui->lineEdit_TJM->text();
     strDataJson.u16TJM = sTJM.toInt();
@@ -103,6 +101,24 @@ void MainWindow::init(void)
 bool MainWindow::verifyData(void)
 {
     bool _bResult = true;
+    uint64_t _u64DaysList = 0;
+
+    // Reset the days list before we set it again
+    strDataJson.dDaysList = 0;
+    strDataJson.dWorkDays = 0;
+
+    // Get all the selected indexes
+    _qSelectedIndexes = ui->listView->selectionModel()->selectedIndexes();
+
+    // Set the days list for every elements selected and add a work day
+    foreach (QModelIndex _qIndex, _qSelectedIndexes)
+    {
+        _u64DaysList |= 1 << (_qIndex.row());
+        strDataJson.dWorkDays++;
+    }
+
+    // Copy data into the double variable
+    strDataJson.dDaysList = _u64DaysList;
 
     // Check the year
     if(strDataJson.u16Year <= MIN_YEAR)
@@ -262,12 +278,6 @@ void MainWindow::on_lineEdit_year_textEdited(const QString &arg1)
     }
 }
 
-void MainWindow::on_lineEdit_WorkDays_editingFinished()
-{
-    sWorkDays = ui->lineEdit_WorkDays->text();
-    strDataJson.dWorkDays = sWorkDays.toDouble();
-}
-
 void MainWindow::on_lineEdit_TJM_editingFinished()
 {
     sTJM = ui->lineEdit_TJM->text();
@@ -283,11 +293,6 @@ void MainWindow::on_comboBox_currentIndexChanged(int index)
     setListView(strDataJson.u16Year, u8Month);
 }
 
-void MainWindow::on_listView_indexesMoved(const QModelIndexList &indexes)
-{
-
-}
-
 void MainWindow::about(void)
 {
     QMessageBox::about(this, "About ...", "Outils de génération de facture et Excel pour les AE\n\nAlek's Company using only\n\nCopyright 2022, Nomu's production\n\nThe program is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.");
@@ -297,3 +302,4 @@ void MainWindow::how_to_use(void)
 {
     QMessageBox::information(this, "How to use", "Il faut installer python et ajouter PYTHONPATH avec le chemin vers votre interpréteur python dans vos variables d'environnements. Il faut aussi les librairies python : docx & docx2pdf");
 }
+

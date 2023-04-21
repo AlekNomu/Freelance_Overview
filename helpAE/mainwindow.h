@@ -23,8 +23,6 @@ public:
 
 private slots:
 
-    void on_lineEdit_WorkDays_editingFinished();
-
     void on_lineEdit_TJM_editingFinished();
 
     void about(void);
@@ -35,8 +33,6 @@ private slots:
     void on_comboBox_currentIndexChanged(int index);
 
     void on_BillingPDF_button_released();
-
-    void on_listView_indexesMoved(const QModelIndexList &indexes);
 
     void on_lineEdit_year_textEdited(const QString &arg1);
 
@@ -62,9 +58,10 @@ private:
     convertToWord oConvertToWord;
 
     QString sYear;
-    QString sWorkDays;
     QString sTJM;
     uint8_t u8Month;
     sDataForJson strDataJson;
+
+    QModelIndexList _qSelectedIndexes;
 };
 #endif // MAINWINDOW_H

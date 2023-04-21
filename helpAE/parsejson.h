@@ -20,6 +20,7 @@
 #define KEY_WORKDAYS "workdays"
 #define KEY_TJM "TJM"
 #define KEY_TOTAL "Total"
+#define KEY_DAYS_LIST "daysList"
 
 /****** Structs *******/
 typedef struct
@@ -28,6 +29,7 @@ typedef struct
     QString sMonth;
     double dWorkDays;
     uint16_t u16TJM;
+    double dDaysList;
 }sDataForJson;
 
 /****** Class *******/
