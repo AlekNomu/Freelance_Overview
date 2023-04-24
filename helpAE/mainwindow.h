@@ -39,6 +39,7 @@ private slots:
 
     void about(void);
     void how_to_use(void);
+    void FolderSelectionPopup(void);
 
 private:
     /*
@@ -57,6 +58,9 @@ private:
      * param[in] _u8Month : Month to select
     */
     void setListView(uint16_t _u16Year, uint8_t _u8Month);
+
+    void saveFolderPath(QString folderPath);
+    QString loadFolderPath(void);
 
     /********** private variables **************/
     Ui::MainWindow *ui;
@@ -83,5 +87,7 @@ private:
     uint8_t u8Month; // Month in nomber
     sDataForJson strDataJson; // Struct to store all datas
     QModelIndexList qSelectedIndexes; // Indexes selected for the ListView
+
+    QString sFolderPath; // Folder path for output file
 };
 #endif // MAINWINDOW_H

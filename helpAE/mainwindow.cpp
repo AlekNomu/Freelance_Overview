@@ -8,6 +8,8 @@
 #include <QIcon>
 #include <QStandardItemModel>
 #include "text_utils.h"
+#include <QFileDialog>
+#include <QSettings>
 
 /********* Defines ********/
 #define MIN_YEAR (2000)
@@ -33,6 +35,7 @@ MainWindow::MainWindow(QWidget *parent)
     // Add signals for the about and how to use slot
     connect(ui->actionAbout, SIGNAL(triggered()), this, SLOT(about()));
     connect(ui->actionHow_to_use, SIGNAL(triggered()), this, SLOT(how_to_use()));
+    connect(ui->actionOutputPathPopup, SIGNAL(triggered()), this, SLOT(FolderSelectionPopup()));
 
     // Init combobox text
     for(uint8_t _u8I = 0; _u8I < MONTH_NAMES_EN.size(); _u8I++)
@@ -40,6 +43,11 @@ MainWindow::MainWindow(QWidget *parent)
         ui->comboBox->addItem(MONTH_NAMES_EN.at(_u8I));
         ui->comboBoxPDF->addItem(MONTH_NAMES_EN.at(_u8I));
     }
+
+    // Initialize folder path for output files
+    sFolderPath = loadFolderPath();
+    oConvertToExcel.setOutputPath(sFolderPath);
+    oConvertToWord.setOutputPath(sFolderPath);
 
     /* -------- Init of the excel msg box -------------- */
     msgBoxExcel.setWindowTitle(TEXT_SUCCESS);
@@ -50,7 +58,7 @@ MainWindow::MainWindow(QWidget *parent)
     btnOptionOKExcel = msgBoxExcel.addButton(TEXT_NO, QMessageBox::NoRole);
 
     // Create the path for the output file
-    sFilePathExcel = QDir::current().absolutePath() + "/" + "information_AE.xlsx";
+    sFilePathExcel = sFolderPath + "/" + "information_AE.xlsx";
     /* -------- End of init of the excel msg box -------------- */
 
     /* -------- Init of the PDF msg box -------------- */
@@ -333,4 +341,63 @@ void MainWindow::about(void)
 void MainWindow::how_to_use(void)
 {
     QMessageBox::information(this, TEXT_HOW_TO_USE, TEXT_HOW_TO_USE_PAR);
+}
+
+void MainWindow::FolderSelectionPopup(void)
+{
+    QMessageBox _qMessageBox;
+
+    _qMessageBox.setIcon(QMessageBox::Information);
+    _qMessageBox.setText(TEXT_SELECT_FOLDER);
+
+    QPushButton* _bSelectButton = _qMessageBox.addButton(tr(TEXT_SELECT), QMessageBox::ActionRole);
+    QPushButton* _bCancelButton = _qMessageBox.addButton(tr(TEXT_CANCEL), QMessageBox::RejectRole);
+
+    _qMessageBox.setDefaultButton(_bSelectButton);
+
+    _qMessageBox.exec();
+
+    // If user press select, he chooses a folder
+    if (_qMessageBox.clickedButton() == _bSelectButton)
+    {
+        QString _sFolderPath = QFileDialog::getExistingDirectory(this, tr(TEXT_SELECT_FOLDER), QDir::homePath());
+
+        // If the folder path is not wrong, save it
+        if (!_sFolderPath.isEmpty())
+        {
+            sFolderPath = _sFolderPath;
+            QMessageBox::information(this, TEXT_FOLDER_SELECTED, TEXT_PATH_SELECTED + sFolderPath);
+
+            // Set new infos
+            sFilePathExcel = sFolderPath + "/" + "information_AE.xlsx";
+            oConvertToExcel.setOutputPath(sFolderPath);
+            oConvertToWord.setOutputPath(sFolderPath);
+
+            saveFolderPath(_sFolderPath);
+        }
+    }
+}
+
+void MainWindow::saveFolderPath(QString _sFolderPath)
+{
+    QSettings settings("Alek's", "helpAE");
+    settings.setValue(TEXT_FOLDERPATH, _sFolderPath);
+}
+
+QString MainWindow::loadFolderPath(void)
+{
+    QSettings settings("Alek's", "helpAE");
+    QString _sFolderPath = settings.value(TEXT_FOLDERPATH, QDir::homePath()).toString();
+
+    QDir _qDir(_sFolderPath);
+
+    // Verify is the folder exists
+    if (!_qDir.exists())
+    {
+        // Use the default folder if it does not exist
+        _sFolderPath = QDir::homePath();
+        saveFolderPath(_sFolderPath); // Enregistrer le nouveau chemin par défaut
+    }
+
+    return _sFolderPath;
 }

@@ -36,6 +36,11 @@ public:
      * return status if it worked or no
     */
     bool convert(void);
+    /*
+     * @brief Set your output folder path for the excel file
+     * @param[in] _sOutputPath : Path of the folder to put the excel file
+    */
+    void setOutputPath(QString _sOutputPath);
 
 private:
     /****** Private functions *******/
@@ -51,6 +56,7 @@ private:
     QXlsx::Document excel; /**< Excel document for QT */
     uint16_t u16Row; /**< Current row used in the excel file */
     uint16_t u16Col; /**< Current col used in the excel file */
+    QString sOutputFolderPath; /**< Output folder path */
 };
 
 #endif // CONVERTTOEXCEL_H

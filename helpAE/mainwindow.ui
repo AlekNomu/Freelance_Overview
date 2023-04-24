@@ -353,6 +353,7 @@
     </property>
     <addaction name="actionHow_to_use"/>
     <addaction name="actionAbout"/>
+    <addaction name="actionOutputPathPopup"/>
    </widget>
    <addaction name="menuAide"/>
   </widget>
@@ -365,6 +366,11 @@
   <action name="actionAbout">
    <property name="text">
     <string>About ...</string>
+   </property>
+  </action>
+  <action name="actionOutputPathPopup">
+   <property name="text">
+    <string>Sélection dossier de sortie</string>
    </property>
   </action>
  </widget>

@@ -15,6 +15,8 @@ using namespace QXlsx;
 
 convertToExcel::convertToExcel()
 {
+    sOutputFolderPath = NULL;
+
     // Init variables here
     QString sFilePath = QDir::current().absolutePath() + "/" + "information_AE.json";
     jsonFile.setFileName(sFilePath);
@@ -181,7 +183,7 @@ bool convertToExcel::convert(void)
     }
 
     // Create the path for the output file
-    QString sFilePath = QDir::current().absolutePath() + "/" + "information_AE.xlsx";
+    QString sFilePath = sOutputFolderPath + "/" + "information_AE.xlsx";
     excel.saveAs(sFilePath);
     _bResult = true;
 
@@ -193,4 +195,9 @@ void convertToExcel::writeInFile(QString _sData, QVariant _pvData)
     excel.write(u16Row, u16Col, _sData);
     excel.write(u16Row, (u16Col + 1), _pvData);
     u16Row++;
+}
+
+void convertToExcel::setOutputPath(QString _sOutputPath)
+{
+    sOutputFolderPath = _sOutputPath;
 }

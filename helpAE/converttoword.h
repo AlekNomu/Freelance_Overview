@@ -41,6 +41,11 @@ public:
      * return E_ERROR_DATA : status of the fonction
     */
     uint8_t getDataFromJson(uint16_t _u16Year, QString sMonth, QString * _sOutputPath);
+    /*
+     * @brief Set your output folder path for the pdf file
+     * @param[in] _sOutputPath : Path of the folder to put the pdf file
+    */
+    void setOutputPath(QString _sOutputPath);
 private:
     /****** Private functions *******/
     /*
@@ -58,6 +63,7 @@ private:
     uint16_t u16TJM; /**< TJM for the month asked */
     uint8_t u8WorkDays; /**< Worked days for the month */
     uint16_t u16TotalPrice; /**< Total price for the month */
+    QString sOutputFolderPath; /**< Output folder path */
 };
 
 #endif // CONVERTTOWORD_H

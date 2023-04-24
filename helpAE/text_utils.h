@@ -26,6 +26,12 @@
 #define TEXT_OPEN_FILE "Voulez-vous ouvrir le fichier ?"
 #define TEXT_HYPHEN "-"
 #define TEXT_CROSS "X"
+#define TEXT_SELECT_FOLDER "Sélectionnez un dossier"
+#define TEXT_SELECT "Sélectionner"
+#define TEXT_CANCEL "Annuler"
+#define TEXT_FOLDER_SELECTED "Dossier selectionné"
+#define TEXT_PATH_SELECTED "Le chemin choisi est : "
+#define TEXT_FOLDERPATH "folderPath"
 
 // Define constants for JSON keys
 #define KEY_ANNEE "Année"

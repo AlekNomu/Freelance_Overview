@@ -19,6 +19,7 @@
 
 convertToWord::convertToWord()
 {
+    sOutputFolderPath = NULL;
     u16TJM = 0;
     u8WorkDays = 0;
     u16TotalPrice = 0;
@@ -148,7 +149,7 @@ uint8_t convertToWord::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _
     QString _sSourceFilePath = "F:/Code/helpAE_APP/helpAE/billing_template.docx";
     QString _sFileNameBilling = "Facture-" + QString::number(QDate::currentDate().day()) + "_" + QString::number(QDate::currentDate().month()) + "_" +
     QString::number(QDate::currentDate().year());
-    QString _sDestinationFilePath = QDir::current().absolutePath() + "/" + _sFileNameBilling + ".docx";
+    QString _sDestinationFilePath = sOutputFolderPath + "/" + _sFileNameBilling + ".docx";
     QString _sPythonScript = "F:/Code/helpAE_APP/helpAE/convertWord.py";
     QProcess _vProcess;
     QStringList _asArguments;
@@ -187,4 +188,9 @@ uint8_t convertToWord::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _
     }
 
     return _u8Result;
+}
+
+void convertToWord::setOutputPath(QString _sOutputPath)
+{
+    sOutputFolderPath = _sOutputPath;
 }
