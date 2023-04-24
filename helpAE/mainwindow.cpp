@@ -299,6 +299,8 @@ void MainWindow::on_comboBox_currentIndexChanged(int index)
 
 void MainWindow::on_selectDaysToWork_button_released()
 {
+    ui->listView->clearSelection();
+
     // Get number of days in the month
     QDate _qDate(strDataJson.u16Year, (MONTH_NAMES_EN.indexOf(strDataJson.sMonth) + 1), FIRST_DAY_IN_MONTH);
     int daysInMonth = _qDate.daysInMonth();
