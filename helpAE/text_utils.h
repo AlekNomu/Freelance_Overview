@@ -25,13 +25,16 @@
 #define TEXT_SUCCESS "Succès"
 #define TEXT_OPEN_FILE "Voulez-vous ouvrir le fichier ?"
 #define TEXT_HYPHEN "-"
-#define TEXT_CROSS "X"
 #define TEXT_SELECT_FOLDER "Sélectionnez un dossier"
 #define TEXT_SELECT "Sélectionner"
 #define TEXT_CANCEL "Annuler"
 #define TEXT_FOLDER_SELECTED "Dossier selectionné"
 #define TEXT_PATH_SELECTED "Le chemin choisi est : "
 #define TEXT_FOLDERPATH "folderPath"
+#define TEXT_DAYS "jour(s)"
+#define TEXT_EUROS "€"
+#define TEXT_MORNING "Matin"
+#define TEXT_AFTERNOON "Après-midi"
 
 // Define constants for JSON keys
 #define KEY_ANNEE "Année"
@@ -48,6 +51,7 @@
 #define KEY_DAYS_LIST_AFTERNOON "daysWorkedAfternoon"
 
 #define FIRST_DAY_IN_MONTH (1)
+#define WEEK_END_DAY (6)
 
 const QStringList MONTH_NAMES_EN = {
     "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"

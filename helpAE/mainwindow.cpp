@@ -15,7 +15,6 @@
 #define MIN_YEAR (2000)
 #define MAX_DAYS_IN_MONTH (31)
 #define MIN_DAYS_IN_MONTH (0)
-#define WEEK_END_DAY (6)
 #define MAX_TJM (2000)
 
 #define MORNING_COLUMN (1)
@@ -173,8 +172,8 @@ void MainWindow::setTableView(uint16_t _u16Year, uint8_t _u8Month)
 
         // Add the items to the list
         QStandardItem * _qItem1 = new QStandardItem(QString("%1 %2").arg(_sCapitalizedDayName, QString::number(_u8Day)));
-        QStandardItem * _qItem2 = new QStandardItem("Matin");
-        QStandardItem * _qItem3 = new QStandardItem("Après-midi");
+        QStandardItem * _qItem2 = new QStandardItem(TEXT_MORNING);
+        QStandardItem * _qItem3 = new QStandardItem(TEXT_AFTERNOON);
 
         // Disable the selection on the first row
         _qItem1->setFlags(_qItem1->flags() & ~Qt::ItemIsSelectable);
