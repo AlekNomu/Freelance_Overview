@@ -18,6 +18,9 @@
 #define WEEK_END_DAY (6)
 #define MAX_TJM (2000)
 
+#define MORNING_COLUMN (1)
+#define AFTERNOON_COLUMN (2)
+
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
@@ -71,6 +74,8 @@ MainWindow::MainWindow(QWidget *parent)
     /* -------- End of init of the PDF msg box -------------- */
 
     init();
+
+    ui->tableView->resize(ui->tableView->horizontalHeader()->length(), ui->tableView->verticalHeader()->length());
 }
 
 MainWindow::~MainWindow()
@@ -102,30 +107,15 @@ void MainWindow::init(void)
     strDataJson.u16TJM = sTJM.toInt();
 
     // Init the listview with all the days of the current month
-    setListView(strDataJson.u16Year, u8Month);
+    setTableView(strDataJson.u16Year, u8Month);
 }
 
 bool MainWindow::verifyData(void)
 {
     bool _bResult = true;
-    uint64_t _u64DaysList = 0;
 
-    // Reset the days list before we set it again
-    strDataJson.dDaysList = 0;
-    strDataJson.dWorkDays = 0;
-
-    // Get all the selected indexes
-    qSelectedIndexes = ui->listView->selectionModel()->selectedIndexes();
-
-    // Set the days list for every elements selected and add a work day
-    foreach (QModelIndex _qIndex, qSelectedIndexes)
-    {
-        _u64DaysList |= 1 << (_qIndex.row());
-        strDataJson.dWorkDays++;
-    }
-
-    // Copy data into the double variable
-    strDataJson.dDaysList = _u64DaysList;
+    // Get the tableView data for later uses
+    getTableData();
 
     // Check the year
     if(strDataJson.u16Year <= MIN_YEAR)
@@ -161,29 +151,79 @@ bool MainWindow::verifyData(void)
     return _bResult;
 }
 
-void MainWindow::setListView(uint16_t _u16Year, uint8_t _u8Month)
+void MainWindow::setTableView(uint16_t _u16Year, uint8_t _u8Month)
 {
-    QStandardItemModel * _qModel = new QStandardItemModel(ui->listView);
+    QStandardItemModel * _qModel = new QStandardItemModel(ui->tableView);
     QDate _qDate(_u16Year, _u8Month, FIRST_DAY_IN_MONTH);
-    int daysInMonth = _qDate.daysInMonth();
+    uint8_t _u8DaysInMonth = _qDate.daysInMonth();
 
-    ui->listView->setModel(_qModel);
+    _qModel->setColumnCount(3);
+    ui->tableView->setModel(_qModel);
 
     // For every days in the month
-    for (uint8_t _u8Day = FIRST_DAY_IN_MONTH; _u8Day <= daysInMonth; _u8Day++)
+    for (uint8_t _u8Day = FIRST_DAY_IN_MONTH; _u8Day <= _u8DaysInMonth; _u8Day++)
     {
         // Get the current day and the day of the week
         QDate currentDate(_u16Year, _u8Month, _u8Day);
-        int dayOfWeek = currentDate.dayOfWeek();
+        uint8_t _u8DayOfWeek = currentDate.dayOfWeek();
 
         // Get the day name and uppercase on the first case
-        QString _sDayName = QLocale(QLocale::system()).dayName(dayOfWeek, QLocale::LongFormat);
+        QString _sDayName = QLocale(QLocale::system()).dayName(_u8DayOfWeek, QLocale::LongFormat);
         QString _sCapitalizedDayName = _sDayName.left(1).toUpper() + _sDayName.mid(1);
 
         // Add the items to the list
-        QStandardItem * _qItem = new QStandardItem(QString("%1 %2").arg(_sCapitalizedDayName, QString::number(_u8Day)));
-        _qModel->appendRow(_qItem);
+        QStandardItem * _qItem1 = new QStandardItem(QString("%1 %2").arg(_sCapitalizedDayName, QString::number(_u8Day)));
+        QStandardItem * _qItem2 = new QStandardItem("Matin");
+        QStandardItem * _qItem3 = new QStandardItem("Après-midi");
+
+        // Disable the selection on the first row
+        _qItem1->setFlags(_qItem1->flags() & ~Qt::ItemIsSelectable);
+
+        // Set each item to its corresponding row and column using setItem()
+        _qModel->setItem(_u8Day - FIRST_DAY_IN_MONTH, 0, _qItem1); // column 0
+        _qModel->setItem(_u8Day - FIRST_DAY_IN_MONTH, 1, _qItem2); // column 1
+        _qModel->setItem(_u8Day - FIRST_DAY_IN_MONTH, 2, _qItem3); // column 2
     }
+
+    // Resize columns to fit the contents
+    ui->tableView->resizeColumnsToContents();
+}
+
+void MainWindow::getTableData(void)
+{
+    uint64_t _u64DaysListMorning = 0;
+    uint64_t _u64DaysListAfternoon = 0;
+
+    // Reset the days list before we set it again
+    strDataJson.dDaysListMorning = 0;
+    strDataJson.dDaysListAfternoon = 0;
+    strDataJson.dWorkDays = 0;
+
+    // Get all the selected indexes
+    qSelectedIndexes = ui->tableView->selectionModel()->selectedIndexes();
+
+    // Set the days list for every elements selected and add a work day
+    foreach (QModelIndex _qIndex, qSelectedIndexes)
+    {
+        // For the morning column, check the days selected
+        if (_qIndex.column() == MORNING_COLUMN)
+        {
+            _u64DaysListMorning |= 1 << (_qIndex.row());
+            // Add half day for every iteration
+            strDataJson.dWorkDays += 0.5;
+        }
+        // For the afternoon column, check the days selected
+        else if (_qIndex.column() == AFTERNOON_COLUMN)
+        {
+            _u64DaysListAfternoon |= 1 << (_qIndex.row());
+            // Add half day for every iteration
+            strDataJson.dWorkDays += 0.5;
+        }
+    }
+
+    // Copy data into the double variable
+    strDataJson.dDaysListMorning = _u64DaysListMorning;
+    strDataJson.dDaysListAfternoon = _u64DaysListAfternoon;
 }
 
 void MainWindow::on_jsonToExcel_button_released()
@@ -286,7 +326,7 @@ void MainWindow::on_lineEdit_year_textEdited(const QString &arg1)
     if(strDataJson.u16Year >= MIN_YEAR)
     {
         // Set the list view when the year change
-        setListView(strDataJson.u16Year, u8Month);
+        setTableView(strDataJson.u16Year, u8Month);
     }
 }
 
@@ -302,12 +342,12 @@ void MainWindow::on_comboBox_currentIndexChanged(int index)
     strDataJson.sMonth = MONTH_NAMES_EN.at(index);
 
     // Set the list view when the year change
-    setListView(strDataJson.u16Year, u8Month);
+    setTableView(strDataJson.u16Year, u8Month);
 }
 
 void MainWindow::on_selectDaysToWork_button_released()
 {
-    ui->listView->clearSelection();
+    ui->tableView->clearSelection();
 
     // Get number of days in the month
     QDate _qDate(strDataJson.u16Year, (MONTH_NAMES_EN.indexOf(strDataJson.sMonth) + 1), FIRST_DAY_IN_MONTH);
@@ -323,14 +363,15 @@ void MainWindow::on_selectDaysToWork_button_released()
         // If the day is between monday and friday, select it
         if(dayOfWeek < WEEK_END_DAY)
         {
-            ui->listView->setCurrentIndex(ui->listView->model()->index((_u8Day - 1), 0));
+            ui->tableView->setCurrentIndex(ui->tableView->model()->index((_u8Day - 1), 1));
+            ui->tableView->setCurrentIndex(ui->tableView->model()->index((_u8Day - 1), 2));
         }
     }
 }
 
 void MainWindow::on_unselectDaysToWork_button_released()
 {
-    ui->listView->clearSelection();
+    ui->tableView->clearSelection();
 }
 
 void MainWindow::about(void)

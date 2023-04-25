@@ -57,10 +57,22 @@ private:
      * param[in] _u16Year : Year to select
      * param[in] _u8Month : Month to select
     */
-    void setListView(uint16_t _u16Year, uint8_t _u8Month);
-
-    void saveFolderPath(QString folderPath);
+    void setTableView(uint16_t _u16Year, uint8_t _u8Month);
+    /*
+     * @brief Save the folder path for output files
+     * param[in] _sFolderPath : folder path
+    */
+    void saveFolderPath(QString _sFolderPath);
+    /*
+     * @brief Load the folder path from settings to apply it later
+     * return the folder path
+    */
     QString loadFolderPath(void);
+    /*
+     * @brief Get all the data from the tableView
+     * @details It get the data and fill the struct to apply later
+    */
+    void getTableData(void);
 
     /********** private variables **************/
     Ui::MainWindow *ui;

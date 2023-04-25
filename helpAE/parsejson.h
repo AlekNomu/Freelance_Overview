@@ -14,11 +14,12 @@
 /****** Structs *******/
 typedef struct
 {
-    uint16_t u16Year;
-    QString sMonth;
-    double dWorkDays;
-    uint16_t u16TJM;
-    double dDaysList;
+    uint16_t u16Year; /**< Current year selected */
+    QString sMonth; /**< Current month selected in string format */
+    double dWorkDays; /**< Number of days worked in the month */
+    uint16_t u16TJM; /**< TJM for the current day */
+    double dDaysListMorning; /**< List of days worked in the morning for a month */
+    double dDaysListAfternoon; /**< List of days worked in the afternoon for a month */
 }sDataForJson;
 
 /****** Class *******/

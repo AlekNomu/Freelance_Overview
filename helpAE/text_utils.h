@@ -44,7 +44,8 @@
 #define KEY_WORKDAYS "workdays"
 #define KEY_TJM "TJM"
 #define KEY_TOTAL "Total"
-#define KEY_DAYS_LIST "daysList"
+#define KEY_DAYS_LIST_MORNING "daysWorkedMorning"
+#define KEY_DAYS_LIST_AFTERNOON "daysWorkedAfternoon"
 
 #define FIRST_DAY_IN_MONTH (1)
 

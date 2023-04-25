@@ -10,6 +10,7 @@
 
 
 #define OFFSET_ROW_EXCEL_3 (3)
+#define OFFSET_ROW_EXCEL_4 (4)
 
 using namespace QXlsx;
 
@@ -46,8 +47,10 @@ bool convertToExcel::convert(void)
     double _dWorkdays = 0;
     uint16_t _u16TJM = 0;
     uint16_t _u16Total = 0;
-    double _dDaysList = 0;
-    uint64_t _u64DaysList = 0;
+    double _dDaysListMorning = 0;
+    double _dDaysListAfternoon = 0;
+    uint64_t _u64DaysListMorning = 0;
+    uint64_t _u64DaysListAfternoon = 0;
     uint8_t _u8Month = 0;
 
     // Reinit var.
@@ -122,7 +125,7 @@ bool convertToExcel::convert(void)
 
             // Verify if it contains all the keys
             if (!monthObj.contains(KEY_MONTH) || !monthObj.contains(KEY_TJM) || !monthObj.contains(KEY_WORKDAYS)
-                || !monthObj.contains(KEY_TOTAL) || !monthObj.contains(KEY_DAYS_LIST))
+                || !monthObj.contains(KEY_TOTAL) || !monthObj.contains(KEY_DAYS_LIST_MORNING) || !monthObj.contains(KEY_DAYS_LIST_AFTERNOON))
             {
                 continue;
             }
@@ -131,8 +134,10 @@ bool convertToExcel::convert(void)
             _u16TJM = monthObj[KEY_TJM].toInt();
             _dWorkdays = monthObj[KEY_WORKDAYS].toDouble();
             _u16Total = monthObj[KEY_TOTAL].toInt();
-            _dDaysList = monthObj[KEY_DAYS_LIST].toDouble();
-            _u64DaysList = _dDaysList;
+            _dDaysListMorning = monthObj[KEY_DAYS_LIST_MORNING].toDouble();
+            _dDaysListAfternoon = monthObj[KEY_DAYS_LIST_AFTERNOON].toDouble();
+            _u64DaysListMorning = _dDaysListMorning;
+            _u64DaysListAfternoon = _dDaysListAfternoon;
             _u8Month = MONTH_NAMES_EN.indexOf(_sMonth) + 1;
 
 
@@ -156,16 +161,23 @@ bool convertToExcel::convert(void)
                 excel.write(u16Row, (u16Col + _u8Day), _sDayWeek);
 
                 // We check in the days list if this day was worked (set -1 because days starts at 1 and not 0)
-                if((_u64DaysList >> (_u8Day - 1)) & 0x01)
+                if((_u64DaysListMorning >> (_u8Day - 1)) & 0x01)
                 {
                     // If yes, write a X into the excel under the corresponding day
                     excel.write(u16Row + 1, (u16Col + _u8Day), TEXT_CROSS);
+                }
+
+                // We check in the days list if this day was worked (set -1 because days starts at 1 and not 0)
+                if((_u64DaysListAfternoon >> (_u8Day - 1)) & 0x01)
+                {
+                    // If yes, write a X into the excel under the corresponding day
+                    excel.write(u16Row + 2, (u16Col + _u8Day), TEXT_CROSS);
                 }
             }
             /******** End of write every days worked into schedule *******/
 
             // Add 2 rows to not delete the content above
-            u16Row += OFFSET_ROW_EXCEL_3;
+            u16Row += OFFSET_ROW_EXCEL_4;
 
             // Add the others data
             writeInFile(KEY_TJM, _u16TJM);
