@@ -11,6 +11,7 @@
 
 #define OFFSET_ROW_EXCEL_2 (2)
 #define OFFSET_ROW_EXCEL_4 (4)
+#define MAX_DAYS_IN_MONTH  (31)
 
 using namespace QXlsx;
 
@@ -128,6 +129,7 @@ bool convertToExcel::convert(void)
                 continue;
             }
 
+            // Get all the value from the JSON file to fill the Excel later
             _sMonth = monthObj[KEY_MONTH].toString();
             _u16TJM = monthObj[KEY_TJM].toInt();
             _dWorkdays = monthObj[KEY_WORKDAYS].toDouble();
@@ -138,71 +140,17 @@ bool convertToExcel::convert(void)
             _u64DaysListAfternoon = _dDaysListAfternoon;
             _u8Month = MONTH_NAMES_EN.indexOf(_sMonth) + 1;
 
-
             // Write data into the xlsx file
             writeInFile(KEY_MOIS, _sMonth, "");
-            // Write the morning and afternoon for the future list
-            excel.write((u16Row + 1), u16Col, TEXT_MORNING, getCellFormat(E_CELL_FORMAT_CENTER));
-            excel.write((u16Row + 2), u16Col, TEXT_AFTERNOON, getCellFormat(E_CELL_FORMAT_CENTER));
-
-            /******** Write every days worked into schedule *******/
-            QDate _qDate(_u16Year, _u8Month, FIRST_DAY_IN_MONTH);
-            int daysInMonth = _qDate.daysInMonth();
-
-            // For every days in the month
-            for (uint8_t _u8Day = FIRST_DAY_IN_MONTH; _u8Day <= daysInMonth; _u8Day++)
-            {
-                // Get the current day and the day of the week
-                QDate currentDate(_u16Year, _u8Month, _u8Day);
-                uint8_t _u8DayOfWeek = currentDate.dayOfWeek();
-
-                // Get the day name and uppercase on the first case
-                QString _sDayName = QLocale(QLocale::system()).dayName(_u8DayOfWeek, QLocale::ShortFormat);
-                QString _sDayWeek = (_sDayName.left(1).toUpper() + _sDayName.mid(1)) + " " + QString::number(_u8Day);
-                excel.write(u16Row, (u16Col + _u8Day), _sDayWeek, getCellFormat(E_CELL_FORMAT_ITALIC));
-
-                // Only for the week
-                if(_u8DayOfWeek < WEEK_END_DAY)
-                {
-                    // We check in the days list if this day was worked (set -1 because days starts at 1 and not 0)
-                    if((_u64DaysListMorning >> (_u8Day - 1)) & 0x01)
-                    {
-                        // If yes, write green into the excel under the corresponding day
-                        excel.write(u16Row + 1, (u16Col + _u8Day), "", getCellFormat(E_CELL_FORMAT_GREEN));
-                    }
-                    else
-                    {
-                        // If not, write red into the excel under the corresponding day
-                        excel.write(u16Row + 1, (u16Col + _u8Day), "", getCellFormat(E_CELL_FORMAT_RED));
-                    }
-
-                    // We check in the days list if this day was worked (set -1 because days starts at 1 and not 0)
-                    if((_u64DaysListAfternoon >> (_u8Day - 1)) & 0x01)
-                    {
-                        // If yes, write green into the excel under the corresponding day
-                        excel.write(u16Row + 2, (u16Col + _u8Day), "", getCellFormat(E_CELL_FORMAT_GREEN));
-                    }
-                    else
-                    {
-                        // If yes, write red into the excel under the corresponding day
-                        excel.write(u16Row + 2, (u16Col + _u8Day), "", getCellFormat(E_CELL_FORMAT_RED));
-                    }
-                }
-            }
-            /******** End of write every days worked into schedule *******/
-
-            // Add 2 rows to not delete the content above
-            u16Row += OFFSET_ROW_EXCEL_4;
-
-            // Add the others data
+            writeDaysWorked(_u16Year, _u8Month, _u64DaysListMorning, _u64DaysListAfternoon);
             writeInFile(KEY_JOURTRAVAILLES, _dWorkdays, TEXT_DAYS);
             writeInFile(KEY_TJM, _u16TJM, TEXT_EUROS);
             writeInFile(KEY_TOTAL, _u16Total, TEXT_EUROS);
 
-            // After every month set a line of --- to be easier to read
-            for (uint8_t _u8Day = 0; _u8Day <= daysInMonth; _u8Day++)
+            // After every month set a thick top border to be easier to read
+            for (uint8_t _u8Day = 0; _u8Day <= MAX_DAYS_IN_MONTH; _u8Day++)
             {
-                excel.write(u16Row + 1, (u16Col + (_u8Day)), "", getCellFormat(E_CELL_FORMAT_BIG_BORDER));
+                excel.write(u16Row + 1, (u16Col + (_u8Day)), "", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_TOP_THICK));
             }
 
             u16Row += OFFSET_ROW_EXCEL_2;
@@ -220,15 +168,76 @@ bool convertToExcel::convert(void)
     return _bResult;
 }
 
+void convertToExcel::writeDaysWorked(uint16_t _u16Year, uint8_t _u8Month, uint64_t _u64DaysWorkedMorning, uint64_t _u64DaysWorkedAfternoon)
+{
+    // Write the morning and afternoon for the future list
+    excel.write((u16Row + 1), u16Col, TEXT_MORNING, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+    excel.write((u16Row + 2), u16Col, TEXT_AFTERNOON, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+
+    /******** Write every days worked into schedule *******/
+    QDate _qDate(_u16Year, _u8Month, FIRST_DAY_IN_MONTH);
+    uint8_t _u8DaysInMonth = _qDate.daysInMonth();
+
+    // For every days in the month
+    for (uint8_t _u8Day = FIRST_DAY_IN_MONTH; _u8Day <= _u8DaysInMonth; _u8Day++)
+    {
+        // Get the current day and the day of the week
+        QDate currentDate(_u16Year, _u8Month, _u8Day);
+        uint8_t _u8DayOfWeek = currentDate.dayOfWeek();
+
+        // Get the day name and uppercase on the first case
+        QString _sDayName = QLocale(QLocale::system()).dayName(_u8DayOfWeek, QLocale::ShortFormat);
+        QString _sDayWeek = (_sDayName.left(1).toUpper() + _sDayName.mid(1)) + " " + QString::number(_u8Day);
+        excel.write(u16Row, (u16Col + _u8Day), _sDayWeek, getCellFormat(E_CELL_FORMAT_ITALIC, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+
+        // For every day, set the border to thin
+        excel.write(u16Row + 1, (u16Col + _u8Day), "", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+        excel.write(u16Row + 2, (u16Col + _u8Day), "", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+
+        // Only for the week (not saturday and sunday)
+        if(_u8DayOfWeek < WEEK_END_DAY)
+        {
+            // We check in the days list if this day was worked (set -1 because days starts at 1 and not 0)
+            if((_u64DaysWorkedMorning >> (_u8Day - 1)) & 0x01)
+            {
+                // If yes, write green into the excel under the corresponding day
+                excel.write(u16Row + 1, (u16Col + _u8Day), "", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GREEN, E_CELL_BORDER_ALL_THIN));
+            }
+            else
+            {
+                // If not, write red into the excel under the corresponding day
+                excel.write(u16Row + 1, (u16Col + _u8Day), "", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GRAY, E_CELL_BORDER_ALL_THIN));
+            }
+
+            // We check in the days list if this day was worked (set -1 because days starts at 1 and not 0)
+            if((_u64DaysWorkedAfternoon >> (_u8Day - 1)) & 0x01)
+            {
+                // If yes, write green into the excel under the corresponding day
+                excel.write(u16Row + 2, (u16Col + _u8Day), "", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GREEN, E_CELL_BORDER_ALL_THIN));
+            }
+            else
+            {
+                // If yes, write red into the excel under the corresponding day
+                excel.write(u16Row + 2, (u16Col + _u8Day), "", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GRAY, E_CELL_BORDER_ALL_THIN));
+            }
+        }
+    }
+
+    // Add 4 rows to not delete the content above
+    u16Row += OFFSET_ROW_EXCEL_4;
+}
+
 void convertToExcel::writeInFile(QString _sData, QVariant _pvData, QVariant _pvData2)
 {
     excel.write(u16Row, u16Col, _sData, getCellFormat(E_CELL_FORMAT_BOLD));
-    excel.write(u16Row, (u16Col + 1), _pvData, getCellFormat(E_CELL_FORMAT_CENTER));
-    excel.write(u16Row, (u16Col + 2), _pvData2, getCellFormat(E_CELL_FORMAT_CENTER));
+    excel.write(u16Row, (u16Col + 1), _pvData, getCellFormat());
+    excel.write(u16Row, (u16Col + 2), _pvData2, getCellFormat());
+
+    // Increment the row for the next call
     u16Row++;
 }
 
-QXlsx::Format convertToExcel::getCellFormat(uint8_t _u8Format)
+QXlsx::Format convertToExcel::getCellFormat(uint8_t _u8CellFormat, uint8_t _u8CellColor, uint8_t _u8CellBorder)
 {
     QXlsx::Format cellFormat;
     QColor color;
@@ -237,7 +246,7 @@ QXlsx::Format convertToExcel::getCellFormat(uint8_t _u8Format)
     cellFormat.setHorizontalAlignment(Format::AlignHCenter);
     cellFormat.setVerticalAlignment(Format::AlignVCenter);
 
-    switch(_u8Format)
+    switch(_u8CellFormat)
     {
     case E_CELL_FORMAT_BOLD:
         cellFormat.setFontBold(true);
@@ -245,18 +254,39 @@ QXlsx::Format convertToExcel::getCellFormat(uint8_t _u8Format)
     case E_CELL_FORMAT_ITALIC:
         cellFormat.setFontItalic(true);
         break;
-    case E_CELL_FORMAT_GREEN:
-        color = QColor("#006400");
+    case E_CELL_FORMAT_DEFAULT:
+    default:
+        break;
+    }
+
+    // Select the color
+    switch(_u8CellColor)
+    {
+    case E_CELL_COLOR_GREEN:
+        color = QColor("#006400"); // Dark green code
         cellFormat.setPatternBackgroundColor(color);
         break;
-    case E_CELL_FORMAT_RED:
-        color = QColor(Qt::red);
+    case E_CELL_COLOR_GRAY:
+        color = QColor(Qt::gray);
         cellFormat.setPatternBackgroundColor(color);
+    case E_CELL_COLOR_DEFAULT:
+    default:
         break;
-    case E_CELL_FORMAT_BIG_BORDER:
+    }
+
+    // Select the color
+    switch(_u8CellBorder)
+    {
+    case E_CELL_BORDER_ALL_THIN:
+        cellFormat.setBorderStyle(Format::BorderThin);
+        break;
+    case E_CELL_BORDER_ALL_MEDIUM:
+        cellFormat.setBorderStyle(Format::BorderMedium);
+        break;
+    case E_CELL_BORDER_TOP_THICK:
         cellFormat.setTopBorderStyle(Format::BorderThick);
         break;
-    case E_CELL_FORMAT_CENTER:
+    case E_CELL_BORDER_DEFAULT:
     default:
         break;
     }

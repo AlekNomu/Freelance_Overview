@@ -22,13 +22,25 @@
 /****** Structs *******/
 typedef enum
 {
-    E_CELL_FORMAT_BOLD = 0,
+    E_CELL_FORMAT_DEFAULT = 0,
     E_CELL_FORMAT_ITALIC,
-    E_CELL_FORMAT_CENTER,
-    E_CELL_FORMAT_GREEN,
-    E_CELL_FORMAT_RED,
-    E_CELL_FORMAT_BIG_BORDER
+    E_CELL_FORMAT_BOLD
 }E_CELL_FORMAT;
+
+typedef enum
+{
+    E_CELL_COLOR_DEFAULT = 0,
+    E_CELL_COLOR_GREEN,
+    E_CELL_COLOR_GRAY
+}E_CELL_COLOR;
+
+typedef enum
+{
+    E_CELL_BORDER_DEFAULT = 0,
+    E_CELL_BORDER_ALL_THIN,
+    E_CELL_BORDER_ALL_MEDIUM,
+    E_CELL_BORDER_TOP_THICK,
+}E_CELL_BORDER;
 
 /****** Class *******/
 class convertToExcel
@@ -54,6 +66,15 @@ public:
 private:
     /****** Private functions *******/
     /*
+     * @brief Write the array with the days worked for the current month selected
+     * @details It selects the days worked in green and gray for not worked
+     * @param[in] _u16Year : Year selected
+     * @param[in] _u8Month : Month selected by the user
+     * @param[in] _u64DaysWorkedMorning : Bitfield with the morning worked for the current month
+     * @param[in] _u64DaysWorkedAfternoon : Bitfield with the afternoon worked for the current month
+    */
+    void writeDaysWorked(uint16_t _u16Year, uint8_t _u8Month, uint64_t _u64DaysWorkedMorning, uint64_t _u64DaysWorkedAfternoon);
+    /*
      * @brief Write data into the excel
      * @details It writes data in the excel and go to the next row
      * @param[in] _sData : Name of the row to fill
@@ -65,9 +86,11 @@ private:
      * @brief Get a pre made cell format
      * @details User selects a format for a cell and it is pre made
      * @param[in] _u8Format : See @E_CELL_FORMAT for more information
+     * @param[in] _u8CellColor : See @E_CELL_COLOR for more information
+     * @param[in] _u8CellAlignment : See @E_CELL_BORDER for more information
      * @return return the format of the cell
     */
-    QXlsx::Format getCellFormat(uint8_t _u8Format);
+    QXlsx::Format getCellFormat(uint8_t _u8CellFormat = E_CELL_FORMAT_DEFAULT, uint8_t _u8CellColor = E_CELL_COLOR_DEFAULT, uint8_t _u8CellBorder = E_CELL_BORDER_DEFAULT);
 
     /***** Private variables ******/
     QFile jsonFile; /**< JSON file the user has filled */
