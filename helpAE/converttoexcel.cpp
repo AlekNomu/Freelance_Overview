@@ -43,13 +43,8 @@ bool convertToExcel::convert(void)
     QJsonArray monthsArray;
     QJsonObject monthObj;
 
-    uint16_t _u16Year = 0;
-    QString _sMonth = NULL;
-    double _dWorkdays = 0;
-    uint16_t _u16TJM = 0;
+    sDataForJson sJsonData;
     uint16_t _u16Total = 0;
-    double _dDaysListMorning = 0;
-    double _dDaysListAfternoon = 0;
     uint64_t _u64DaysListMorning = 0;
     uint64_t _u64DaysListAfternoon = 0;
     uint8_t _u8Month = 0;
@@ -101,12 +96,12 @@ bool convertToExcel::convert(void)
             continue;
         }
 
-        _u16Year = yearObj[KEY_YEAR].toInt();
+        sJsonData.u16Year = yearObj[KEY_YEAR].toInt();
         monthsArray = yearObj[KEY_MONTHS].toArray();
 
         // Écrire l'année dans le fichier Excel
 
-        writeInFile(KEY_ANNEE, _u16Year, "");
+        writeInFile(KEY_ANNEE, sJsonData.u16Year, "");
 
         // Increment the number line for next iteration
         u16Row += 2;
@@ -130,21 +125,21 @@ bool convertToExcel::convert(void)
             }
 
             // Get all the value from the JSON file to fill the Excel later
-            _sMonth = monthObj[KEY_MONTH].toString();
-            _u16TJM = monthObj[KEY_TJM].toInt();
-            _dWorkdays = monthObj[KEY_WORKDAYS].toDouble();
+            sJsonData.sMonth = monthObj[KEY_MONTH].toString();
+            sJsonData.u16TJM = monthObj[KEY_TJM].toInt();
+            sJsonData.dWorkDays = monthObj[KEY_WORKDAYS].toDouble();
             _u16Total = monthObj[KEY_TOTAL].toInt();
-            _dDaysListMorning = monthObj[KEY_DAYS_LIST_MORNING].toDouble();
-            _dDaysListAfternoon = monthObj[KEY_DAYS_LIST_AFTERNOON].toDouble();
-            _u64DaysListMorning = _dDaysListMorning;
-            _u64DaysListAfternoon = _dDaysListAfternoon;
-            _u8Month = MONTH_NAMES_EN.indexOf(_sMonth) + 1;
+            sJsonData.dDaysListMorning = monthObj[KEY_DAYS_LIST_MORNING].toDouble();
+            sJsonData.dDaysListAfternoon = monthObj[KEY_DAYS_LIST_AFTERNOON].toDouble();
+            _u64DaysListMorning = sJsonData.dDaysListMorning;
+            _u64DaysListAfternoon = sJsonData.dDaysListAfternoon;
+            _u8Month = MONTH_NAMES_EN.indexOf(sJsonData.sMonth) + 1;
 
             // Write data into the xlsx file
-            writeInFile(KEY_MOIS, _sMonth, "");
-            writeDaysWorked(_u16Year, _u8Month, _u64DaysListMorning, _u64DaysListAfternoon);
-            writeInFile(KEY_JOURTRAVAILLES, _dWorkdays, TEXT_DAYS);
-            writeInFile(KEY_TJM, _u16TJM, TEXT_EUROS);
+            writeInFile(KEY_MOIS, sJsonData.sMonth, "");
+            writeDaysWorked(sJsonData.u16Year, _u8Month, _u64DaysListMorning, _u64DaysListAfternoon);
+            writeInFile(KEY_JOURTRAVAILLES, sJsonData.dWorkDays, TEXT_DAYS);
+            writeInFile(KEY_TJM, sJsonData.u16TJM, TEXT_EUROS);
             writeInFile(KEY_TOTAL, _u16Total, TEXT_EUROS);
 
             // After every month set a thick top border to be easier to read
