@@ -99,12 +99,8 @@ bool convertToExcel::convert(void)
         sJsonData.u16Year = yearObj[KEY_YEAR].toInt();
         monthsArray = yearObj[KEY_MONTHS].toArray();
 
-        // Écrire l'année dans le fichier Excel
-
-        writeInFile(KEY_ANNEE, sJsonData.u16Year, "");
-
-        // Increment the number line for next iteration
-        u16Row += 2;
+        // Write the data in the new sheet
+        excel.addSheet(QString::number(sJsonData.u16Year));
 
         // Check all months
         foreach(const QJsonValue &monthValue, monthsArray)
@@ -150,10 +146,15 @@ bool convertToExcel::convert(void)
 
             u16Row += OFFSET_ROW_EXCEL_2;
         }
+
+        // At the end, resize all the columns to be easier to read
+        excel.autosizeColumnWidth();
+        u16Row = 1;
+        u16Col = 1;
     }
 
-    // At the end, resize all the columns to be easier to read
-    excel.autosizeColumnWidth();
+    // Select the first sheet for the users
+    excel.selectSheet(0);
 
     // Create the path for the output file
     QString sFilePath = sOutputFolderPath + "/" + "information_AE.xlsx";
