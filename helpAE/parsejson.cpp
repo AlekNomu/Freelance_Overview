@@ -159,7 +159,7 @@ QJsonDocument parseJson::sortJsonYearsAndMonths(QJsonDocument _jsonDoc)
             uint16_t _u16Year2 = _qjaYears[_u8J].toObject().value(KEY_YEAR).toInt();
 
             // If the year is >, sort the index
-            if(_u16Year1 > _u16Year2)
+            if(_u16Year2 > _u16Year1)
             {
                 _u16MaxIndex = _u8J;
             }
@@ -168,9 +168,9 @@ QJsonDocument parseJson::sortJsonYearsAndMonths(QJsonDocument _jsonDoc)
         // Swap the current year with the maximum year if needed
         if(_u8I != _u16MaxIndex)
         {
-            QJsonValue temp = _qjaYears[_u8I];
+            QJsonValue _qjaTemp = _qjaYears[_u8I];
             _qjaYears[_u8I] = _qjaYears[_u16MaxIndex];
-            _qjaYears[_u16MaxIndex] = temp;
+            _qjaYears[_u16MaxIndex] = _qjaTemp;
         }
     }
 

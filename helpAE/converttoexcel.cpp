@@ -52,6 +52,7 @@ bool convertToExcel::convert(void)
     // Reinit var.
     u16Col = 1;
     u16Row = 1;
+    memset(&sJsonData, 0, sizeof(sJsonData));
 
     // If the file can't be open, return error
     if (!jsonFile.open(QIODevice::ReadOnly))
@@ -101,6 +102,7 @@ bool convertToExcel::convert(void)
 
         // Write the data in the new sheet
         excel.addSheet(QString::number(sJsonData.u16Year));
+        excel.selectSheet(QString::number(sJsonData.u16Year));
 
         // Check all months
         foreach(const QJsonValue &monthValue, monthsArray)
