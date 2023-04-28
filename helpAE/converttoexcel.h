@@ -94,7 +94,7 @@ private:
 
     /***** Private variables ******/
     QFile jsonFile; /**< JSON file the user has filled */
-    QXlsx::Document excel; /**< Excel document for QT */
+    QXlsx::Document * _pExcel; /**< Excel document for QT */
     uint16_t u16Row; /**< Current row used in the excel file */
     uint16_t u16Col; /**< Current col used in the excel file */
     QString sOutputFolderPath; /**< Output folder path */

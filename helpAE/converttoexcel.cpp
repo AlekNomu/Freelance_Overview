@@ -54,9 +54,12 @@ bool convertToExcel::convert(void)
     u16Row = 1;
     memset(&sJsonData, 0, sizeof(sJsonData));
 
+    _pExcel = new QXlsx::Document();
+
     // If the file can't be open, return error
     if (!jsonFile.open(QIODevice::ReadOnly))
     {
+        delete _pExcel;
         return _bResult;
     }
 
@@ -67,6 +70,7 @@ bool convertToExcel::convert(void)
     // If the file has no object -> return error
     if (!jsonDoc.isObject())
     {
+        delete _pExcel;
         return _bResult;
     }
 
@@ -75,6 +79,7 @@ bool convertToExcel::convert(void)
     // If years does not exist and/or is not an array
     if (!jsonObj.contains(KEY_YEARS) || !jsonObj[KEY_YEARS].isArray())
     {
+        delete _pExcel;
         return _bResult;
     }
 
@@ -101,8 +106,8 @@ bool convertToExcel::convert(void)
         monthsArray = yearObj[KEY_MONTHS].toArray();
 
         // Write the data in the new sheet
-        excel.addSheet(QString::number(sJsonData.u16Year));
-        excel.selectSheet(QString::number(sJsonData.u16Year));
+        _pExcel->addSheet(QString::number(sJsonData.u16Year));
+        _pExcel->selectSheet(QString::number(sJsonData.u16Year));
 
         // Check all months
         foreach(const QJsonValue &monthValue, monthsArray)
@@ -143,25 +148,28 @@ bool convertToExcel::convert(void)
             // After every month set a thick top border to be easier to read
             for (uint8_t _u8Day = 0; _u8Day <= MAX_DAYS_IN_MONTH; _u8Day++)
             {
-                excel.write(u16Row + 1, (u16Col + (_u8Day)), "", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_TOP_THICK));
+                _pExcel->write(u16Row + 1, (u16Col + (_u8Day)), "", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_TOP_THICK));
             }
 
             u16Row += OFFSET_ROW_EXCEL_2;
         }
 
         // At the end, resize all the columns to be easier to read
-        excel.autosizeColumnWidth();
+        _pExcel->autosizeColumnWidth();
         u16Row = 1;
         u16Col = 1;
     }
 
     // Select the first sheet for the users
-    excel.selectSheet(0);
+    _pExcel->selectSheet(0);
 
     // Create the path for the output file
     QString sFilePath = sOutputFolderPath + "/" + "information_AE.xlsx";
-    excel.saveAs(sFilePath);
+    _pExcel->saveAs(sFilePath);
     _bResult = true;
+
+    // Delete the pointer at the end
+    delete _pExcel;
 
     return _bResult;
 }
@@ -169,8 +177,8 @@ bool convertToExcel::convert(void)
 void convertToExcel::writeDaysWorked(uint16_t _u16Year, uint8_t _u8Month, uint64_t _u64DaysWorkedMorning, uint64_t _u64DaysWorkedAfternoon)
 {
     // Write the morning and afternoon for the future list
-    excel.write((u16Row + 1), u16Col, TEXT_MORNING, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
-    excel.write((u16Row + 2), u16Col, TEXT_AFTERNOON, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+    _pExcel->write((u16Row + 1), u16Col, TEXT_MORNING, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+    _pExcel->write((u16Row + 2), u16Col, TEXT_AFTERNOON, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
 
     /******** Write every days worked into schedule *******/
     QDate _qDate(_u16Year, _u8Month, FIRST_DAY_IN_MONTH);
@@ -186,11 +194,11 @@ void convertToExcel::writeDaysWorked(uint16_t _u16Year, uint8_t _u8Month, uint64
         // Get the day name and uppercase on the first case
         QString _sDayName = QLocale(QLocale::system()).dayName(_u8DayOfWeek, QLocale::ShortFormat);
         QString _sDayWeek = (_sDayName.left(1).toUpper() + _sDayName.mid(1)) + " " + QString::number(_u8Day);
-        excel.write(u16Row, (u16Col + _u8Day), _sDayWeek, getCellFormat(E_CELL_FORMAT_ITALIC, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+        _pExcel->write(u16Row, (u16Col + _u8Day), _sDayWeek, getCellFormat(E_CELL_FORMAT_ITALIC, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
 
         // For every day, set the border to thin
-        excel.write(u16Row + 1, (u16Col + _u8Day), "", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
-        excel.write(u16Row + 2, (u16Col + _u8Day), "", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+        _pExcel->write(u16Row + 1, (u16Col + _u8Day), "", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+        _pExcel->write(u16Row + 2, (u16Col + _u8Day), "", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
 
         // Only for the week (not saturday and sunday)
         if(_u8DayOfWeek < WEEK_END_DAY)
@@ -199,24 +207,24 @@ void convertToExcel::writeDaysWorked(uint16_t _u16Year, uint8_t _u8Month, uint64
             if((_u64DaysWorkedMorning >> (_u8Day - 1)) & 0x01)
             {
                 // If yes, write green into the excel under the corresponding day
-                excel.write(u16Row + 1, (u16Col + _u8Day), "", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GREEN, E_CELL_BORDER_ALL_THIN));
+                _pExcel->write(u16Row + 1, (u16Col + _u8Day), "", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GREEN, E_CELL_BORDER_ALL_THIN));
             }
             else
             {
                 // If not, write red into the excel under the corresponding day
-                excel.write(u16Row + 1, (u16Col + _u8Day), "", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GRAY, E_CELL_BORDER_ALL_THIN));
+                _pExcel->write(u16Row + 1, (u16Col + _u8Day), "", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GRAY, E_CELL_BORDER_ALL_THIN));
             }
 
             // We check in the days list if this day was worked (set -1 because days starts at 1 and not 0)
             if((_u64DaysWorkedAfternoon >> (_u8Day - 1)) & 0x01)
             {
                 // If yes, write green into the excel under the corresponding day
-                excel.write(u16Row + 2, (u16Col + _u8Day), "", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GREEN, E_CELL_BORDER_ALL_THIN));
+                _pExcel->write(u16Row + 2, (u16Col + _u8Day), "", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GREEN, E_CELL_BORDER_ALL_THIN));
             }
             else
             {
                 // If yes, write red into the excel under the corresponding day
-                excel.write(u16Row + 2, (u16Col + _u8Day), "", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GRAY, E_CELL_BORDER_ALL_THIN));
+                _pExcel->write(u16Row + 2, (u16Col + _u8Day), "", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GRAY, E_CELL_BORDER_ALL_THIN));
             }
         }
     }
@@ -227,9 +235,9 @@ void convertToExcel::writeDaysWorked(uint16_t _u16Year, uint8_t _u8Month, uint64
 
 void convertToExcel::writeInFile(QString _sData, QVariant _pvData, QVariant _pvData2)
 {
-    excel.write(u16Row, u16Col, _sData, getCellFormat(E_CELL_FORMAT_BOLD));
-    excel.write(u16Row, (u16Col + 1), _pvData, getCellFormat());
-    excel.write(u16Row, (u16Col + 2), _pvData2, getCellFormat());
+    _pExcel->write(u16Row, u16Col, _sData, getCellFormat(E_CELL_FORMAT_BOLD));
+    _pExcel->write(u16Row, (u16Col + 1), _pvData, getCellFormat());
+    _pExcel->write(u16Row, (u16Col + 2), _pvData2, getCellFormat());
 
     // Increment the row for the next call
     u16Row++;
