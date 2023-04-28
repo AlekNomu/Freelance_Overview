@@ -10,12 +10,15 @@
 #include "text_utils.h"
 #include <QFileDialog>
 #include <QSettings>
+#include <QPalette>
+#include <QStyleFactory>
 
 /********* Defines ********/
 #define MIN_YEAR (2000)
 #define MAX_DAYS_IN_MONTH (31)
 #define MIN_DAYS_IN_MONTH (0)
 #define MAX_TJM (2000)
+#define YEAR_TO_SHOW (16)
 
 #define MORNING_COLUMN (1)
 #define AFTERNOON_COLUMN (2)
@@ -34,10 +37,33 @@ MainWindow::MainWindow(QWidget *parent)
     QIcon icon(":/icons/help_AE_icon.ico");
     this->setWindowIcon(icon);
 
+    // Set the style of the application
+    QApplication::setStyle(QStyleFactory::create("Fusion"));
+    QPalette dark_palette = QPalette();
+    dark_palette.setColor(QPalette::Window, QColor(53, 53, 53));
+    dark_palette.setColor(QPalette::WindowText, Qt::white);
+    dark_palette.setColor(QPalette::Base, QColor(35, 35, 35));
+    dark_palette.setColor(QPalette::AlternateBase, QColor(53, 53, 53));
+    dark_palette.setColor(QPalette::ToolTipBase, QColor(25, 25, 25));
+    dark_palette.setColor(QPalette::ToolTipText, Qt::white);
+    dark_palette.setColor(QPalette::Text, Qt::white);
+    dark_palette.setColor(QPalette::Button, QColor(53, 53, 53));
+    dark_palette.setColor(QPalette::ButtonText, Qt::white);
+    dark_palette.setColor(QPalette::BrightText, Qt::red);
+    dark_palette.setColor(QPalette::Link, QColor(42, 130, 218));
+    dark_palette.setColor(QPalette::Highlight, QColor(42, 130, 218));
+    dark_palette.setColor(QPalette::HighlightedText, QColor(35, 35, 35));
+    dark_palette.setColor(QPalette::Active, QPalette::Button, QColor(53, 53, 53));
+    dark_palette.setColor(QPalette::Disabled, QPalette::ButtonText, Qt::darkGray);
+    dark_palette.setColor(QPalette::Disabled, QPalette::WindowText, Qt::darkGray);
+    dark_palette.setColor(QPalette::Disabled, QPalette::Text, Qt::darkGray);
+    dark_palette.setColor(QPalette::Disabled, QPalette::Light, QColor(53, 53, 53));
+    QApplication::setPalette(dark_palette);
+
     // Add signals for the about and how to use slot
     connect(ui->actionAbout, SIGNAL(triggered()), this, SLOT(about()));
     connect(ui->actionHow_to_use, SIGNAL(triggered()), this, SLOT(how_to_use()));
-    connect(ui->actionOutputPathPopup, SIGNAL(triggered()), this, SLOT(FolderSelectionPopup()));
+    connect(ui->actionOutputFolderPathPopup, SIGNAL(triggered()), this, SLOT(FolderSelectionPopup()));
 
     // Init combobox text
     for(uint8_t _u8I = 0; _u8I < MONTH_NAMES_EN.size(); _u8I++)
@@ -45,6 +71,16 @@ MainWindow::MainWindow(QWidget *parent)
         ui->comboBox->addItem(MONTH_NAMES_EN.at(_u8I));
         ui->comboBoxPDF->addItem(MONTH_NAMES_EN.at(_u8I));
     }
+
+    // Init combobox text
+    for(uint8_t _u8I = 0; _u8I < YEAR_TO_SHOW; _u8I++)
+    {
+        ui->comboBox_year1->addItem(QString::number(QDate::currentDate().year() - 1 + _u8I));
+        ui->comboBoxYearPDF->addItem(QString::number(QDate::currentDate().year() - 1 + _u8I));
+    }
+
+    ui->comboBox_year1->setCurrentIndex(1);
+    ui->comboBoxYearPDF->setCurrentIndex(1);
 
     // Initialize folder path for output files
     sFolderPath = loadFolderPath();
@@ -86,10 +122,6 @@ void MainWindow::init(void)
 {
     memset(&strDataJson, 0, sizeof(strDataJson));
 
-    // Initialize correct year and month
-    ui->lineEdit_year->setText(QString::number(QDate::currentDate().year()));
-    ui->lineEdit_yearPDF->setText(QString::number(QDate::currentDate().year()));
-
     // Init months, current month - 1 because our array starts at 0
     u8Month = QDate::currentDate().month();
     ui->comboBox->setCurrentIndex((u8Month - 1));
@@ -98,8 +130,7 @@ void MainWindow::init(void)
     ui->comboBoxPDF->setCurrentIndex((u8Month - 1));
 
     // init years
-    sYear = ui->lineEdit_year->text();
-    strDataJson.u16Year = (uint16_t)sYear.toInt();
+    strDataJson.u16Year = (uint16_t)ui->comboBox_year1->currentText().toInt();
 
     // init TJM
     sTJM = ui->lineEdit_TJM->text();
@@ -270,12 +301,10 @@ void MainWindow::on_jsonToExcel_button_released()
 
 void MainWindow::on_BillingPDF_button_released()
 {
-    QString _sYearPDF;
     QString _sOutputFilePath; // Output pdf path
 
-    _sYearPDF = ui->lineEdit_yearPDF->text();
     // Call the function to do the PDF file
-    switch(oConvertToWord.getDataFromJson(_sYearPDF.toInt(), ui->comboBoxPDF->currentText(), &_sOutputFilePath))
+    switch(oConvertToWord.getDataFromJson(ui->comboBoxYearPDF->currentText().toInt(), ui->comboBoxPDF->currentText(), &_sOutputFilePath))
     {
         case E_ERROR_NO:
             // Open the msgBox and wait an answer
@@ -316,10 +345,9 @@ void MainWindow::on_BillingPDF_button_released()
     }
 }
 
-void MainWindow::on_lineEdit_year_textEdited(const QString &arg1)
+void MainWindow::on_comboBox_year1_currentIndexChanged(int index)
 {
-    sYear = arg1;
-    strDataJson.u16Year = sYear.toInt();
+    strDataJson.u16Year = (uint16_t)ui->comboBox_year1->currentText().toInt();
 
     // check the min year before that
     if(strDataJson.u16Year >= MIN_YEAR)

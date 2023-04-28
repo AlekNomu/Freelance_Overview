@@ -29,8 +29,6 @@ private slots:
 
     void on_BillingPDF_button_released();
 
-    void on_lineEdit_year_textEdited(const QString &arg1);
-
     void on_selectDaysToWork_button_released();
 
     void on_unselectDaysToWork_button_released();
@@ -40,6 +38,8 @@ private slots:
     void about(void);
     void how_to_use(void);
     void FolderSelectionPopup(void);
+
+    void on_comboBox_year1_currentIndexChanged(int index);
 
 private:
     /*
