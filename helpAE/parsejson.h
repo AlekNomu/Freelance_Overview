@@ -45,7 +45,7 @@ private:
      * @return QJsonDocument JSON document
     */
     QJsonDocument getJson(void);
-    QJsonDocument sortJsonYearsAndMonths(QJsonDocument jsonDoc);
+    QJsonDocument sortJsonYearsAndMonths(QJsonDocument _jsonDoc);
 
     /***** Private variables ******/
     QFile jsonFile; /**< JSON file the user has filled */
