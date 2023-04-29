@@ -45,6 +45,8 @@
 #define TEXT_COSTS "Frais"
 #define TEXT_NET "Net"
 #define TEXT_QUARTER "Trimestre "
+#define TEXT_DAYS_TOTAL_IN "Jour(s) total en "
+#define TEXT_TOTAL_CA "Total C.A."
 
 // Define constants for JSON keys
 #define KEY_ANNEE "Année"

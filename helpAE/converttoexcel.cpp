@@ -11,6 +11,8 @@
 
 #define OFFSET_ROW_EXCEL_2 (2)
 #define OFFSET_ROW_EXCEL_4 (4)
+#define OFFSET_ROW_ARRAY_QUARTER (20)
+#define OFFSET_COL_ARRAY (6)
 #define MAX_DAYS_IN_MONTH  (31)
 #define NB_MONTH_IN_YEAR  (12)
 
@@ -322,7 +324,7 @@ void convertToExcel::setOverviewSheet(QJsonArray _qjaYears)
     // Increment row for the iteration
     u16Row++;
 
-    _pExcel->write(u16Row, u16Col, "Jour(s) total en " + QString::number(_u16CurrentYear), getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+    _pExcel->write(u16Row, u16Col, TEXT_DAYS_TOTAL_IN + QString::number(_u16CurrentYear), getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
     _pExcel->write(u16Row, (u16Col + 1), _dTotalDaysYear, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
 
     // Check if you did not work too much this month
@@ -333,7 +335,7 @@ void convertToExcel::setOverviewSheet(QJsonArray _qjaYears)
     }
     u16Row++;
 
-    _pExcel->write(u16Row, u16Col, "Total C.A." + QString::number(_u16CurrentYear), getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+    _pExcel->write(u16Row, u16Col, TEXT_TOTAL_CA + QString::number(_u16CurrentYear), getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
     _pExcel->write(u16Row, (u16Col + 1), _dTotalYear, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
     u16Row++;
 
@@ -361,7 +363,7 @@ void convertToExcel::setArrayYear(QJsonArray _qjaYears)
     double _dTotalRest = 0;
 
     // To not overwrite data in future moments
-    u16Col = 6;
+    u16Col = OFFSET_COL_ARRAY;
 
     // Write the basic datas for the future array
     writeInFile("", TEXT_CA, TEXT_URSAFF, TEXT_TAXES, TEXT_COSTS, KEY_TOTAL, TEXT_NET);
@@ -438,8 +440,8 @@ void convertToExcel::setArrayQuarter(QJsonArray _qjaYears)
     uint8_t _u8Quarter = 1;
 
     // To not overwrite data in future moments
-    u16Row = 20;
-    u16Col = 6;
+    u16Row = OFFSET_ROW_ARRAY_QUARTER;
+    u16Col = OFFSET_COL_ARRAY;
 
     // Write the basic datas for the future array
     writeInFile("", TEXT_CA, TEXT_URSAFF, TEXT_TAXES, TEXT_COSTS, KEY_TOTAL, TEXT_NET);
