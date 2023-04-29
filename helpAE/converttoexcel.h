@@ -64,10 +64,21 @@ private:
     /*
      * @brief Create an overview page with some informations
      * @details It shows the information of net worth for the current year
+     * @param[in] _qjaYears : The object containing all years in the JSON
     */
     void setOverviewSheet(QJsonArray _qjaYears);
-
+    /*
+     * @brief Create an array with all the months
+     * @details It shows all the data needed for every month in the current year
+     * @param[in] _qjaYears : The object containing all years in the JSON
+    */
     void setArrayYear(QJsonArray _qjaYears);
+    /*
+     * @brief Create an array with all the quarters
+     * @details It shows all the data needed for every quarters in the current year
+     * @param[in] _qjaYears : The object containing all years in the JSON
+    */
+    void setArrayQuarter(QJsonArray _qjaYears);
     /*
      * @brief Write data into the excel
      * @details It writes data in the excel and go to the next row

@@ -44,6 +44,7 @@
 #define TEXT_TAXES "Impots"
 #define TEXT_COSTS "Frais"
 #define TEXT_NET "Net"
+#define TEXT_QUARTER "Trimestre "
 
 // Define constants for JSON keys
 #define KEY_ANNEE "Année"
