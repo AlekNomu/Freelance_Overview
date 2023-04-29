@@ -256,7 +256,7 @@ void convertToExcel::setOverviewSheet(QJsonArray _qjaYears)
     double _dNetVl = 0;
     double _dNetNormal = 0;
     QString _sMonthName = "";
-    uint16_t _u16TJM = 0;
+    uint16_t _u16TJM = 400;
 
     // Create the excel sheet
     _pExcel->addSheet(TEXT_OVERVIEW);
