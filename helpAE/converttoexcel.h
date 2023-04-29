@@ -9,11 +9,6 @@
 #include <QFile>
 // QXlsx
 #include "xlsxdocument.h"
-#include "xlsxchartsheet.h"
-#include "xlsxcellrange.h"
-#include "xlsxchart.h"
-#include "xlsxrichstring.h"
-#include "xlsxworkbook.h"
 #include "xlsxformat.h"
 
 /****** Defines *******/
@@ -31,7 +26,8 @@ typedef enum
 {
     E_CELL_COLOR_DEFAULT = 0,
     E_CELL_COLOR_GREEN,
-    E_CELL_COLOR_GRAY
+    E_CELL_COLOR_GRAY,
+    E_CELL_COLOR_RED
 }E_CELL_COLOR;
 
 typedef enum
@@ -65,6 +61,21 @@ public:
 
 private:
     /****** Private functions *******/
+    /*
+     * @brief Create an overview page with some informations
+     * @details It shows the information of net worth for the current year
+    */
+    void setOverviewSheet(QJsonArray _qjaYears);
+
+    void setArrayYear(QJsonArray _qjaYears);
+    /*
+     * @brief Write data into the excel
+     * @details It writes data in the excel and go to the next row
+     * @param[in] _sData : Name of the row to fill
+     * @param[in] _pvData : Value of the raw in void mode
+     * @param[in] _pvData2 : Second value of the raw in void mode
+    */
+    void writeInFile(QString _sData, QVariant _pvData, QVariant _pvData2, QVariant _pvData3, QVariant _pvData4, QVariant _pvData5, QVariant _pvData6);
     /*
      * @brief Write the array with the days worked for the current month selected
      * @details It selects the days worked in green and gray for not worked

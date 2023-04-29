@@ -12,6 +12,16 @@
 #define OFFSET_ROW_EXCEL_2 (2)
 #define OFFSET_ROW_EXCEL_4 (4)
 #define MAX_DAYS_IN_MONTH  (31)
+#define NB_MONTH_IN_YEAR  (12)
+
+#define COTISATIONS_URSAFF (0.213) // 21.3%
+#define COTISATIONS_VL (0.022) // 2.20%
+#define FRAIS_ASSURANCE (50) // 50€
+#define MAX_AE (77700)
+#define IMPOTS_EUROS_A (10777) // Impots first grade
+#define IMPOTS_EUROS_B (27478) // Impots grade 2
+#define IMPOTS_PERCENT_A (0.11) // 11%
+#define IMPOTS_PERCENT_B (0.3) // 30%
 
 using namespace QXlsx;
 
@@ -84,6 +94,9 @@ bool convertToExcel::convert(void)
     }
 
     yearsArray = jsonObj[KEY_YEARS].toArray();
+
+    // Create the overview sheet for current year
+    setOverviewSheet(yearsArray);
 
     // Check all years
     foreach(const QJsonValue &yearValue, yearsArray)
@@ -233,11 +246,190 @@ void convertToExcel::writeDaysWorked(uint16_t _u16Year, uint8_t _u8Month, uint64
     u16Row += OFFSET_ROW_EXCEL_4;
 }
 
+void convertToExcel::setOverviewSheet(QJsonArray _qjaYears)
+{
+    uint16_t _u16CurrentYear = QDate::currentDate().year();
+    double _dTotalYear = 0;
+    double _dTotalDaysYear = 0;
+    double _dWorkDays = 0;
+    double _dTotalMonth = 0;
+    double _dNetVl = 0;
+    double _dNetNormal = 0;
+    QString _sMonthName = "";
+    uint16_t _u16TJM = 0;
+
+    // Create the excel sheet
+    _pExcel->addSheet(TEXT_OVERVIEW);
+    _pExcel->selectSheet(TEXT_OVERVIEW);
+
+    setArrayYear(_qjaYears);
+
+    QXlsx::CellRange range(u16Row, u16Col, u16Row, (u16Col + 3));
+    _pExcel->mergeCells(range);
+    _pExcel->write(u16Row, u16Col, _u16CurrentYear, getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+    u16Row++;
+
+    // Write the basic datas for the future array
+    _pExcel->write(u16Row, u16Col, TEXT_DAYS, getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+    _pExcel->write(u16Row, (u16Col + 1), TEXT_CA, getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+    _pExcel->write(u16Row, (u16Col + 2), TEXT_NET_VL, getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+    _pExcel->write(u16Row, (u16Col + 3), TEXT_NORMAL, getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+    u16Row++;
+
+    // Search for the current year into the JSON
+    for (uint8_t _u8I = 0; _u8I < _qjaYears.size(); _u8I++)
+    {
+        QJsonObject yearObject = _qjaYears[_u8I].toObject();
+        uint16_t _u16Year = yearObject.value(KEY_YEAR).toInt();
+
+        // If current year is found
+        if (_u16CurrentYear == _u16Year)
+        {
+            QJsonArray monthsArray = yearObject.value(KEY_MONTHS).toArray();
+
+            // For every month, get the information to print
+            for (uint8_t _u8J = 0; _u8J < monthsArray.size(); _u8J++)
+            {
+                QJsonObject _qjoMonth = monthsArray[_u8J].toObject();
+                _sMonthName = _qjoMonth.value(KEY_MONTH).toString();
+                _dWorkDays = _qjoMonth.value(KEY_WORKDAYS).toDouble();
+                _dTotalMonth = _qjoMonth.value(KEY_TOTAL).toDouble();
+                _u16TJM = _qjoMonth.value(KEY_TJM).toInt();
+
+                _dNetVl = _dTotalMonth - (_dTotalMonth * (COTISATIONS_URSAFF + COTISATIONS_VL)) - FRAIS_ASSURANCE;
+                _dNetNormal = _dTotalMonth * (1 - COTISATIONS_URSAFF) - (((IMPOTS_EUROS_B - IMPOTS_EUROS_A) * IMPOTS_PERCENT_A + (MAX_AE * 0.66 - IMPOTS_EUROS_B) * IMPOTS_PERCENT_B) / 12) - FRAIS_ASSURANCE;
+
+                // Write the data into excel
+                _pExcel->write(u16Row, u16Col, _sMonthName, getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+                QXlsx::CellRange range(u16Row, u16Col, u16Row, (u16Col + 3));
+                _pExcel->mergeCells(range);
+                u16Row++;
+
+                _pExcel->write(u16Row, u16Col, _dWorkDays, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+                _pExcel->write(u16Row, (u16Col + 1), _dTotalMonth, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+                _pExcel->write(u16Row, (u16Col + 2), _dNetVl, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GREEN, E_CELL_BORDER_ALL_THIN));
+                _pExcel->write(u16Row, (u16Col + 3), _dNetNormal, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GRAY, E_CELL_BORDER_ALL_THIN));
+                u16Row++;
+
+                // Add the total for the year
+                _dTotalYear += _dTotalMonth;
+                _dTotalDaysYear += _dWorkDays;
+            }
+        }
+    }
+    // Increment row for the iteration
+    u16Row++;
+
+    _pExcel->write(u16Row, u16Col, "Jour(s) total en " + QString::number(_u16CurrentYear), getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+    _pExcel->write(u16Row, (u16Col + 1), _dTotalDaysYear, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+
+    // Check if you did not work too much this month
+    if((_dTotalDaysYear * _u16TJM) > MAX_AE)
+    {
+        // Write the excedant of days this year
+        _pExcel->write(u16Row, (u16Col + 2), (_dTotalDaysYear - (MAX_AE / _u16TJM)), getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_RED, E_CELL_BORDER_ALL_THIN));
+    }
+    u16Row++;
+
+    _pExcel->write(u16Row, u16Col, "Total C.A." + QString::number(_u16CurrentYear), getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+    _pExcel->write(u16Row, (u16Col + 1), _dTotalYear, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+    u16Row++;
+
+    // At the end, resize all the columns to be easier to read
+    _pExcel->autosizeColumnWidth();
+    u16Row = 1;
+    u16Col = 1;
+}
+
+void convertToExcel::setArrayYear(QJsonArray _qjaYears)
+{
+    uint16_t _u16CurrentYear = QDate::currentDate().year();
+    double _dTotalMonth = 0;
+    QString _sMonthName = "";
+    double _dUrsaff = 0;
+    double _dTaxes = 0;
+    double _dCosts = 0;
+    double _dTotal = 0;
+    double _dRest = 0;
+    double _dTotalYear = 0;
+    double _dTotalUrsaff = 0;
+    double _dTotalTaxes = 0;
+    double _dTotalCosts = 0;
+    double _dTotalTotal = 0;
+    double _dTotalRest = 0;
+
+    // To not overwrite data in future moments
+    u16Col = 6;
+
+    // Write the basic datas for the future array
+    writeInFile("", TEXT_CA, TEXT_URSAFF, TEXT_TAXES, TEXT_COSTS, KEY_TOTAL, TEXT_NET);
+
+    // Search for the current year into the JSON
+    for (uint8_t _u8I = 0; _u8I < _qjaYears.size(); _u8I++)
+    {
+        QJsonObject yearObject = _qjaYears[_u8I].toObject();
+        uint16_t _u16Year = yearObject.value(KEY_YEAR).toInt();
+
+        // If current year is found
+        if (_u16CurrentYear == _u16Year)
+        {
+            QJsonArray monthsArray = yearObject.value(KEY_MONTHS).toArray();
+
+            // For every month, get the information to print
+            for (uint8_t _u8J = 0; _u8J < monthsArray.size(); _u8J++)
+            {
+                QJsonObject _qjoMonth = monthsArray[_u8J].toObject();
+                _sMonthName = _qjoMonth.value(KEY_MONTH).toString();
+                _dTotalMonth = _qjoMonth.value(KEY_TOTAL).toDouble();
+                _dUrsaff = _dTotalMonth * COTISATIONS_URSAFF;
+                _dTaxes = _dTotalMonth * COTISATIONS_VL;
+                _dCosts = FRAIS_ASSURANCE;
+                _dTotal = _dUrsaff + _dTaxes + _dCosts;
+                _dRest = _dTotalMonth - _dTotal;
+
+                // Write the data into excel
+                writeInFile(_sMonthName, _dTotalMonth, _dUrsaff, _dTaxes, _dCosts, _dTotal, _dRest);
+
+                // Store the data for the total
+                _dTotalYear += _dTotalMonth;
+                _dTotalUrsaff += _dUrsaff;
+                _dTotalTaxes += _dTaxes;
+                _dTotalCosts += _dCosts;
+                _dTotalTotal += _dTotal;
+                _dTotalRest += _dRest;
+            }
+        }
+    }
+
+    // Write the total and mean data at the end of the table
+    writeInFile(KEY_TOTAL, _dTotalYear, _dTotalUrsaff, _dTotalTaxes, _dTotalCosts, _dTotalTotal, _dTotalRest);
+    writeInFile(TEXT_MEAN, (_dTotalYear / NB_MONTH_IN_YEAR), (_dTotalUrsaff / NB_MONTH_IN_YEAR), (_dTotalTaxes / NB_MONTH_IN_YEAR),
+                (_dTotalCosts / NB_MONTH_IN_YEAR), (_dTotalTotal / NB_MONTH_IN_YEAR), (_dTotalRest / NB_MONTH_IN_YEAR));
+
+    // Reset for next uses
+    u16Row = 1;
+    u16Col = 1;
+}
+
 void convertToExcel::writeInFile(QString _sData, QVariant _pvData, QVariant _pvData2)
 {
     _pExcel->write(u16Row, u16Col, _sData, getCellFormat(E_CELL_FORMAT_BOLD));
     _pExcel->write(u16Row, (u16Col + 1), _pvData, getCellFormat());
     _pExcel->write(u16Row, (u16Col + 2), _pvData2, getCellFormat());
+
+    // Increment the row for the next call
+    u16Row++;
+}
+
+void convertToExcel::writeInFile(QString _sData, QVariant _pvData, QVariant _pvData2, QVariant _pvData3, QVariant _pvData4, QVariant _pvData5, QVariant _pvData6)
+{
+    _pExcel->write(u16Row, u16Col, _sData, getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+    _pExcel->write(u16Row, (u16Col + 1), _pvData, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+    _pExcel->write(u16Row, (u16Col + 2), _pvData2, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+    _pExcel->write(u16Row, (u16Col + 3), _pvData3, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+    _pExcel->write(u16Row, (u16Col + 4), _pvData4, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+    _pExcel->write(u16Row, (u16Col + 5), _pvData5, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+    _pExcel->write(u16Row, (u16Col + 6), _pvData6, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
 
     // Increment the row for the next call
     u16Row++;
@@ -275,6 +467,11 @@ QXlsx::Format convertToExcel::getCellFormat(uint8_t _u8CellFormat, uint8_t _u8Ce
     case E_CELL_COLOR_GRAY:
         color = QColor(Qt::gray);
         cellFormat.setPatternBackgroundColor(color);
+        break;
+    case E_CELL_COLOR_RED:
+        color = QColor(Qt::red);
+        cellFormat.setPatternBackgroundColor(color);
+        break;
     case E_CELL_COLOR_DEFAULT:
     default:
         break;

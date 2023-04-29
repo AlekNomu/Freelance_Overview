@@ -35,6 +35,15 @@
 #define TEXT_EUROS "€"
 #define TEXT_MORNING "Matin"
 #define TEXT_AFTERNOON "Après-midi"
+#define TEXT_OVERVIEW "Overview"
+#define TEXT_CA "C.A."
+#define TEXT_NET_VL "Net VL"
+#define TEXT_NORMAL "Normal"
+#define TEXT_MEAN "Moyenne"
+#define TEXT_URSAFF "URSAFF"
+#define TEXT_TAXES "Impots"
+#define TEXT_COSTS "Frais"
+#define TEXT_NET "Net"
 
 // Define constants for JSON keys
 #define KEY_ANNEE "Année"
