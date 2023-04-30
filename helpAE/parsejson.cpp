@@ -4,14 +4,22 @@
 #include <QJsonDocument>
 #include <QJsonValue>
 #include <QJsonParseError>
+#include <QStandardPaths>
 #include <QDir>
 #include "text_utils.h"
 
 parseJson::parseJson()
 {
     // Init variables here
-    QString sFilePath = QDir::current().absolutePath() + "/" + "information_AE.json";
-    jsonFile.setFileName(sFilePath);
+    QString sFilePath = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+    QDir helpAEDirectory(sFilePath);
+
+    if (!helpAEDirectory.exists())
+    {
+        helpAEDirectory.mkpath(sFilePath);
+    }
+
+    jsonFile.setFileName(sFilePath + "/" + "information_AE.json");
 }
 
 parseJson::~parseJson()

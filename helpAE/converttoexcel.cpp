@@ -5,7 +5,7 @@
 #include <QJsonValue>
 #include <QJsonParseError>
 #include "parsejson.h"
-#include "QDir"
+#include <QStandardPaths>
 #include "text_utils.h"
 
 
@@ -41,7 +41,7 @@ convertToExcel::convertToExcel()
     sOutputFolderPath = NULL;
 
     // Init variables here
-    QString sFilePath = QDir::current().absolutePath() + "/" + "information_AE.json";
+    QString sFilePath = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + "/" + "information_AE.json";
     jsonFile.setFileName(sFilePath);
 
     u16Row = 1;

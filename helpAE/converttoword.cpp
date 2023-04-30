@@ -4,8 +4,8 @@
 #include <QJsonDocument>
 #include <QJsonValue>
 #include <QJsonParseError>
-#include "parsejson.h"
 #include "QDir"
+#include <QStandardPaths>
 #include <QCoreApplication>
 #include <QProcess>
 #include <QLocale>
@@ -25,7 +25,7 @@ convertToWord::convertToWord()
     u16TotalPrice = 0;
 
     // Init variables here
-    QString sFilePath = QDir::current().absolutePath() + "/" + "information_AE.json";
+    QString sFilePath = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + "/" + "information_AE.json";
     jsonFile.setFileName(sFilePath);
 }
 
@@ -146,11 +146,16 @@ uint8_t convertToWord::getDataFromJson(uint16_t _u16Year, QString sMonth, QStrin
 uint8_t convertToWord::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _u16TotalPrice, QString * _sOutputPath)
 {
     uint8_t _u8Result = E_ERROR_NO;
+#ifdef NDEBUG
+    QString _sSourceFilePath = QDir::current().absolutePath() + "/" + "billing_template.docx";
+    QString _sPythonScript = QDir::current().absolutePath() + "/" + "convertWord.py";
+#else
     QString _sSourceFilePath = "F:/Code/helpAE_APP/helpAE/billing_template.docx";
+    QString _sPythonScript = "F:/Code/helpAE_APP/helpAE/convertWord.py";
+#endif
     QString _sFileNameBilling = "Facture-" + QString::number(QDate::currentDate().day()) + "_" + QString::number(QDate::currentDate().month()) + "_" +
     QString::number(QDate::currentDate().year());
     QString _sDestinationFilePath = sOutputFolderPath + "/" + _sFileNameBilling + ".docx";
-    QString _sPythonScript = "F:/Code/helpAE_APP/helpAE/convertWord.py";
     QProcess _vProcess;
     QStringList _asArguments;
 
