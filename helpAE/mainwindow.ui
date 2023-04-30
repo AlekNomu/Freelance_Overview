@@ -27,7 +27,7 @@
      <enum>Qt::Vertical</enum>
     </property>
    </widget>
-   <widget class="QWidget" name="">
+   <widget class="QWidget" name="layoutWidget">
     <property name="geometry">
      <rect>
       <x>11</x>
@@ -175,7 +175,7 @@
                 <set>Qt::ImhNone</set>
                </property>
                <property name="text">
-                <string>380</string>
+                <string>400</string>
                </property>
                <property name="maxLength">
                 <number>3</number>
@@ -307,7 +307,7 @@
      </item>
     </layout>
    </widget>
-   <widget class="QWidget" name="">
+   <widget class="QWidget" name="layoutWidget">
     <property name="geometry">
      <rect>
       <x>400</x>

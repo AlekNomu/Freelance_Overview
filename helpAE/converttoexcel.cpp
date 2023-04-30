@@ -24,6 +24,15 @@
 #define IMPOTS_EUROS_B (27478) // Impots grade 2
 #define IMPOTS_PERCENT_A (0.11) // 11%
 #define IMPOTS_PERCENT_B (0.3) // 30%
+#define DEFAULT_TJM (400)
+
+#define EARNED_MONTH (0)
+#define URSAFF       (1)
+#define TAXES        (2)
+#define COST         (3)
+#define TOTAL        (4)
+#define REST         (5)
+#define NB_MAX_ARRAY (6)
 
 using namespace QXlsx;
 
@@ -258,7 +267,7 @@ void convertToExcel::setOverviewSheet(QJsonArray _qjaYears)
     double _dNetVl = 0;
     double _dNetNormal = 0;
     QString _sMonthName = "";
-    uint16_t _u16TJM = 400;
+    uint16_t _u16TJM = DEFAULT_TJM;
 
     // Create the excel sheet
     _pExcel->addSheet(TEXT_OVERVIEW);
@@ -268,6 +277,7 @@ void convertToExcel::setOverviewSheet(QJsonArray _qjaYears)
     setArrayYear(_qjaYears);
     setArrayQuarter(_qjaYears);
 
+    // Merge the cells to print the year
     QXlsx::CellRange range(u16Row, u16Col, u16Row, (u16Col + 3));
     _pExcel->mergeCells(range);
     _pExcel->write(u16Row, u16Col, _u16CurrentYear, getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
@@ -303,7 +313,7 @@ void convertToExcel::setOverviewSheet(QJsonArray _qjaYears)
                 _dNetVl = _dTotalMonth - (_dTotalMonth * (COTISATIONS_URSAFF + COTISATIONS_VL)) - FRAIS_ASSURANCE;
                 _dNetNormal = _dTotalMonth * (1 - COTISATIONS_URSAFF) - (((IMPOTS_EUROS_B - IMPOTS_EUROS_A) * IMPOTS_PERCENT_A + (MAX_AE * 0.66 - IMPOTS_EUROS_B) * IMPOTS_PERCENT_B) / 12) - FRAIS_ASSURANCE;
 
-                // Write the data into excel
+                // Merge the cells to print the current month
                 _pExcel->write(u16Row, u16Col, _sMonthName, getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
                 QXlsx::CellRange range(u16Row, u16Col, u16Row, (u16Col + 3));
                 _pExcel->mergeCells(range);
@@ -333,6 +343,7 @@ void convertToExcel::setOverviewSheet(QJsonArray _qjaYears)
         // Write the excedant of days this year
         _pExcel->write(u16Row, (u16Col + 2), (_dTotalDaysYear - (MAX_AE / _u16TJM)), getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_RED, E_CELL_BORDER_ALL_THIN));
     }
+
     u16Row++;
 
     _pExcel->write(u16Row, u16Col, TEXT_TOTAL_CA + QString::number(_u16CurrentYear), getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
@@ -348,19 +359,9 @@ void convertToExcel::setOverviewSheet(QJsonArray _qjaYears)
 void convertToExcel::setArrayYear(QJsonArray _qjaYears)
 {
     uint16_t _u16CurrentYear = QDate::currentDate().year();
-    double _dTotalMonth = 0;
     QString _sMonthName = "";
-    double _dUrsaff = 0;
-    double _dTaxes = 0;
-    double _dCosts = 0;
-    double _dTotal = 0;
-    double _dRest = 0;
-    double _dTotalYear = 0;
-    double _dTotalUrsaff = 0;
-    double _dTotalTaxes = 0;
-    double _dTotalCosts = 0;
-    double _dTotalTotal = 0;
-    double _dTotalRest = 0;
+    double _dData[NB_MAX_ARRAY] = { 0 };
+    double _dTotalData[NB_MAX_ARRAY] = { 0 };
 
     // To not overwrite data in future moments
     u16Col = OFFSET_COL_ARRAY;
@@ -384,31 +385,35 @@ void convertToExcel::setArrayYear(QJsonArray _qjaYears)
             {
                 QJsonObject _qjoMonth = monthsArray[_u8J].toObject();
                 _sMonthName = _qjoMonth.value(KEY_MONTH).toString();
-                _dTotalMonth = _qjoMonth.value(KEY_TOTAL).toDouble();
-                _dUrsaff = _dTotalMonth * COTISATIONS_URSAFF;
-                _dTaxes = _dTotalMonth * COTISATIONS_VL;
-                _dCosts = FRAIS_ASSURANCE;
-                _dTotal = _dUrsaff + _dTaxes + _dCosts;
-                _dRest = _dTotalMonth - _dTotal;
+                _dData[EARNED_MONTH] = _qjoMonth.value(KEY_TOTAL).toDouble();
+                _dData[URSAFF] = _dData[EARNED_MONTH] * COTISATIONS_URSAFF;
+                _dData[TAXES] = _dData[EARNED_MONTH] * COTISATIONS_VL;
+                _dData[COST] = FRAIS_ASSURANCE;
+                _dData[TOTAL] = _dData[URSAFF] + _dData[TAXES] + _dData[COST];
+                _dData[REST] = _dData[EARNED_MONTH] - _dData[TOTAL];
 
                 // Write the data into excel
-                writeInFile(_sMonthName, _dTotalMonth, _dUrsaff, _dTaxes, _dCosts, _dTotal, _dRest);
+                writeInFile(_sMonthName, _dData[EARNED_MONTH], _dData[URSAFF], _dData[TAXES], _dData[COST], _dData[TOTAL], _dData[REST]);
 
                 // Store the data for the total
-                _dTotalYear += _dTotalMonth;
-                _dTotalUrsaff += _dUrsaff;
-                _dTotalTaxes += _dTaxes;
-                _dTotalCosts += _dCosts;
-                _dTotalTotal += _dTotal;
-                _dTotalRest += _dRest;
+                for(uint8_t _u8K = 0; _u8K < NB_MAX_ARRAY; _u8K++)
+                {
+                    _dTotalData[_u8K] += _dData[_u8K];
+                }
             }
         }
     }
 
     // Write the total and mean data at the end of the table
-    writeInFile(KEY_TOTAL, _dTotalYear, _dTotalUrsaff, _dTotalTaxes, _dTotalCosts, _dTotalTotal, _dTotalRest);
-    writeInFile(TEXT_MEAN, (_dTotalYear / NB_MONTH_IN_YEAR), (_dTotalUrsaff / NB_MONTH_IN_YEAR), (_dTotalTaxes / NB_MONTH_IN_YEAR),
-                (_dTotalCosts / NB_MONTH_IN_YEAR), (_dTotalTotal / NB_MONTH_IN_YEAR), (_dTotalRest / NB_MONTH_IN_YEAR));
+    writeInFile(KEY_TOTAL, _dTotalData[EARNED_MONTH], _dTotalData[URSAFF], _dTotalData[TAXES], _dTotalData[COST], _dTotalData[TOTAL], _dTotalData[REST]);
+
+    // Prepare the data to be a mean for the current year
+    for(uint8_t _u8K = 0; _u8K < NB_MAX_ARRAY; _u8K++)
+    {
+        _dTotalData[_u8K] /= NB_MONTH_IN_YEAR;
+    }
+
+    writeInFile(TEXT_MEAN, _dTotalData[EARNED_MONTH], _dTotalData[URSAFF], _dTotalData[TAXES], _dTotalData[COST], _dTotalData[TOTAL], _dTotalData[REST]);
 
     // Reset for next uses
     u16Row = 1;
@@ -418,25 +423,10 @@ void convertToExcel::setArrayYear(QJsonArray _qjaYears)
 void convertToExcel::setArrayQuarter(QJsonArray _qjaYears)
 {
     uint16_t _u16CurrentYear = QDate::currentDate().year();
-    double _dTotalMonth = 0;
     QString _sMonthName = "";
-    double _dUrsaff = 0;
-    double _dTaxes = 0;
-    double _dCosts = 0;
-    double _dTotal = 0;
-    double _dRest = 0;
-    double _dTotalQuarterYear = 0;
-    double _dTotalQuarterUrsaff = 0;
-    double _dTotalQuarterTaxes = 0;
-    double _dTotalQuarterCosts = 0;
-    double _dTotalQuarterTotal = 0;
-    double _dTotalQuarterRest = 0;
-    double _dTotalYear = 0;
-    double _dTotalUrsaff = 0;
-    double _dTotalTaxes = 0;
-    double _dTotalCosts = 0;
-    double _dTotalTotal = 0;
-    double _dTotalRest = 0;
+    double _dData[NB_MAX_ARRAY] = { 0 };
+    double _dTotalData[NB_MAX_ARRAY] = { 0 };
+    double _dQuarterData[NB_MAX_ARRAY] = { 0 };
     uint8_t _u8Quarter = 1;
 
     // To not overwrite data in future moments
@@ -460,61 +450,41 @@ void convertToExcel::setArrayQuarter(QJsonArray _qjaYears)
             // For every month, get the information to print
             for (uint8_t _u8J = 0; _u8J < monthsArray.size(); _u8J++)
             {
+                // Calculate the data to set in the array
                 QJsonObject _qjoMonth = monthsArray[_u8J].toObject();
                 _sMonthName = _qjoMonth.value(KEY_MONTH).toString();
-                _dTotalMonth = _qjoMonth.value(KEY_TOTAL).toDouble();
-                _dUrsaff = _dTotalMonth * COTISATIONS_URSAFF;
-                _dTaxes = _dTotalMonth * COTISATIONS_VL;
-                _dCosts = FRAIS_ASSURANCE;
-                _dTotal = _dUrsaff + _dTaxes + _dCosts;
-                _dRest = _dTotalMonth - _dTotal;
+                _dData[EARNED_MONTH] = _qjoMonth.value(KEY_TOTAL).toDouble();
+                _dData[URSAFF] = _dData[EARNED_MONTH] * COTISATIONS_URSAFF;
+                _dData[TAXES] = _dData[EARNED_MONTH] * COTISATIONS_VL;
+                _dData[COST] = FRAIS_ASSURANCE;
+                _dData[TOTAL] = _dData[URSAFF] + _dData[TAXES] + _dData[COST];
+                _dData[REST] = _dData[EARNED_MONTH] - _dData[TOTAL];
 
                 // Check every quarter data
                 if((_u8Quarter == 1 && MONTH_NAMES_EN.indexOf(_sMonthName) > 2) || (_u8Quarter == 2 && MONTH_NAMES_EN.indexOf(_sMonthName) > 5) ||
                     (_u8Quarter == 3 && MONTH_NAMES_EN.indexOf(_sMonthName) > 8))
                 {
-                    writeInFile(TEXT_QUARTER + QString::number(_u8Quarter), _dTotalQuarterYear, _dTotalQuarterUrsaff, _dTotalQuarterTaxes, _dTotalQuarterCosts, _dTotalQuarterTotal, _dTotalQuarterRest);
-
-                    _dTotalQuarterYear = 0;
-                    _dTotalQuarterUrsaff = 0;
-                    _dTotalQuarterTaxes = 0;
-                    _dTotalQuarterCosts = 0;
-                    _dTotalQuarterTotal = 0;
-                    _dTotalQuarterRest = 0;
-
+                    writeInFile(TEXT_QUARTER + QString::number(_u8Quarter), _dQuarterData[EARNED_MONTH], _dQuarterData[URSAFF], _dQuarterData[TAXES],
+                                _dQuarterData[COST], _dQuarterData[TOTAL], _dQuarterData[REST]);
+                    memset(_dQuarterData, 0, sizeof(_dQuarterData));
                     _u8Quarter++;
 
                     // In case there is a missing quarter into the year
                     if((_u8Quarter == 2 && MONTH_NAMES_EN.indexOf(_sMonthName) > 5) ||
                         (_u8Quarter == 3 && MONTH_NAMES_EN.indexOf(_sMonthName) > 8))
                     {
-                        writeInFile(TEXT_QUARTER + QString::number(_u8Quarter), _dTotalQuarterYear, _dTotalQuarterUrsaff, _dTotalQuarterTaxes, _dTotalQuarterCosts, _dTotalQuarterTotal, _dTotalQuarterRest);
-
-                        _dTotalQuarterYear = 0;
-                        _dTotalQuarterUrsaff = 0;
-                        _dTotalQuarterTaxes = 0;
-                        _dTotalQuarterCosts = 0;
-                        _dTotalQuarterTotal = 0;
-                        _dTotalQuarterRest = 0;
-
+                        writeInFile(TEXT_QUARTER + QString::number(_u8Quarter), _dQuarterData[EARNED_MONTH], _dQuarterData[URSAFF], _dQuarterData[TAXES],
+                                    _dQuarterData[COST], _dQuarterData[TOTAL], _dQuarterData[REST]);
                         _u8Quarter++;
                     }
                 }
 
-                _dTotalQuarterYear += _dTotalMonth;
-                _dTotalQuarterUrsaff += _dUrsaff;
-                _dTotalQuarterTaxes += _dTaxes;
-                _dTotalQuarterCosts += _dCosts;
-                _dTotalQuarterTotal += _dTotal;
-                _dTotalQuarterRest += _dRest;
-
-                // Store the data for the total
-                _dTotalYear += _dTotalMonth;
-                _dTotalUrsaff += _dUrsaff;
-                _dTotalTaxes += _dTaxes;
-                _dTotalCosts += _dCosts;
-                _dTotalTotal += _dTotal;
-                _dTotalRest += _dRest;
+                // Set the data for next quarter and total to increment counter for multiples months
+                for(uint8_t _u8K = 0; _u8K < NB_MAX_ARRAY; _u8K++)
+                {
+                    _dTotalData[_u8K] += _dData[_u8K];
+                    _dQuarterData[_u8K] += _dData[_u8K];
+                }
             }
         }
     }
@@ -522,20 +492,14 @@ void convertToExcel::setArrayQuarter(QJsonArray _qjaYears)
     // Put this case, if month size is not 12
     while(_u8Quarter <= 4)
     {
-        writeInFile(TEXT_QUARTER + QString::number(_u8Quarter), _dTotalQuarterYear, _dTotalQuarterUrsaff, _dTotalQuarterTaxes, _dTotalQuarterCosts, _dTotalQuarterTotal, _dTotalQuarterRest);
-
-        _dTotalQuarterYear = 0;
-        _dTotalQuarterUrsaff = 0;
-        _dTotalQuarterTaxes = 0;
-        _dTotalQuarterCosts = 0;
-        _dTotalQuarterTotal = 0;
-        _dTotalQuarterRest = 0;
-
+        writeInFile(TEXT_QUARTER + QString::number(_u8Quarter), _dQuarterData[EARNED_MONTH], _dQuarterData[URSAFF], _dQuarterData[TAXES],
+                    _dQuarterData[COST], _dQuarterData[TOTAL], _dQuarterData[REST]);
+        memset(_dQuarterData, 0, sizeof(_dQuarterData));
         _u8Quarter++ ;
     }
 
     // Write the total and mean data at the end of the table
-    writeInFile(KEY_TOTAL, _dTotalYear, _dTotalUrsaff, _dTotalTaxes, _dTotalCosts, _dTotalTotal, _dTotalRest);
+    writeInFile(KEY_TOTAL, _dTotalData[EARNED_MONTH], _dTotalData[URSAFF], _dTotalData[TAXES], _dTotalData[COST], _dTotalData[TOTAL], _dTotalData[REST]);
 
     // Reset for next uses
     u16Row = 1;

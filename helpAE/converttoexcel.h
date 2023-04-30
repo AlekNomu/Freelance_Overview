@@ -83,8 +83,7 @@ private:
      * @brief Write data into the excel
      * @details It writes data in the excel and go to the next row
      * @param[in] _sData : Name of the row to fill
-     * @param[in] _pvData : Value of the raw in void mode
-     * @param[in] _pvData2 : Second value of the raw in void mode
+     * @param[in] _pvData : Value of the raw in void mode 6 times for many datas
     */
     void writeInFile(QString _sData, QVariant _pvData, QVariant _pvData2, QVariant _pvData3, QVariant _pvData4, QVariant _pvData5, QVariant _pvData6);
     /*
