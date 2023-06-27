@@ -11,7 +11,7 @@
 #include <QLocale>
 #include "text_utils.h"
 
-#define PYTHONPATH "python"
+#define PYTHON "python"
 #define VARIABLE1_TO_SET "VAR1"
 #define VARIABLE2_TO_SET "VAR2"
 #define VARIABLE3_TO_SET "VAR3"
@@ -146,23 +146,30 @@ uint8_t convertToWord::getDataFromJson(uint16_t _u16Year, QString sMonth, QStrin
 uint8_t convertToWord::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _u16TotalPrice, QString * _sOutputPath)
 {
     uint8_t _u8Result = E_ERROR_NO;
+
 #ifdef NDEBUG
-    QString _sSourceFilePath = QDir::current().absolutePath() + "/" + "billing_template.docx";
-    QString _sPythonScript = QDir::current().absolutePath() + "/" + "convertWord.py";
+    QString _sSourceFilePath = QDir::current().absolutePath() + "\\" + "billing_template.docx";
+    QString _sPythonScript = QDir::current().absolutePath() + "\\" + "convertWord.py";
+    _sSourceFilePath.replace("/", "\\");
+    _sPythonScript.replace("/", "\\");
 #else
     QString _sSourceFilePath = "F:/Code/helpAE_APP/helpAE/billing_template.docx";
     QString _sPythonScript = "F:/Code/helpAE_APP/helpAE/convertWord.py";
 #endif
     QString _sFileNameBilling = "Facture-" + QString::number(QDate::currentDate().day()) + "_" + QString::number(QDate::currentDate().month()) + "_" +
     QString::number(QDate::currentDate().year());
-    QString _sDestinationFilePath = sOutputFolderPath + "/" + _sFileNameBilling + ".docx";
+    QString _sDestinationFilePath = sOutputFolderPath + "\\" + _sFileNameBilling + ".docx";
+    _sDestinationFilePath.replace("/", "\\");
+    QString _sCmdPath = QStandardPaths::findExecutable("cmd");
     QProcess _vProcess;
     QStringList _asArguments;
 
     *_sOutputPath = _sDestinationFilePath;
 
     // Initialize arguments with values
-    _asArguments << _sPythonScript
+    _asArguments << "/C"
+              << PYTHON
+              <<_sPythonScript
               << _sSourceFilePath
               << VARIABLE1_TO_SET
               << _sFileNameBilling
@@ -175,10 +182,10 @@ uint8_t convertToWord::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _
               << _sDestinationFilePath;
 
     // Define the process to start in python
-    _vProcess.start(PYTHONPATH, _asArguments);
+    _vProcess.start(_sCmdPath, _asArguments);
 
     // Wait until it is started
-    if(_vProcess.waitForStarted(-1))
+    if(_vProcess.waitForStarted())
     {
         if (_vProcess.error() != QProcess::UnknownError)
         {
