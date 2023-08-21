@@ -117,16 +117,6 @@
                </property>
               </widget>
              </item>
-             <item>
-              <widget class="QLabel" name="label_4">
-               <property name="text">
-                <string>TJM</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignCenter</set>
-               </property>
-              </widget>
-             </item>
             </layout>
            </item>
            <item>
@@ -154,37 +144,6 @@
                </property>
                <property name="maxVisibleItems">
                 <number>12</number>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLineEdit" name="lineEdit_TJM">
-               <property name="sizePolicy">
-                <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                 <horstretch>0</horstretch>
-                 <verstretch>0</verstretch>
-                </sizepolicy>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>16777215</width>
-                 <height>16777215</height>
-                </size>
-               </property>
-               <property name="inputMethodHints">
-                <set>Qt::ImhNone</set>
-               </property>
-               <property name="text">
-                <string>400</string>
-               </property>
-               <property name="maxLength">
-                <number>3</number>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignCenter</set>
-               </property>
-               <property name="clearButtonEnabled">
-                <bool>false</bool>
                </property>
               </widget>
              </item>
@@ -454,10 +413,16 @@
     </property>
     <addaction name="actionOutputFolderPathPopup"/>
    </widget>
+   <widget class="QMenu" name="menuEdit">
+    <property name="title">
+     <string>Édition</string>
+    </property>
+    <addaction name="actionInformations"/>
+   </widget>
    <addaction name="menuFichier"/>
+   <addaction name="menuEdit"/>
    <addaction name="menuAide"/>
   </widget>
-  <widget class="QStatusBar" name="statusbar"/>
   <action name="actionHow_to_use">
    <property name="text">
     <string>How to use</string>
@@ -476,6 +441,11 @@
   <action name="actionOutputFolderPathPopup">
    <property name="text">
     <string>Sélectionner le dossier de sortie</string>
+   </property>
+  </action>
+  <action name="actionInformations">
+   <property name="text">
+    <string>Informations</string>
    </property>
   </action>
  </widget>

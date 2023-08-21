@@ -7,7 +7,8 @@
 #include "parsejson.h"
 #include <QStandardPaths>
 #include "text_utils.h"
-
+#include <QSettings>
+#include <QVariant>
 
 #define OFFSET_ROW_EXCEL_2 (2)
 #define OFFSET_ROW_EXCEL_4 (4)
@@ -46,6 +47,11 @@ convertToExcel::convertToExcel()
 
     u16Row = 1;
     u16Col = 1;
+
+    dUrsaff = COTISATIONS_URSAFF;
+    dVl = COTISATIONS_VL;
+    u16Costs = FRAIS_ASSURANCE;
+    u32MaxAE = MAX_AE;
 }
 
 convertToExcel::~convertToExcel()
@@ -310,8 +316,8 @@ void convertToExcel::setOverviewSheet(QJsonArray _qjaYears)
                 _dTotalMonth = _qjoMonth.value(KEY_TOTAL).toDouble();
                 _u16TJM = _qjoMonth.value(KEY_TJM).toInt();
 
-                _dNetVl = _dTotalMonth - (_dTotalMonth * (COTISATIONS_URSAFF + COTISATIONS_VL)) - FRAIS_ASSURANCE;
-                _dNetNormal = _dTotalMonth * (1 - COTISATIONS_URSAFF) - (((IMPOTS_EUROS_B - IMPOTS_EUROS_A) * IMPOTS_PERCENT_A + (MAX_AE * 0.66 - IMPOTS_EUROS_B) * IMPOTS_PERCENT_B) / 12) - FRAIS_ASSURANCE;
+                _dNetVl = _dTotalMonth - (_dTotalMonth * (dUrsaff + dVl)) - u16Costs;
+                _dNetNormal = _dTotalMonth * (1 - dUrsaff) - (((IMPOTS_EUROS_B - IMPOTS_EUROS_A) * IMPOTS_PERCENT_A + (u32MaxAE * 0.66 - IMPOTS_EUROS_B) * IMPOTS_PERCENT_B) / 12) - u16Costs;
 
                 // Merge the cells to print the current month
                 _pExcel->write(u16Row, u16Col, _sMonthName, getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
@@ -338,10 +344,10 @@ void convertToExcel::setOverviewSheet(QJsonArray _qjaYears)
     _pExcel->write(u16Row, (u16Col + 1), _dTotalDaysYear, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
 
     // Check if you did not work too much this month
-    if((_dTotalDaysYear * _u16TJM) > MAX_AE)
+    if((_dTotalDaysYear * _u16TJM) > u32MaxAE)
     {
         // Write the excedant of days this year
-        _pExcel->write(u16Row, (u16Col + 2), (_dTotalDaysYear - (MAX_AE / _u16TJM)), getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_RED, E_CELL_BORDER_ALL_THIN));
+        _pExcel->write(u16Row, (u16Col + 2), (_dTotalDaysYear - (u32MaxAE / _u16TJM)), getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_RED, E_CELL_BORDER_ALL_THIN));
     }
 
     u16Row++;
@@ -386,9 +392,9 @@ void convertToExcel::setArrayYear(QJsonArray _qjaYears)
                 QJsonObject _qjoMonth = monthsArray[_u8J].toObject();
                 _sMonthName = _qjoMonth.value(KEY_MONTH).toString();
                 _dData[EARNED_MONTH] = _qjoMonth.value(KEY_TOTAL).toDouble();
-                _dData[URSAFF] = _dData[EARNED_MONTH] * COTISATIONS_URSAFF;
-                _dData[TAXES] = _dData[EARNED_MONTH] * COTISATIONS_VL;
-                _dData[COST] = FRAIS_ASSURANCE;
+                _dData[URSAFF] = _dData[EARNED_MONTH] * dUrsaff;
+                _dData[TAXES] = _dData[EARNED_MONTH] * dVl;
+                _dData[COST] = u16Costs;
                 _dData[TOTAL] = _dData[URSAFF] + _dData[TAXES] + _dData[COST];
                 _dData[REST] = _dData[EARNED_MONTH] - _dData[TOTAL];
 
@@ -454,9 +460,9 @@ void convertToExcel::setArrayQuarter(QJsonArray _qjaYears)
                 QJsonObject _qjoMonth = monthsArray[_u8J].toObject();
                 _sMonthName = _qjoMonth.value(KEY_MONTH).toString();
                 _dData[EARNED_MONTH] = _qjoMonth.value(KEY_TOTAL).toDouble();
-                _dData[URSAFF] = _dData[EARNED_MONTH] * COTISATIONS_URSAFF;
-                _dData[TAXES] = _dData[EARNED_MONTH] * COTISATIONS_VL;
-                _dData[COST] = FRAIS_ASSURANCE;
+                _dData[URSAFF] = _dData[EARNED_MONTH] * dUrsaff;
+                _dData[TAXES] = _dData[EARNED_MONTH] * dVl;
+                _dData[COST] = u16Costs;
                 _dData[TOTAL] = _dData[URSAFF] + _dData[TAXES] + _dData[COST];
                 _dData[REST] = _dData[EARNED_MONTH] - _dData[TOTAL];
 
@@ -595,4 +601,12 @@ QXlsx::Format convertToExcel::getCellFormat(uint8_t _u8CellFormat, uint8_t _u8Ce
 void convertToExcel::setOutputPath(QString _sOutputPath)
 {
     sOutputFolderPath = _sOutputPath;
+}
+
+void convertToExcel::setData(double _dUrsaff, double _dVl, uint16_t _u16Costs, uint32_t _u32MaxAE)
+{
+    dUrsaff = _dUrsaff;
+    dVl = _dVl;
+    u16Costs = _u16Costs;
+    u32MaxAE = _u32MaxAE;
 }

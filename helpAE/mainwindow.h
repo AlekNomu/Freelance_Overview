@@ -33,11 +33,10 @@ private slots:
 
     void on_unselectDaysToWork_button_released();
 
-    void on_lineEdit_TJM_editingFinished();
-
     void about(void);
     void how_to_use(void);
     void FolderSelectionPopup(void);
+    void setInformationsPopup(void);
 
     void on_comboBox_year1_currentIndexChanged(int index);
 
@@ -73,6 +72,20 @@ private:
      * @details It get the data and fill the struct to apply later
     */
     void getTableData(void);
+    /*
+     * @brief Get all user datas (URSAFF, VL, costs etc..) to save it
+     * @details It is used later for Excel + calculation
+     * @param _sName : Name of the attribute
+     * @param _vValue : Value of the attribute to save
+    */
+    void saveUserData(QString _sName, const QVariant& _vValue);
+    /*
+     * @brief Get all user datas saved
+     * @details It is used later for Excel + calculation
+     * @param _sName : Name of the attribute
+     * @param _vValue : Value of the attribute to load
+    */
+    bool loadUserData(QString _sName,  QVariant& _vValue);
 
     /********** private variables **************/
     Ui::MainWindow *ui;
@@ -101,5 +114,10 @@ private:
     QModelIndexList qSelectedIndexes; // Indexes selected for the ListView
 
     QString sFolderPath; // Folder path for output file
+
+    double dUrsaff; // Ursaff costs in %
+    double dVl; // Versement libératoire costs in %
+    uint16_t u16Costs; // All costs (insurance etc ...)
+    uint32_t u32MaxAE; // Max € for a year as AE
 };
 #endif // MAINWINDOW_H

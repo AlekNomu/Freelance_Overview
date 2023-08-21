@@ -1,5 +1,6 @@
 /********* Includes ********/
 #include "mainwindow.h"
+#include "qlineedit.h"
 #include "ui_mainwindow.h"
 #include "QDate"
 #include <QDesktopServices>
@@ -12,6 +13,7 @@
 #include <QSettings>
 #include <QPalette>
 #include <QStyleFactory>
+#include <QFormLayout>
 
 /********* Defines ********/
 #define MIN_YEAR (2000)
@@ -19,6 +21,11 @@
 #define MIN_DAYS_IN_MONTH (0)
 #define MAX_TJM (2000)
 #define YEAR_TO_SHOW (16)
+#define DEFAULT_TJM "400"
+#define DEFAULT_URSAFF "21.3"
+#define DEFAULT_VL "2.2"
+#define DEFAULT_COSTS "50"
+#define DEFAULT_MAX_AE "77700"
 
 #define MORNING_COLUMN (1)
 #define AFTERNOON_COLUMN (2)
@@ -29,13 +36,11 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
-    // Setup the base for our UI
-    this->setMinimumWidth(this->width());
-    this->setMinimumHeight(this->height());
-    ui->menubar->setMinimumWidth(this->width());
-    this->setWindowTitle(TEXT_APP_TITLE);
-    QIcon icon(":/icons/help_AE_icon.ico");
-    this->setWindowIcon(icon);
+    // Add signals for the about and how to use slot
+    connect(ui->actionAbout, SIGNAL(triggered()), this, SLOT(about()));
+    connect(ui->actionHow_to_use, SIGNAL(triggered()), this, SLOT(how_to_use()));
+    connect(ui->actionOutputFolderPathPopup, SIGNAL(triggered()), this, SLOT(FolderSelectionPopup()));
+    connect(ui->actionInformations, SIGNAL(triggered()), this, SLOT(setInformationsPopup()));
 
     // Set the style of the application
     QApplication::setStyle(QStyleFactory::create("Fusion"));
@@ -59,11 +64,6 @@ MainWindow::MainWindow(QWidget *parent)
     dark_palette.setColor(QPalette::Disabled, QPalette::Text, Qt::darkGray);
     dark_palette.setColor(QPalette::Disabled, QPalette::Light, QColor(53, 53, 53));
     QApplication::setPalette(dark_palette);
-
-    // Add signals for the about and how to use slot
-    connect(ui->actionAbout, SIGNAL(triggered()), this, SLOT(about()));
-    connect(ui->actionHow_to_use, SIGNAL(triggered()), this, SLOT(how_to_use()));
-    connect(ui->actionOutputFolderPathPopup, SIGNAL(triggered()), this, SLOT(FolderSelectionPopup()));
 
     // Init combobox text
     for(uint8_t _u8I = 0; _u8I < MONTH_NAMES_EN.size(); _u8I++)
@@ -91,7 +91,7 @@ MainWindow::MainWindow(QWidget *parent)
     msgBoxExcel.setWindowTitle(TEXT_SUCCESS);
     msgBoxExcel.setText(TEXT_OPEN_FILE);
 
-    // Add 2 buttons
+    // Add 2 buttons for Excel popup
     btnOptionOpenExcel = msgBoxExcel.addButton(TEXT_YES, QMessageBox::YesRole);
     btnOptionOKExcel = msgBoxExcel.addButton(TEXT_NO, QMessageBox::NoRole);
 
@@ -103,7 +103,7 @@ MainWindow::MainWindow(QWidget *parent)
     msgBoxPDF.setWindowTitle(TEXT_SUCCESS);
     msgBoxPDF.setText(TEXT_OPEN_FILE);
 
-    // Add 2 buttons
+    // Add 2 buttons for the PDF popup
     btnOptionOpenPDF = msgBoxPDF.addButton(TEXT_YES, QMessageBox::YesRole);
     btnOptionOKPDF = msgBoxPDF.addButton(TEXT_NO, QMessageBox::NoRole);
     /* -------- End of init of the PDF msg box -------------- */
@@ -122,6 +122,11 @@ void MainWindow::init(void)
 {
     memset(&strDataJson, 0, sizeof(strDataJson));
 
+    dUrsaff = 0.213;
+    dVl = 0.022;
+    u16Costs = 50;
+    u32MaxAE = 77700;
+
     // Init months, current month - 1 because our array starts at 0
     u8Month = QDate::currentDate().month();
     ui->comboBox->setCurrentIndex((u8Month - 1));
@@ -133,8 +138,15 @@ void MainWindow::init(void)
     strDataJson.u16Year = (uint16_t)ui->comboBox_year1->currentText().toInt();
 
     // init TJM
-    sTJM = ui->lineEdit_TJM->text();
-    strDataJson.u16TJM = sTJM.toInt();
+    QVariant vValue;
+    if(loadUserData(KEY_TJM, vValue) && vValue.canConvert<uint16_t>())
+    {
+        strDataJson.u16TJM = vValue.value<uint16_t>();
+    }
+    else
+    {
+        strDataJson.u16TJM = 400;
+    }
 
     // Init the listview with all the days of the current month
     setTableView(strDataJson.u16Year, u8Month);
@@ -269,6 +281,8 @@ void MainWindow::on_jsonToExcel_button_released()
         return;
     }
 
+    oConvertToExcel.setData(dUrsaff, dVl, u16Costs, u32MaxAE);
+
     // Verify is the data exists before
     if(!oConvertToExcel.convert())
     {
@@ -357,12 +371,6 @@ void MainWindow::on_comboBox_year1_currentIndexChanged(int index)
     }
 }
 
-void MainWindow::on_lineEdit_TJM_editingFinished()
-{
-    sTJM = ui->lineEdit_TJM->text();
-    strDataJson.u16TJM = sTJM.toInt();
-}
-
 void MainWindow::on_comboBox_currentIndexChanged(int index)
 {
     u8Month = index + 1;
@@ -418,15 +426,13 @@ void MainWindow::FolderSelectionPopup(void)
     _qMessageBox.setIcon(QMessageBox::Information);
     _qMessageBox.setText(TEXT_SELECT_FOLDER);
 
-    QPushButton* _bSelectButton = _qMessageBox.addButton(tr(TEXT_SELECT), QMessageBox::ActionRole);
+    QPushButton* _bSelectButton = _qMessageBox.addButton(tr(TEXT_SELECT), QMessageBox::AcceptRole);
     QPushButton* _bCancelButton = _qMessageBox.addButton(tr(TEXT_CANCEL), QMessageBox::RejectRole);
 
     _qMessageBox.setDefaultButton(_bSelectButton);
 
-    _qMessageBox.exec();
-
     // If user press select, he chooses a folder
-    if (_qMessageBox.clickedButton() == _bSelectButton)
+    if (_qMessageBox.exec() == QMessageBox::Accepted)
     {
         QString _sFolderPath = QFileDialog::getExistingDirectory(this, tr(TEXT_SELECT_FOLDER), QDir::homePath());
 
@@ -443,6 +449,91 @@ void MainWindow::FolderSelectionPopup(void)
 
             saveFolderPath(_sFolderPath);
         }
+    }
+}
+
+void MainWindow::setInformationsPopup(void)
+{
+    QDialog popup(this);
+    popup.setWindowTitle(TEXT_USER_INFO);
+
+    QLineEdit * lineEditTJM = new QLineEdit(&popup);
+    QLineEdit * lineEditURSAFF = new QLineEdit(&popup);
+    QLineEdit * lineEditVL = new QLineEdit(&popup);
+    QLineEdit * lineEditCosts = new QLineEdit(&popup);
+    QLineEdit * lineEditMaxAE = new QLineEdit(&popup);
+
+    QLabel * labelTJM = new QLabel(KEY_TJM, &popup);
+    QLabel * labelURSAFF = new QLabel(TEXT_URSAFF, &popup);
+    QLabel * labelVL = new QLabel(TEXT_VL, &popup);
+    QLabel * labelCosts = new QLabel(TEXT_COSTS, &popup);
+    QLabel * labelMaxAE = new QLabel(TEXT_MAX_CA, &popup);
+
+    // Set the layout for all label & line edits
+    QFormLayout *layout = new QFormLayout;
+    layout->addRow(labelTJM, lineEditTJM);
+    layout->addRow(labelURSAFF, lineEditURSAFF);
+    layout->addRow(labelVL, lineEditVL);
+    layout->addRow(labelCosts, lineEditCosts);
+    layout->addRow(labelMaxAE, lineEditMaxAE);
+
+    // Add save & cancel buttons
+    QPushButton *saveButton = new QPushButton(TEXT_SAVE, &popup);
+    QPushButton *cancelButton = new QPushButton(TEXT_CANCEL, &popup);
+
+    // Set the final layout with the buttons
+    QHBoxLayout *buttonLayout = new QHBoxLayout;
+    buttonLayout->addWidget(saveButton);
+    buttonLayout->addWidget(cancelButton);
+    QVBoxLayout *mainLayout = new QVBoxLayout;
+    mainLayout->addLayout(layout);
+    mainLayout->addLayout(buttonLayout);
+
+    popup.setLayout(mainLayout);
+
+    // Add events for buttons
+    connect(saveButton, &QPushButton::clicked, &popup, &QDialog::accept);
+    connect(cancelButton, &QPushButton::clicked, &popup, &QDialog::reject);
+
+    QVariant vValue;
+    if(loadUserData(KEY_TJM, vValue) && vValue.canConvert<uint16_t>()) {
+        strDataJson.u16TJM = vValue.value<uint16_t>();
+    }
+    if(loadUserData(TEXT_URSAFF, vValue) && vValue.canConvert<double>()) {
+        dUrsaff = vValue.value<double>();
+        dUrsaff *= 100;
+    }
+    if(loadUserData(TEXT_VL, vValue) && vValue.canConvert<double>()) {
+        dVl = vValue.value<double>();
+        dVl *= 100;
+    }
+    if(loadUserData(TEXT_COSTS, vValue) && vValue.canConvert<uint16_t>()) {
+        u16Costs = vValue.value<uint16_t>();
+    }
+    if(loadUserData(TEXT_MAX_CA, vValue) && vValue.canConvert<uint32_t>()) {
+        u32MaxAE = vValue.value<uint32_t>();
+    }
+
+    lineEditTJM->setText(QString::number(strDataJson.u16TJM));
+    lineEditURSAFF->setText(QString::number(dUrsaff));
+    lineEditVL->setText(QString::number(dVl));
+    lineEditCosts->setText(QString::number(u16Costs));
+    lineEditMaxAE->setText(QString::number(u32MaxAE));
+
+    // User has accepted the popup to save the data
+    if (popup.exec() == QDialog::Accepted)
+    {
+        strDataJson.u16TJM = lineEditTJM->text().toInt();
+        dUrsaff = lineEditURSAFF->text().toDouble() / 100;
+        dVl = lineEditVL->text().toDouble() / 100;
+        u16Costs = lineEditCosts->text().toInt();
+        u32MaxAE = lineEditMaxAE->text().toInt();
+
+        saveUserData(KEY_TJM, strDataJson.u16TJM);
+        saveUserData(TEXT_URSAFF, dUrsaff);
+        saveUserData(TEXT_VL, dVl);
+        saveUserData(TEXT_COSTS, u16Costs);
+        saveUserData(TEXT_MAX_CA, u32MaxAE);
     }
 }
 
@@ -468,4 +559,23 @@ QString MainWindow::loadFolderPath(void)
     }
 
     return _sFolderPath;
+}
+
+void MainWindow::saveUserData(QString _sName, const QVariant& _vValue)
+{
+    QSettings settings("Alek's", "helpAE");
+    settings.setValue(_sName, _vValue);
+}
+
+bool MainWindow::loadUserData(QString _sName,  QVariant& _vValue)
+{
+    QSettings settings("Alek's", "helpAE");
+
+    if (settings.contains(_sName))
+    {
+        _vValue = settings.value(_sName);
+        return true;
+    }
+
+    return false;
 }
