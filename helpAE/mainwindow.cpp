@@ -426,13 +426,15 @@ void MainWindow::FolderSelectionPopup(void)
     _qMessageBox.setIcon(QMessageBox::Information);
     _qMessageBox.setText(TEXT_SELECT_FOLDER);
 
-    QPushButton* _bSelectButton = _qMessageBox.addButton(tr(TEXT_SELECT), QMessageBox::AcceptRole);
+    QPushButton* _bSelectButton = _qMessageBox.addButton(tr(TEXT_SELECT), QMessageBox::ActionRole);
     QPushButton* _bCancelButton = _qMessageBox.addButton(tr(TEXT_CANCEL), QMessageBox::RejectRole);
 
     _qMessageBox.setDefaultButton(_bSelectButton);
 
+    _qMessageBox.exec();
+
     // If user press select, he chooses a folder
-    if (_qMessageBox.exec() == QMessageBox::Accepted)
+    if (_qMessageBox.clickedButton() == _bSelectButton)
     {
         QString _sFolderPath = QFileDialog::getExistingDirectory(this, tr(TEXT_SELECT_FOLDER), QDir::homePath());
 
