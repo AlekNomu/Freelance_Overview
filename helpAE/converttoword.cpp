@@ -147,7 +147,7 @@ uint8_t convertToWord::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _
 {
     uint8_t _u8Result = E_ERROR_NO;
 
-#ifdef NDEBUG
+#ifndef QT_DEBUG
     QString _sSourceFilePath = QDir::current().absolutePath() + "\\" + "billing_template.docx";
     QString _sPythonScript = QDir::current().absolutePath() + "\\" + "convertWord.py";
     _sSourceFilePath.replace("/", "\\");
