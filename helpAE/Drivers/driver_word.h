@@ -1,5 +1,5 @@
-#ifndef CONVERTTOWORD_H
-#define CONVERTTOWORD_H
+#ifndef DRIVER_WORD_H
+#define DRIVER_WORD_H
 
 #include <stdint.h>
 #include <stdio.h>
@@ -24,12 +24,12 @@ typedef enum
 }E_ERROR_DATA;
 
 /****** Class *******/
-class convertToWord
+class Driver_Word
 {
 public:
     /****** Constructor *******/
-    convertToWord();
-    ~convertToWord();
+    Driver_Word();
+    ~Driver_Word();
 
     /****** Public functions *******/
     /*
@@ -66,4 +66,4 @@ private:
     QString sOutputFolderPath; /**< Output folder path */
 };
 
-#endif // CONVERTTOWORD_H
+#endif // DRIVER_WORD_H

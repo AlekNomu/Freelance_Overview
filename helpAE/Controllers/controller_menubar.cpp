@@ -1,0 +1,164 @@
+#include "controller_menubar.h"
+#include <QMessageBox>
+#include <QFileDialog>
+#include <QFormLayout>
+#include <QLineEdit>
+#include "Utils/text_utils.h"
+#include "Modeldatas/md_user_infos.h"
+
+/****** Defines *******/
+#define DEFAULT_TJM (400)
+#define DEFAULT_URSAFF (21.3)
+#define DEFAULT_VL (2.2)
+#define DEFAULT_COSTS (50)
+#define DEFAULT_MAX_AE (77700)
+
+Controller_MenuBar::Controller_MenuBar()
+{
+
+}
+
+Controller_MenuBar::~Controller_MenuBar()
+{
+
+}
+
+void Controller_MenuBar::init(Ui::MainWindow * _pUI)
+{
+    pUI = _pUI;
+}
+
+void Controller_MenuBar::displayAbout(void)
+{
+    QMessageBox::about(this, TEXT_ABOUT, TEXT_ABOUT_PAR);
+}
+
+void Controller_MenuBar::displayHowToUse(void)
+{
+    QMessageBox::information(this, TEXT_HOW_TO_USE, TEXT_HOW_TO_USE_PAR);
+}
+
+void Controller_MenuBar::UserDirectorySelection(void)
+{
+    QMessageBox _qMessageBox;
+
+    _qMessageBox.setIcon(QMessageBox::Information);
+    _qMessageBox.setText(TEXT_SELECT_FOLDER);
+
+    QPushButton* _bSelectButton = _qMessageBox.addButton(tr(TEXT_SELECT), QMessageBox::ActionRole);
+    QPushButton* _bCancelButton = _qMessageBox.addButton(tr(TEXT_CANCEL), QMessageBox::RejectRole);
+
+    _qMessageBox.setDefaultButton(_bSelectButton);
+
+    _qMessageBox.exec();
+
+    // If user press select, he chooses a folder
+    if (_qMessageBox.clickedButton() == _bSelectButton)
+    {
+        QString _sFolderPath = QFileDialog::getExistingDirectory(this, tr(TEXT_SELECT_FOLDER), QDir::homePath());
+
+        // If the folder path is not wrong, save it
+        if (!_sFolderPath.isEmpty())
+        {
+            sFolderPath = _sFolderPath;
+            QMessageBox::information(this, TEXT_FOLDER_SELECTED, TEXT_PATH_SELECTED + sFolderPath);
+
+            // TODO - Set File path
+//            oConvertToExcel.setOutputPath(sFolderPath);
+//            oConvertToWord.setOutputPath(sFolderPath);
+
+            MD_User_Infos::saveFolderPath(_sFolderPath);
+        }
+    }
+}
+
+void Controller_MenuBar::setUserInformation(void)
+{
+    QDialog popup(this);
+    popup.setWindowTitle(TEXT_USER_INFO);
+
+    QLineEdit * lineEditTJM = new QLineEdit(&popup);
+    QLineEdit * lineEditURSAFF = new QLineEdit(&popup);
+    QLineEdit * lineEditVL = new QLineEdit(&popup);
+    QLineEdit * lineEditCosts = new QLineEdit(&popup);
+    QLineEdit * lineEditMaxAE = new QLineEdit(&popup);
+    QLabel * labelTJM = new QLabel(KEY_TJM, &popup);
+    QLabel * labelURSAFF = new QLabel(TEXT_URSAFF, &popup);
+    QLabel * labelVL = new QLabel(TEXT_VL, &popup);
+    QLabel * labelCosts = new QLabel(TEXT_COSTS, &popup);
+    QLabel * labelMaxAE = new QLabel(TEXT_MAX_CA, &popup);
+    QFormLayout *layout = new QFormLayout;
+    uint16_t _u16TJM = DEFAULT_TJM;
+    double _dUrsaff = DEFAULT_URSAFF;
+    double _dVl = DEFAULT_VL;
+    uint16_t _u16Costs = DEFAULT_COSTS;
+    uint32_t _u32MaxAE = DEFAULT_MAX_AE;
+
+    // Set the layout for all label & line edits
+    layout->addRow(labelTJM, lineEditTJM);
+    layout->addRow(labelURSAFF, lineEditURSAFF);
+    layout->addRow(labelVL, lineEditVL);
+    layout->addRow(labelCosts, lineEditCosts);
+    layout->addRow(labelMaxAE, lineEditMaxAE);
+
+    // Add save & cancel buttons
+    QPushButton *saveButton = new QPushButton(TEXT_SAVE, &popup);
+    QPushButton *cancelButton = new QPushButton(TEXT_CANCEL, &popup);
+
+    // Set the final layout with the buttons
+    QHBoxLayout *buttonLayout = new QHBoxLayout;
+    buttonLayout->addWidget(saveButton);
+    buttonLayout->addWidget(cancelButton);
+    QVBoxLayout *mainLayout = new QVBoxLayout;
+    mainLayout->addLayout(layout);
+    mainLayout->addLayout(buttonLayout);
+
+    popup.setLayout(mainLayout);
+
+    // Add events for buttons
+    connect(saveButton, &QPushButton::clicked, &popup, &QDialog::accept);
+    connect(cancelButton, &QPushButton::clicked, &popup, &QDialog::reject);
+
+    /* -------------- LOAD ALL VALUES ---------------------- */
+    QVariant vValue;
+    if(MD_User_Infos::loadUserData(KEY_TJM, vValue) && vValue.canConvert<uint16_t>()) {
+        _u16TJM = vValue.value<uint16_t>();
+    }
+    if(MD_User_Infos::loadUserData(TEXT_URSAFF, vValue) && vValue.canConvert<double>()) {
+        _dUrsaff = vValue.value<double>();
+        _dUrsaff *= 100;
+    }
+    if(MD_User_Infos::loadUserData(TEXT_VL, vValue) && vValue.canConvert<double>()) {
+        _dVl = vValue.value<double>();
+        _dVl *= 100;
+    }
+    if(MD_User_Infos::loadUserData(TEXT_COSTS, vValue) && vValue.canConvert<uint16_t>()) {
+        _u16Costs = vValue.value<uint16_t>();
+    }
+    if(MD_User_Infos::loadUserData(TEXT_MAX_CA, vValue) && vValue.canConvert<uint32_t>()) {
+        _u32MaxAE = vValue.value<uint32_t>();
+    }
+    /* -------------- END LOAD ALL VALUES ---------------------- */
+
+    lineEditTJM->setText(QString::number(_u16TJM));
+    lineEditURSAFF->setText(QString::number(_dUrsaff));
+    lineEditVL->setText(QString::number(_dVl));
+    lineEditCosts->setText(QString::number(_u16Costs));
+    lineEditMaxAE->setText(QString::number(_u32MaxAE));
+
+    // User has accepted the popup to save the data
+    if (popup.exec() == QDialog::Accepted)
+    {
+        _u16TJM = lineEditTJM->text().toInt();
+        _dUrsaff = lineEditURSAFF->text().toDouble() / 100;
+        _dVl = lineEditVL->text().toDouble() / 100;
+        _u16Costs = lineEditCosts->text().toInt();
+        _u32MaxAE = lineEditMaxAE->text().toInt();
+
+        MD_User_Infos::saveUserData(KEY_TJM, _u16TJM);
+        MD_User_Infos::saveUserData(TEXT_URSAFF, _dUrsaff);
+        MD_User_Infos::saveUserData(TEXT_VL, _dVl);
+        MD_User_Infos::saveUserData(TEXT_COSTS, _u16Costs);
+        MD_User_Infos::saveUserData(TEXT_MAX_CA, _u32MaxAE);
+    }
+}

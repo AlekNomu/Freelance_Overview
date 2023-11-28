@@ -1,4 +1,4 @@
-#include "mainwindow.h"
+#include "Inc/mainwindow.h"
 
 #include <QApplication>
 

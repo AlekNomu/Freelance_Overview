@@ -1,11 +1,11 @@
 <RCC>
     <qresource prefix="/icons">
-        <file>help_AE_icon.ico</file>
+        <file>img/help_AE_icon.ico</file>
     </qresource>
     <qresource prefix="/template">
-        <file>billing_template.docx</file>
+        <file>Utils/billing_template.docx</file>
     </qresource>
     <qresource prefix="/pyfiles">
-        <file>convertWord.py</file>
+        <file>Utils/convertWord.py</file>
     </qresource>
 </RCC>

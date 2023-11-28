@@ -1,4 +1,4 @@
-QT       += core gui
+QT       += sql core gui
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
@@ -11,18 +11,32 @@ include(third_party/qtxlsx/QXlsx/QXlsx.pri)
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
-    converttoexcel.cpp \
-    converttoword.cpp \
-    main.cpp \
-    mainwindow.cpp \
-    parsejson.cpp
+    Controllers/controller_activities.cpp \
+    Controllers/controller_billing.cpp \
+    Controllers/controller_menubar.cpp \
+    Drivers/converttoexcel.cpp \
+    Drivers/converttoword.cpp \
+    Drivers/driver_excel.cpp \
+    Drivers/driver_sql.cpp \
+    Drivers/driver_word.cpp \
+    Modeldatas/md_user_infos.cpp \
+    Src/main.cpp \
+    Src/mainwindow.cpp \
 
 HEADERS += \
-    converttoexcel.h \
-    converttoword.h \
-    mainwindow.h \
-    parsejson.h \
-    text_utils.h
+    Controllers/controller_activities.h \
+    Controllers/controller_billing.h \
+    Controllers/controller_menubar.h \
+    Drivers/converttoexcel.h \
+    Drivers/converttoword.h \
+    Drivers/driver_excel.h \
+    Drivers/driver_sql.h \
+    Drivers/driver_word.h \
+    Inc/mainwindow.h \
+    Modeldatas/md_user_infos.h \
+    Utils/common.h \
+    Utils/sql_queries.h \
+    Utils/text_utils.h \
 
 FORMS += \
     mainwindow.ui
@@ -36,4 +50,7 @@ RESOURCES += \
     ressources.qrc
 
 DISTFILES += \
-    convertWord.py
+    Utils/billing_template.docx \
+    Utils/convertWord.py \
+    Utils/python-req.bat \
+    Utils/requirements.txt \

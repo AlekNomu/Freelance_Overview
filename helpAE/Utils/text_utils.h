@@ -67,12 +67,5 @@
 #define KEY_DAYS_LIST_MORNING "daysWorkedMorning"
 #define KEY_DAYS_LIST_AFTERNOON "daysWorkedAfternoon"
 
-#define FIRST_DAY_IN_MONTH (1)
-#define WEEK_END_DAY (6)
-
-const QStringList MONTH_NAMES_EN = {
-    "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
-};
-
 
 #endif // TEXT_UTILS_H

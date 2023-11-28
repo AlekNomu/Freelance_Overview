@@ -1,4 +1,4 @@
-#include "converttoword.h"
+#include "driver_word.h"
 #include <QJsonObject>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -9,7 +9,7 @@
 #include <QCoreApplication>
 #include <QProcess>
 #include <QLocale>
-#include "text_utils.h"
+#include "Utils/text_utils.h"
 
 #define PYTHON "python"
 #define VARIABLE1_TO_SET "VAR1"
@@ -17,7 +17,7 @@
 #define VARIABLE3_TO_SET "VAR3"
 #define VARIABLE4_TO_SET "VAR4"
 
-convertToWord::convertToWord()
+Driver_Word::Driver_Word()
 {
     sOutputFolderPath = NULL;
     u16TJM = 0;
@@ -29,12 +29,12 @@ convertToWord::convertToWord()
     jsonFile.setFileName(sFilePath);
 }
 
-convertToWord::~convertToWord()
+Driver_Word::~Driver_Word()
 {
 
 }
 
-uint8_t convertToWord::getDataFromJson(uint16_t _u16Year, QString sMonth, QString * _sOutputPath)
+uint8_t Driver_Word::getDataFromJson(uint16_t _u16Year, QString sMonth, QString * _sOutputPath)
 {
     QByteArray jsonData;
     QJsonDocument jsonDoc;
@@ -143,7 +143,7 @@ uint8_t convertToWord::getDataFromJson(uint16_t _u16Year, QString sMonth, QStrin
     return E_ERROR_NO;
 }
 
-uint8_t convertToWord::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _u16TotalPrice, QString * _sOutputPath)
+uint8_t Driver_Word::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _u16TotalPrice, QString * _sOutputPath)
 {
     uint8_t _u8Result = E_ERROR_NO;
 
@@ -202,7 +202,7 @@ uint8_t convertToWord::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _
     return _u8Result;
 }
 
-void convertToWord::setOutputPath(QString _sOutputPath)
+void Driver_Word::setOutputPath(QString _sOutputPath)
 {
     sOutputFolderPath = _sOutputPath;
 }

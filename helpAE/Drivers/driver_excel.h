@@ -1,5 +1,5 @@
-#ifndef CONVERTTOEXCEL_H
-#define CONVERTTOEXCEL_H
+#ifndef DRIVER_EXCEL_H
+#define DRIVER_EXCEL_H
 
 #include <stdint.h>
 #include <stdio.h>
@@ -39,12 +39,12 @@ typedef enum
 }E_CELL_BORDER;
 
 /****** Class *******/
-class convertToExcel
+class Driver_Excel
 {
 public:
     /****** Constructor *******/
-    convertToExcel();
-    ~convertToExcel();
+    Driver_Excel();
+    ~Driver_Excel();
 
     /****** Public functions *******/
     /*
@@ -130,4 +130,4 @@ private:
     uint32_t u32MaxAE; // Max € for a year as AE
 };
 
-#endif // CONVERTTOEXCEL_H
+#endif // DRIVER_EXCEL_H

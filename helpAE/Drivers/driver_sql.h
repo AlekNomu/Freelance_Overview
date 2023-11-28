@@ -1,0 +1,84 @@
+#ifndef DRIVER_SQL_H
+#define DRIVER_SQL_H
+
+#include <stdint.h>
+#include <stdio.h>
+#include <QString>
+#include <QtSql>
+#include <QFile>
+
+/****** Defines *******/
+
+/****** Enum *******/
+
+/****** Structures *******/
+typedef struct
+{
+    uint16_t u16Year; /**< Current year selected */
+    uint8_t u8Month; /**< Current month selected in string format */
+    double dWorkDays; /**< Number of days worked in the month */
+    uint16_t u16TJM; /**< TJM for the current day */
+    double dDaysListMorning; /**< List of days worked in the morning for a month */
+    double dDaysListAfternoon; /**< List of days worked in the afternoon for a month */
+    uint8_t u8MonthGap; /**< The number of month gapped to receive the money from the bill */
+    bool bisTVA; /**< True if TVA has to be billed */
+}sBillData;
+
+/****** Class *******/
+class Driver_SQL
+{
+public:
+    /****** Constructor *******/
+    Driver_SQL();
+    ~Driver_SQL();
+
+    /****** Public functions *******/
+    /**
+     * @brief Init the driver and the database
+     */
+    void init(void);
+    /**
+     * @brief Add a bill and its information into the database
+     * @param[in] _sBillData : data struct for bill
+     * @return true if added correctly
+     */
+    bool addBill(sBillData _sBillData);
+    /**
+     * @brief Delete a bill added in database
+     * @param[in] _u16Year : Year selected
+     * @param[in] _u8Month : Month selected
+     * @return true if deleted
+     */
+    bool deleteBill(uint16_t _u16Year, uint8_t _u8Month);
+    /**
+     * @brief Gives the status of database
+     * @return true if opened
+     */
+    bool isOpened(void);
+
+private:
+    /****** Private functions *******/
+    /**
+     * @brief Create the database file and the table for notebooks
+     * @return true if created
+     */
+    bool createDatabase(void);
+    /**
+     * @brief Open the database with QSQLITE
+     * @return true if opened
+     */
+    bool openDatabase(void);
+    /**
+     * @brief Close the database
+     * @warning not used, according to sqlite only open the database once
+     */
+    void closeDatabase(void);
+
+    /***** Private variables ******/
+    QSqlDatabase qDatabase; /**< Database where is stocked notebook datas */
+    bool isDatabaseOpened; /**< True if database opened */
+    QFile * pDatabaseFile; /**< Database file */
+    QString sDatabaseFilePath; /**< Database file path */
+};
+
+#endif // DRIVER_SQL_H

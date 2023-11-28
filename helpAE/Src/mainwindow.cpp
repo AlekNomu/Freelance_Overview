@@ -1,0 +1,104 @@
+/********* Includes ********/
+#include "Inc/mainwindow.h"
+#include "ui_mainwindow.h"
+#include <QIcon>
+#include <QPalette>
+#include <QStyleFactory>
+
+
+/********* Defines ********/
+
+MainWindow::MainWindow(QWidget *parent)
+    : QMainWindow(parent)
+    , ui(new Ui::MainWindow)
+{
+    ui->setupUi(this);
+
+    // Add signals for the about and how to use slot
+    connect(ui->actionAbout, SIGNAL(triggered()), this, SLOT(about()));
+    connect(ui->actionHow_to_use, SIGNAL(triggered()), this, SLOT(how_to_use()));
+    connect(ui->actionOutputFolderPathPopup, SIGNAL(triggered()), this, SLOT(FolderSelectionPopup()));
+    connect(ui->actionInformations, SIGNAL(triggered()), this, SLOT(setInformationsPopup()));
+
+    // Set the style of the application
+    QApplication::setStyle(QStyleFactory::create("Fusion"));
+    QPalette dark_palette = QPalette();
+    dark_palette.setColor(QPalette::Window, QColor(53, 53, 53));
+    dark_palette.setColor(QPalette::WindowText, Qt::white);
+    dark_palette.setColor(QPalette::Base, QColor(35, 35, 35));
+    dark_palette.setColor(QPalette::AlternateBase, QColor(53, 53, 53));
+    dark_palette.setColor(QPalette::ToolTipBase, QColor(25, 25, 25));
+    dark_palette.setColor(QPalette::ToolTipText, Qt::white);
+    dark_palette.setColor(QPalette::Text, Qt::white);
+    dark_palette.setColor(QPalette::Button, QColor(53, 53, 53));
+    dark_palette.setColor(QPalette::ButtonText, Qt::white);
+    dark_palette.setColor(QPalette::BrightText, Qt::red);
+    dark_palette.setColor(QPalette::Link, QColor(42, 130, 218));
+    dark_palette.setColor(QPalette::Highlight, QColor(42, 130, 218));
+    dark_palette.setColor(QPalette::HighlightedText, QColor(35, 35, 35));
+    dark_palette.setColor(QPalette::Active, QPalette::Button, QColor(53, 53, 53));
+    dark_palette.setColor(QPalette::Disabled, QPalette::ButtonText, Qt::darkGray);
+    dark_palette.setColor(QPalette::Disabled, QPalette::WindowText, Qt::darkGray);
+    dark_palette.setColor(QPalette::Disabled, QPalette::Text, Qt::darkGray);
+    dark_palette.setColor(QPalette::Disabled, QPalette::Light, QColor(53, 53, 53));
+    QApplication::setPalette(dark_palette);
+
+    oCtrlActivities.init(ui);
+    oCtrlBilling.init(ui);
+    oCtrlMenuBar.init(ui);
+}
+
+MainWindow::~MainWindow()
+{
+    delete ui;
+}
+
+void MainWindow::on_jsonToExcel_button_released()
+{
+    oCtrlActivities.generateExcel();
+}
+
+void MainWindow::on_BillingPDF_button_released()
+{
+    oCtrlBilling.generateBill();
+}
+
+void MainWindow::on_comboBox_year1_currentIndexChanged(int index)
+{
+    oCtrlActivities.updateYear();
+}
+
+void MainWindow::on_comboBox_currentIndexChanged(int index)
+{
+    oCtrlActivities.updateMonth((uint8_t)index);
+}
+
+void MainWindow::on_selectDaysToWork_button_released()
+{
+    oCtrlActivities.selectWorkableDays();
+}
+
+void MainWindow::on_unselectDaysToWork_button_released()
+{
+    oCtrlActivities.clearDaysSelection();
+}
+
+void MainWindow::about(void)
+{
+    oCtrlMenuBar.displayAbout();
+}
+
+void MainWindow::how_to_use(void)
+{
+    oCtrlMenuBar.displayHowToUse();
+}
+
+void MainWindow::FolderSelectionPopup(void)
+{
+    oCtrlMenuBar.UserDirectorySelection();
+}
+
+void MainWindow::setInformationsPopup(void)
+{
+    oCtrlMenuBar.setUserInformation();
+}
