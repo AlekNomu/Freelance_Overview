@@ -33,6 +33,7 @@ public:
     void displayHowToUse(void);
     void UserDirectorySelection(void);
     void setUserInformation(void);
+    void editBillName(void);
 
 private:
     /****** Private functions *******/

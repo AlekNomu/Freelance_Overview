@@ -448,6 +448,7 @@
      <string>Édition</string>
     </property>
     <addaction name="actionEditUserDatas"/>
+    <addaction name="actionEditBillName"/>
    </widget>
    <addaction name="menuFichier"/>
    <addaction name="menuEdit"/>
@@ -476,6 +477,11 @@
   <action name="actionEditUserDatas">
    <property name="text">
     <string>Éditer mes informations</string>
+   </property>
+  </action>
+  <action name="actionEditBillName">
+   <property name="text">
+    <string>Modifier nom de facture</string>
    </property>
   </action>
  </widget>

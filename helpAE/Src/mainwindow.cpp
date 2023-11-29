@@ -19,6 +19,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->actionHow_to_use, SIGNAL(triggered()), this, SLOT(how_to_use()));
     connect(ui->actionOutputFolderPathPopup, SIGNAL(triggered()), this, SLOT(FolderSelectionPopup()));
     connect(ui->actionEditUserDatas, SIGNAL(triggered()), this, SLOT(setUserDatasPopup()));
+    connect(ui->actionEditBillName, SIGNAL(triggered()), this, SLOT(editBillName()));
 
     // Set the style of the application
     QApplication::setStyle(QStyleFactory::create("Fusion"));
@@ -93,6 +94,13 @@ void MainWindow::on_deleteBill_button_released()
     oCtrlActivities.deleteBilling();
 }
 
+void MainWindow::on_checkBox_TVA_stateChanged(int arg1)
+{
+    bool _bValue = (bool)arg1;
+
+    oCtrlActivities.updateTVA(_bValue);
+}
+
 void MainWindow::about(void)
 {
     oCtrlMenuBar.displayAbout();
@@ -113,9 +121,7 @@ void MainWindow::setUserDatasPopup(void)
     oCtrlMenuBar.setUserInformation();
 }
 
-void MainWindow::on_checkBox_TVA_stateChanged(int arg1)
+void MainWindow::editBillName(void)
 {
-    bool _bValue = (bool)arg1;
-
-    oCtrlActivities.updateTVA(_bValue);
+    oCtrlMenuBar.editBillName();
 }

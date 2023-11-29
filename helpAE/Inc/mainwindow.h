@@ -42,6 +42,7 @@ private slots:
     void how_to_use(void);
     void FolderSelectionPopup(void);
     void setUserDatasPopup(void);
+    void editBillName(void);
 
 private:
     /********** private variables **************/

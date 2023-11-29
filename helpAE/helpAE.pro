@@ -17,6 +17,7 @@ SOURCES += \
     Drivers/driver_excel.cpp \
     Drivers/driver_sql.cpp \
     Drivers/driver_word.cpp \
+    Modeldatas/md_bill.cpp \
     Modeldatas/md_user_infos.cpp \
     Src/main.cpp \
     Src/mainwindow.cpp \
@@ -31,6 +32,7 @@ HEADERS += \
     Drivers/driver_sql.h \
     Drivers/driver_word.h \
     Inc/mainwindow.h \
+    Modeldatas/md_bill.h \
     Modeldatas/md_user_infos.h \
     Utils/common.h \
     Utils/sql_queries.h \

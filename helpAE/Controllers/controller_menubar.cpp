@@ -5,6 +5,7 @@
 #include <QLineEdit>
 #include "Utils/text_utils.h"
 #include "Modeldatas/md_user_infos.h"
+#include "Modeldatas/md_bill.h"
 
 /****** Defines *******/
 #define DEFAULT_TJM (400)
@@ -168,4 +169,54 @@ void Controller_MenuBar::setUserInformation(void)
         MD_User_Infos::saveUserData(TEXT_COSTS, _u16Costs);
         MD_User_Infos::saveUserData(TEXT_MAX_CA, _u32MaxAE);
     }
+}
+
+void Controller_MenuBar::editBillName(void)
+{
+    QDialog popup(this);
+    popup.setWindowTitle(TEXT_BILL_NAME);
+    QVariant _vValue;
+    uint8_t _u8BillChoice = 0;
+
+    // Create widgets
+    QLabel * _qBillLabel = new QLabel(TEXT_BILL_CHOICE, &popup);
+    QComboBox * _qBillComboBox = new QComboBox(&popup);
+    QPushButton * _qSaveButton = new QPushButton(TEXT_SAVE, &popup);
+    QPushButton * _qCancelButton = new QPushButton(TEXT_CANCEL, &popup);
+    QStringList _qslChoices = {TEXT_MONTH_YEAR, TEXT_NUMBER};
+    QVBoxLayout * _qvLayout = new QVBoxLayout(&popup);
+    QHBoxLayout * _qhButtonLayout = new QHBoxLayout;
+
+    _qBillComboBox->addItems(_qslChoices);
+
+    // Create vertical layout to organize widgets
+    _qvLayout->addWidget(_qBillLabel);
+    _qvLayout->addWidget(_qBillComboBox);
+    _qhButtonLayout->addWidget(_qSaveButton);
+    _qhButtonLayout->addWidget(_qCancelButton);
+    _qvLayout->addLayout(_qhButtonLayout);
+
+    // Get the old value saved
+    if(MD_Bill::loadBillData(TEXT_BILL_NAME, _vValue) && _vValue.canConvert<uint8_t>()) {
+        _u8BillChoice = _vValue.value<uint8_t>();
+    }
+
+    // Set the correct index
+    _qBillComboBox->setCurrentIndex(_u8BillChoice);
+
+    // User has accepted the popup to save the data
+    QObject::connect(_qSaveButton, &QPushButton::released, [&]()
+    {
+        // Save the choice
+        MD_Bill::saveBillData(TEXT_BILL_NAME, (uint8_t)_qBillComboBox->currentIndex());
+        popup.close();
+    });
+
+    // User has accepted the popup to save the data
+    QObject::connect(_qCancelButton, &QPushButton::released, [&]()
+    {
+        popup.close();
+    });
+
+    popup.exec();
 }
