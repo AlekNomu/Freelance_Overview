@@ -45,6 +45,8 @@ public:
 
     void selectWorkableDays(void);
 
+    void updateTVA(bool _bValue);
+
 private:
     /****** Private functions *******/
     /*

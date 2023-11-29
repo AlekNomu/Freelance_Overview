@@ -36,6 +36,8 @@ private slots:
 
     void on_deleteBill_button_released();
 
+    void on_checkBox_TVA_stateChanged(int arg1);
+
     void about(void);
     void how_to_use(void);
     void FolderSelectionPopup(void);

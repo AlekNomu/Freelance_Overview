@@ -17,10 +17,6 @@
 #define OFFSET_COL_ARRAY (6)
 #define MAX_DAYS_IN_MONTH  (31)
 #define NB_MONTH_IN_YEAR  (12)
-#define IMPOTS_EUROS_A (10777) // Impots first grade
-#define IMPOTS_EUROS_B (27478) // Impots grade 2
-#define IMPOTS_PERCENT_A (0.11) // 11%
-#define IMPOTS_PERCENT_B (0.3) // 30%
 
 using namespace QXlsx;
 
@@ -249,7 +245,7 @@ void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
         sUserBillData = poDriverSQL->getBillFromGivenDate(_u16Year, _u8Month);
 
         _dNetVl = sUserBillData.u32TotalMonth - (sUserBillData.u32TotalMonth * (sUserBillData.dUrsaff + sUserBillData.dVl)) - sUserBillData.u16Costs;
-        _dNetNormal = sUserBillData.u32TotalMonth * (1 - sUserBillData.dUrsaff) - (((IMPOTS_EUROS_B - IMPOTS_EUROS_A) * IMPOTS_PERCENT_A + (sUserBillData.u32MaxAE * 0.66 - IMPOTS_EUROS_B) * IMPOTS_PERCENT_B) / 12) - sUserBillData.u16Costs;
+        _dNetNormal = sUserBillData.u32TotalMonth * (1 - sUserBillData.dUrsaff) * (1 - sUserBillData.dTaxes) - sUserBillData.u16Costs;
 
         // Merge the cells to print the current month
         _pExcel->write(u16Row, u16Col, asMonth[sUserBillData.u8Month], getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
@@ -282,6 +278,11 @@ void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
 
     u16Row++;
 
+    // Write the number of days remaining for the year before you exceed
+    _pExcel->write(u16Row, u16Col, TEXT_DAYS_BEFORE_OVER, getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+    _pExcel->write(u16Row, (u16Col + 1), ((sUserBillData.u32MaxAE / sUserBillData.u16TJM) - _dTotalDaysYear), getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+    u16Row++;
+
     _pExcel->write(u16Row, u16Col, TEXT_TOTAL_CA + QString::number(_u16Year), getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
     _pExcel->write(u16Row, (u16Col + 1), QString::number(_dTotalYear) + " €", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
     u16Row++;
@@ -312,7 +313,7 @@ uint8_t Driver_Excel::setArrayYear(uint16_t _u16Year, QList<uint8_t> _qListMonth
 
         _dData[E_ARRAY_EARNED_MONTH] = sUserBillData.u32TotalMonth;
         _dData[E_ARRAY_URSAFF] = sUserBillData.u32TotalMonth * sUserBillData.dUrsaff;
-        _dData[E_ARRAY_TAXES] = sUserBillData.u32TotalMonth * sUserBillData.dVl;
+        _dData[E_ARRAY_TAXES] = sUserBillData.u32TotalMonth * sUserBillData.dTaxes;
         _dData[E_ARRAY_COST] = sUserBillData.u16Costs;
         _dData[E_ARRAY_TOTAL] = _dData[E_ARRAY_URSAFF] + _dData[E_ARRAY_TAXES] + _dData[E_ARRAY_COST];
         _dData[E_ARRAY_REST] = _dData[E_ARRAY_EARNED_MONTH] - _dData[E_ARRAY_TOTAL];
@@ -369,7 +370,7 @@ void Driver_Excel::setArrayQuarter(uint16_t _u16Year, QList<uint8_t> _qListMonth
 
         _dData[E_ARRAY_EARNED_MONTH] = sUserBillData.u32TotalMonth;
         _dData[E_ARRAY_URSAFF] = sUserBillData.u32TotalMonth * sUserBillData.dUrsaff;
-        _dData[E_ARRAY_TAXES] = sUserBillData.u32TotalMonth * sUserBillData.dVl;
+        _dData[E_ARRAY_TAXES] = sUserBillData.u32TotalMonth * sUserBillData.dTaxes;
         _dData[E_ARRAY_COST] = sUserBillData.u16Costs;
         _dData[E_ARRAY_TOTAL] = _dData[E_ARRAY_URSAFF] + _dData[E_ARRAY_TAXES] + _dData[E_ARRAY_COST];
         _dData[E_ARRAY_REST] = _dData[E_ARRAY_EARNED_MONTH] - _dData[E_ARRAY_TOTAL];

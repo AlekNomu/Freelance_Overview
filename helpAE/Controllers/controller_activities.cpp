@@ -45,6 +45,24 @@ void Controller_Activities::init(Ui::MainWindow * _pUI)
 
     pUI->yearActicity_comboBox->setCurrentIndex(1);
 
+    /* ---------------- TVA init ------------------------- */
+    QVariant vValue;
+    // Load all datas to set it in database
+    if(MD_User_Infos::loadUserData(TEXT_TVA, vValue) && vValue.canConvert<bool>()) {
+        sUserBillData.bIsTVA = vValue.value<bool>();
+    }
+
+    // According to the value saved, set a state on the checkbox
+    if(sUserBillData.bIsTVA)
+    {
+        pUI->checkBox_TVA->setCheckState(Qt::Checked);
+    }
+    else
+    {
+        pUI->checkBox_TVA->setCheckState(Qt::Unchecked);
+    }
+    /* ---------------- End of TVA init ------------------------- */
+
     /* -------- Init of the excel msg box -------------- */
     msgBoxExcel.setWindowTitle(TEXT_SUCCESS);
     msgBoxExcel.setText(TEXT_OPEN_FILE);
@@ -68,6 +86,48 @@ void Controller_Activities::init(Ui::MainWindow * _pUI)
 
 void Controller_Activities::addBilling(void)
 {
+    bool _bResult = false;
+
+    // Check if the CA is above 39k1€ to activate TVA in database
+    if((oDrvSQL.getTotalCAForYear(sUserBillData.u16Year) + sUserBillData.u32TotalMonth) >= CA_MAX_BEFORE_TVA && !sUserBillData.bIsTVA)
+    {
+        _bResult = true;
+    }
+    // If your C.A. of last year was above 36800 -> you need to enable the TVA.
+    else if(oDrvSQL.getTotalCAForYear(sUserBillData.u16Year - 1) >= CA_MAX_TVA_YEAR_N1 && !sUserBillData.bIsTVA)
+    {
+        _bResult = true;
+    }
+
+    // Set a popup to ask the user to enable TVA
+    if(_bResult)
+    {
+        QMessageBox::StandardButton _qResult;
+
+        // Prepare the popup
+        _qResult = QMessageBox::question(
+            nullptr,
+            TEXT_CONFIRM,
+            TEXT_CONFIRM_TVA,
+            QMessageBox::Yes | QMessageBox::No
+            );
+
+        // If user press yes, check the TVA box and save the new value
+        if (_qResult == QMessageBox::Yes)
+        {
+            sUserBillData.bIsTVA = true;
+            pUI->checkBox_TVA->setCheckState(Qt::Checked);
+        }
+        else
+        {
+            sUserBillData.bIsTVA = false;
+            pUI->checkBox_TVA->setCheckState(Qt::Unchecked);
+        }
+
+        // Save the new value
+        MD_User_Infos::saveUserData(TEXT_TVA, sUserBillData.bIsTVA);
+    }
+
     if(verifyData())
     {
         oDrvSQL.addBill(sUserBillData);
@@ -189,6 +249,13 @@ void Controller_Activities::selectWorkableDays(void)
     }
 }
 
+void Controller_Activities::updateTVA(bool _bValue)
+{
+    sUserBillData.bIsTVA = _bValue;
+    // Save the new value
+    MD_User_Infos::saveUserData(TEXT_TVA, sUserBillData.bIsTVA);
+}
+
 /************ Private functions ******************/
 bool Controller_Activities::verifyData(void)
 {
@@ -207,6 +274,9 @@ bool Controller_Activities::verifyData(void)
     }
     if(MD_User_Infos::loadUserData(TEXT_VL, vValue) && vValue.canConvert<double>()) {
         sUserBillData.dVl = vValue.value<double>();
+    }
+    if(MD_User_Infos::loadUserData(TEXT_TAXES, vValue) && vValue.canConvert<double>()) {
+        sUserBillData.dTaxes = vValue.value<double>();
     }
     if(MD_User_Infos::loadUserData(TEXT_COSTS, vValue) && vValue.canConvert<uint16_t>()) {
         sUserBillData.u16Costs = vValue.value<uint16_t>();

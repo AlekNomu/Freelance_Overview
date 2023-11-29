@@ -128,10 +128,11 @@ bool Driver_SQL::addBill(sBillData _sBillData)
     query.bindValue(":dayslistafternoon", _sBillData.dDaysListAfternoon);
     query.bindValue(":ursaff", _sBillData.dUrsaff);
     query.bindValue(":vl", _sBillData.dVl);
+    query.bindValue(":taxes", _sBillData.dTaxes);
     query.bindValue(":costs", _sBillData.u16Costs);
     query.bindValue(":maxae", _sBillData.u32MaxAE);
     query.bindValue(":monthgap", _sBillData.u8MonthGap);
-    query.bindValue(":tva", _sBillData.bisTVA);
+    query.bindValue(":tva", _sBillData.bIsTVA);
 
     // Execute the query when all datas are filled
     if (!query.exec()) {
@@ -202,10 +203,11 @@ sBillData Driver_SQL::getBillFromGivenDate(uint16_t _u16Year, uint8_t _u8Month)
         _sResult.dDaysListAfternoon = _qQuery.value("DaysListAfternoon").toDouble();
         _sResult.dUrsaff = _qQuery.value("URSAFF").toDouble();
         _sResult.dVl = _qQuery.value("VersementLib").toDouble();
+        _sResult.dTaxes = _qQuery.value("Taxes").toDouble();
         _sResult.u16Costs = _qQuery.value("Costs").toUInt();
         _sResult.u32MaxAE = _qQuery.value("MaxAE").toUInt();
         _sResult.u8MonthGap = _qQuery.value("MonthGap").toUInt();
-        _sResult.bisTVA = _qQuery.value("TVA").toBool();
+        _sResult.bIsTVA = _qQuery.value("TVA").toBool();
     }
 
     return _sResult;
@@ -260,4 +262,30 @@ QSet<uint8_t> Driver_SQL::getMonthsForYear(uint16_t _u16Year)
     }
 
     return _qSetMonths;
+}
+
+uint32_t Driver_SQL::getTotalCAForYear(uint16_t _u16Year)
+{
+    uint32_t _u32Result = 0;
+    QSqlQuery _qQuery;
+
+    // Prepare the query to ask months
+    _qQuery.prepare(QUERY_TOTAL_CA_FOR_YEAR);
+    _qQuery.bindValue(":year", _u16Year);
+
+    if (!_qQuery.exec())
+    {
+#ifdef QT_DEBUG
+        qDebug() << "Query execution error:" << _qQuery.lastError().text();
+#endif
+        return _u32Result;
+    }
+
+    // While there are months in this year in the database, continue
+    while (_qQuery.next())
+    {
+        _u32Result = _qQuery.value(0).toInt();
+    }
+
+    return _u32Result;
 }

@@ -12,6 +12,7 @@
     "DaysListAfternoon INTEGER, " \
     "URSAFF INTEGER, " \
     "VersementLib INTEGER, " \
+    "Taxes INTEGER, " \
     "Costs INTEGER, " \
     "MaxAE INTEGER, " \
     "MonthGap INTEGER, " \
@@ -19,12 +20,13 @@
     ");"
 
 
-#define QUERY_ADD_BILL "INSERT INTO Billing (Month, Year, WorkDays, TJM, TotalMonth, DaysListMorning, DaysListAfternoon, URSAFF, VersementLib, Costs, MaxAE, MonthGap, TVA) " \
-                            "VALUES (:month, :year, :workdays, :tjm, :totalmonth, :dayslistmorning, :dayslistafternoon, :ursaff, :vl, :costs, :maxae, :monthgap, :tva)"
+#define QUERY_ADD_BILL "INSERT INTO Billing (Month, Year, WorkDays, TJM, TotalMonth, DaysListMorning, DaysListAfternoon, URSAFF, VersementLib, Taxes, Costs, MaxAE, MonthGap, TVA) " \
+                            "VALUES (:month, :year, :workdays, :tjm, :totalmonth, :dayslistmorning, :dayslistafternoon, :ursaff, :vl, :taxes, :costs, :maxae, :monthgap, :tva)"
 
 #define QUERY_DELETE_BILL "DELETE FROM Billing WHERE Year = :year AND Month = :month"
 #define QUERY_GET_BILL_FROM_DATE "SELECT * FROM Billing WHERE Month = :month AND Year = :year"
 #define QUERY_DISTINCT_YEARS "SELECT DISTINCT Year FROM Billing"
 #define QUERY_DISTINCT_MONTHS_BY_YEAR "SELECT DISTINCT Month FROM Billing WHERE Year = :year"
+#define QUERY_TOTAL_CA_FOR_YEAR "SELECT SUM(TotalMonth) FROM Billing WHERE Year = :year"
 
 #endif // SQL_QUERIES_H

@@ -112,3 +112,10 @@ void MainWindow::setUserDatasPopup(void)
 {
     oCtrlMenuBar.setUserInformation();
 }
+
+void MainWindow::on_checkBox_TVA_stateChanged(int arg1)
+{
+    bool _bValue = (bool)arg1;
+
+    oCtrlActivities.updateTVA(_bValue);
+}

@@ -10,6 +10,7 @@
 #define DEFAULT_TJM (400)
 #define DEFAULT_URSAFF (21.3)
 #define DEFAULT_VL (2.2)
+#define DEFAULT_TAXES (19.5)
 #define DEFAULT_COSTS (50)
 #define DEFAULT_MAX_AE (77700)
 
@@ -75,17 +76,20 @@ void Controller_MenuBar::setUserInformation(void)
     QLineEdit * lineEditTJM = new QLineEdit(&popup);
     QLineEdit * lineEditURSAFF = new QLineEdit(&popup);
     QLineEdit * lineEditVL = new QLineEdit(&popup);
+    QLineEdit * lineEditTaxes = new QLineEdit(&popup);
     QLineEdit * lineEditCosts = new QLineEdit(&popup);
     QLineEdit * lineEditMaxAE = new QLineEdit(&popup);
     QLabel * labelTJM = new QLabel(KEY_TJM, &popup);
     QLabel * labelURSAFF = new QLabel(TEXT_URSAFF, &popup);
     QLabel * labelVL = new QLabel(TEXT_VL, &popup);
+    QLabel * labelTaxes = new QLabel(TEXT_TAXES, &popup);
     QLabel * labelCosts = new QLabel(TEXT_COSTS, &popup);
     QLabel * labelMaxAE = new QLabel(TEXT_MAX_CA, &popup);
     QFormLayout *layout = new QFormLayout;
     uint16_t _u16TJM = DEFAULT_TJM;
     double _dUrsaff = DEFAULT_URSAFF;
     double _dVl = DEFAULT_VL;
+    double _dTaxes = DEFAULT_TAXES;
     uint16_t _u16Costs = DEFAULT_COSTS;
     uint32_t _u32MaxAE = DEFAULT_MAX_AE;
 
@@ -93,6 +97,7 @@ void Controller_MenuBar::setUserInformation(void)
     layout->addRow(labelTJM, lineEditTJM);
     layout->addRow(labelURSAFF, lineEditURSAFF);
     layout->addRow(labelVL, lineEditVL);
+    layout->addRow(labelTaxes, lineEditTaxes);
     layout->addRow(labelCosts, lineEditCosts);
     layout->addRow(labelMaxAE, lineEditMaxAE);
 
@@ -127,6 +132,10 @@ void Controller_MenuBar::setUserInformation(void)
         _dVl = vValue.value<double>();
         _dVl *= 100;
     }
+    if(MD_User_Infos::loadUserData(TEXT_TAXES, vValue) && vValue.canConvert<double>()) {
+        _dTaxes = vValue.value<double>();
+        _dTaxes *= 100;
+    }
     if(MD_User_Infos::loadUserData(TEXT_COSTS, vValue) && vValue.canConvert<uint16_t>()) {
         _u16Costs = vValue.value<uint16_t>();
     }
@@ -138,6 +147,7 @@ void Controller_MenuBar::setUserInformation(void)
     lineEditTJM->setText(QString::number(_u16TJM));
     lineEditURSAFF->setText(QString::number(_dUrsaff));
     lineEditVL->setText(QString::number(_dVl));
+    lineEditTaxes->setText(QString::number(_dTaxes));
     lineEditCosts->setText(QString::number(_u16Costs));
     lineEditMaxAE->setText(QString::number(_u32MaxAE));
 
@@ -147,12 +157,14 @@ void Controller_MenuBar::setUserInformation(void)
         _u16TJM = lineEditTJM->text().toInt();
         _dUrsaff = lineEditURSAFF->text().toDouble() / 100;
         _dVl = lineEditVL->text().toDouble() / 100;
+        _dTaxes = lineEditTaxes->text().toDouble() / 100;
         _u16Costs = lineEditCosts->text().toInt();
         _u32MaxAE = lineEditMaxAE->text().toInt();
 
         MD_User_Infos::saveUserData(KEY_TJM, _u16TJM);
         MD_User_Infos::saveUserData(TEXT_URSAFF, _dUrsaff);
         MD_User_Infos::saveUserData(TEXT_VL, _dVl);
+        MD_User_Infos::saveUserData(TEXT_TAXES, _dTaxes);
         MD_User_Infos::saveUserData(TEXT_COSTS, _u16Costs);
         MD_User_Infos::saveUserData(TEXT_MAX_CA, _u32MaxAE);
     }

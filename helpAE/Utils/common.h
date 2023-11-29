@@ -11,6 +11,9 @@
 #define WEEK_END_DAY (6)
 #define YEAR_TO_SHOW (16)
 
+#define CA_MAX_BEFORE_TVA (39100)
+#define CA_MAX_TVA_YEAR_N1 (36800)
+
 /************ Const datas ************/
 const QString asMonth[12] = {"Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"};
 const QString asDay[7] = {"Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"};

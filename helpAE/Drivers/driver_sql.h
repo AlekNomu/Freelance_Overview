@@ -22,11 +22,12 @@ typedef struct
     double dDaysListMorning; /**< List of days worked in the morning for a month */
     double dDaysListAfternoon; /**< List of days worked in the afternoon for a month */
     double dUrsaff; /**< Taxes for small companies */
-    double dVl; /**< "Versement libératoire for taxes */
+    double dVl; /**< "Versement libératoire" for taxes */
+    double dTaxes; /**< Taxes percentage */
     double u16Costs; /**< All costs for a month */
     uint32_t u32MaxAE; /**< Max small company money for a year */
     uint8_t u8MonthGap; /**< The number of month gapped to receive the money from the bill */
-    bool bisTVA; /**< True if TVA has to be billed */
+    bool bIsTVA; /**< True if TVA has to be billed */
 }sBillData;
 
 /****** Class *******/
@@ -67,6 +68,12 @@ public:
      * @return A set of all the unique months in a year in database
      */
     QSet<uint8_t> getMonthsForYear(uint16_t _u16Year);
+    /**
+     * @brief Get the total CA
+     * @param[in] _u16Year : Selected year
+     * @return The total CA for the given year
+     */
+    uint32_t getTotalCAForYear(uint16_t _u16Year);
     /**
      * @brief Gives the status of database
      * @return true if opened
