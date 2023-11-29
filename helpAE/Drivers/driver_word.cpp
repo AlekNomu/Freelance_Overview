@@ -9,6 +9,7 @@
 #include <QCoreApplication>
 #include <QProcess>
 #include <QLocale>
+#include "Modeldatas/md_user_infos.h"
 
 #define PYTHON "python"
 #define VARIABLE1_TO_SET "VAR1"
@@ -36,6 +37,9 @@ Driver_Word::~Driver_Word()
 uint8_t Driver_Word::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _u16TotalPrice, QString * _sOutputPath)
 {
     uint8_t _u8Result = E_ERROR_NO;
+
+    // Update folder paths
+    sOutputFolderPath = MD_User_Infos::loadFolderPath();
 
 #ifndef QT_DEBUG
     QString _sSourceFilePath = QDir::current().absolutePath() + "\\" + "billing_template.docx";
@@ -90,9 +94,4 @@ uint8_t Driver_Word::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _u1
     }
 
     return _u8Result;
-}
-
-void Driver_Word::setOutputPath(QString _sOutputPath)
-{
-    sOutputFolderPath = _sOutputPath;
 }

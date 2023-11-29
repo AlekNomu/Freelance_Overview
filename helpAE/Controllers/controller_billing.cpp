@@ -46,10 +46,7 @@ void Controller_Billing::init(Ui::MainWindow * _pUI)
     /* -------- End of init of the PDF msg box -------------- */
 
     // Initialize the current month for the combobox
-    u8Month = QDate::currentDate().month() - 1;
-    pUI->comboBoxPDF->setCurrentIndex((u8Month));
-
-    oDrvWord.setOutputPath(sFolderPath);
+    pUI->comboBoxPDF->setCurrentIndex((QDate::currentDate().month() - 1));
 }
 
 void Controller_Billing::generateBill(void)
@@ -62,10 +59,21 @@ void Controller_Billing::generateBill(void)
 
     sUserBillData = Driver_SQL::getBillFromGivenDate(pUI->comboBoxYearPDF->currentText().toInt(), pUI->comboBoxPDF->currentIndex());
 
+    // This month is empty, tell the user
+    if(sUserBillData.u32TotalMonth == 0)
+    {
+        QMessageBox::critical(this, TEXT_ERROR, TEXT_NO_DATA_FOR_MONTH);
+        return;
+    }
+
     // Use the data from the JSON
     _u8ErrorConvert = oDrvWord.convert(sUserBillData.u16TJM, sUserBillData.dWorkDays, sUserBillData.u32TotalMonth, &_sOutputFilePath);
 
-    // TODO - Manages error
+    // Python has not been found, tell the user
+    if(_u8ErrorConvert == E_ERROR_PYTHON_NO_PATH)
+    {
+        QMessageBox::critical(this, TEXT_ERROR, TEXT_NO_PYTHON);
+    }
 
     // Open the msgBox and wait an answer
     msgBoxPDF.exec();

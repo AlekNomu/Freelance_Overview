@@ -75,14 +75,11 @@ private:
     // Excel message box variables
     QMessageBox msgBoxExcel;
     QPushButton * btnOptionOpenExcel;
-    QPushButton * btnOptionOKExcel;
-    QString sFilePathExcel;
+    QPushButton * btnOptionNoExcel;
 
     QString sFolderPath; // Folder path for output file
+    QString sFilePathExcel;
 
-    QString sYear; // Year in string
-    QString sTJM; // TJM in string
-    uint8_t u8Month; // Month in number
     QModelIndexList qSelectedIndexes; // Indexes selected for the ListView
 
     double dUrsaff; // Ursaff costs in %

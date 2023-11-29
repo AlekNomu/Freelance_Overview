@@ -13,8 +13,6 @@
 #define TEXT_HOW_TO_USE_PAR "Il faut installer python et ajouter PYTHONPATH avec le chemin vers votre interpréteur python dans vos variables d'environnements. Il faut aussi les librairies python : docx & docx2pdf"
 #define TEXT_ERROR "Erreur"
 #define TEXT_FILE_DONT_EXIST "Le fichier n'existe pas."
-#define TEXT_YEAR_NOT_FILLED "Cette année n'a jamais été remplie."
-#define TEXT_MONTH_NOT_FILLED "Ce mois n'a jamais été rempli pour cette année là."
 #define TEXT_NO_DATA_FOR_MONTH "Il n'y a pas de données pour ce mois-ci."
 #define TEXT_NO_PYTHON "Votre python est mal configuré ou non installé."
 #define TEXT_WRONG_DATA "Données incohérentes"

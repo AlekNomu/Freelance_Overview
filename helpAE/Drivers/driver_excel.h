@@ -67,11 +67,6 @@ public:
     */
     bool convert(void);
     /*
-     * @brief Set your output folder path for the excel file
-     * @param[in] _sOutputPath : Path of the folder to put the excel file
-    */
-    void setOutputPath(QString _sOutputPath);
-    /*
      * @brief Set the data saved into the excel parts
      * @param[in] data : All datas used in excel making
     */

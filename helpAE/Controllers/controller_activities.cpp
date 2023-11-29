@@ -51,27 +51,19 @@ void Controller_Activities::init(Ui::MainWindow * _pUI)
 
     // Add 2 buttons for Excel popup
     btnOptionOpenExcel = msgBoxExcel.addButton(TEXT_YES, QMessageBox::YesRole);
-    btnOptionOKExcel = msgBoxExcel.addButton(TEXT_NO, QMessageBox::NoRole);
-
-    // Create the path for the output file
-    sFolderPath = MD_User_Infos::loadFolderPath();
-    oDrvExcel.setOutputPath(sFolderPath);
-    sFilePathExcel = sFolderPath + "/" + "information_AE.xlsx";
+    btnOptionNoExcel = msgBoxExcel.addButton(TEXT_NO, QMessageBox::NoRole);
     /* -------- End of init of the excel msg box -------------- */
 
     pUI->tableView->resize(pUI->tableView->horizontalHeader()->length(), pUI->tableView->verticalHeader()->length());
 
     // Init months, current month - 1 because our array starts at 0
-    u8Month = QDate::currentDate().month() - 1;
-    pUI->monthActivity_comboBox->setCurrentIndex((u8Month));
-    sUserBillData.u8Month = u8Month;
+    sUserBillData.u8Month = QDate::currentDate().month() - 1;
+    pUI->monthActivity_comboBox->setCurrentIndex(sUserBillData.u8Month);
     // init years
     sUserBillData.u16Year = (uint16_t)pUI->yearActicity_comboBox->currentText().toInt();
 
     // Init the listview with all the days of the current month
-    setTableView(sUserBillData.u16Year, u8Month);
-
-    oDrvExcel.setOutputPath(sFolderPath);
+    setTableView(sUserBillData.u16Year, sUserBillData.u8Month);
 }
 
 void Controller_Activities::addBilling(void)
@@ -128,6 +120,10 @@ void Controller_Activities::generateExcel(void)
         // Check which button is clicked
         if (msgBoxExcel.clickedButton() == btnOptionOpenExcel)
         {
+            // Update the path
+            sFolderPath = MD_User_Infos::loadFolderPath();
+            sFilePathExcel = sFolderPath + "/" + "information_AE.xlsx";
+
             // Open the excel file
             if (QFile::exists(sFilePathExcel))
             {
@@ -137,10 +133,6 @@ void Controller_Activities::generateExcel(void)
             {
                 QMessageBox::critical(this, TEXT_ERROR, TEXT_FILE_DONT_EXIST);
             }
-        }
-        else if (msgBoxExcel.clickedButton() == btnOptionOKExcel)
-        {
-            // User has accepted the popup
         }
     }
 }
@@ -163,17 +155,16 @@ void Controller_Activities::updateYear(void)
     if(sUserBillData.u16Year >= MIN_YEAR)
     {
         // Set the list view when the year change
-        setTableView(sUserBillData.u16Year, u8Month);
+        setTableView(sUserBillData.u16Year, sUserBillData.u8Month);
     }
 }
 
 void Controller_Activities::updateMonth(uint8_t _u8Index)
 {
-    u8Month = _u8Index;
-    sUserBillData.u8Month = u8Month;
+    sUserBillData.u8Month = _u8Index;
 
     // Set the list view when the year change
-    setTableView(sUserBillData.u16Year, u8Month);
+    setTableView(sUserBillData.u16Year, sUserBillData.u8Month);
 }
 
 void Controller_Activities::selectWorkableDays(void)

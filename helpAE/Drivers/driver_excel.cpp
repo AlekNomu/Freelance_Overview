@@ -9,6 +9,7 @@
 #include "Utils/common.h"
 #include <QSettings>
 #include <QVariant>
+#include "Modeldatas/md_user_infos.h"
 
 #define OFFSET_ROW_EXCEL_2 (2)
 #define OFFSET_ROW_EXCEL_4 (4)
@@ -135,6 +136,7 @@ bool Driver_Excel::convert(void)
     _pExcel->selectSheet(0);
 
     // Create the path for the output file
+    sOutputFolderPath = MD_User_Infos::loadFolderPath();
     QString sFilePath = sOutputFolderPath + "/" + "information_AE.xlsx";
     _pExcel->saveAs(sFilePath);
     _bResult = true;
@@ -509,11 +511,6 @@ QXlsx::Format Driver_Excel::getCellFormat(uint8_t _u8CellFormat, uint8_t _u8Cell
     }
 
     return cellFormat;
-}
-
-void Driver_Excel::setOutputPath(QString _sOutputPath)
-{
-    sOutputFolderPath = _sOutputPath;
 }
 
 void Driver_Excel::setData(double _dUrsaff, double _dVl, uint16_t _u16Costs, uint32_t _u32MaxAE)

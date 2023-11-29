@@ -39,15 +39,11 @@ private:
     /***** Private variables ******/
     Ui::MainWindow * pUI;
 
-    uint8_t u8Month; // Month in number
-
     Driver_Word oDrvWord;
     // PDF message box variables
     QMessageBox msgBoxPDF;
     QPushButton * btnOptionOpenPDF;
     QPushButton * btnOptionOKPDF;
-
-    QString sFolderPath;
 };
 
 #endif // CONTROLLER_BILLING_H

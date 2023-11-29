@@ -16,9 +16,6 @@
 typedef enum
 {
     E_ERROR_NO = 0,
-    E_ERROR_SQL_WRONG,
-    E_ERROR_NO_YEAR,
-    E_ERROR_NO_MONTH,
     E_ERROR_NO_DATA,
     E_ERROR_PYTHON_NO_PATH,
 }E_ERROR_DATA;
@@ -32,11 +29,6 @@ public:
     ~Driver_Word();
 
     /****** Public functions *******/
-    /*
-     * @brief Set your output folder path for the pdf file
-     * @param[in] _sOutputPath : Path of the folder to put the pdf file
-    */
-    void setOutputPath(QString _sOutputPath);
     /*
      * @brief Convert the user data into Word billing and then into PDF
      * @param[in] _u16TJM : TJM for the month asked
