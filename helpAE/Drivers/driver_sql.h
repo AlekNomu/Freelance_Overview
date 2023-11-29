@@ -21,6 +21,10 @@ typedef struct
     uint32_t u32TotalMonth; /**< Total of money for a month (TJM * dWorkDays) */
     double dDaysListMorning; /**< List of days worked in the morning for a month */
     double dDaysListAfternoon; /**< List of days worked in the afternoon for a month */
+    double dUrsaff; /**< Taxes for small companies */
+    double dVl; /**< "Versement libératoire for taxes */
+    double u16Costs; /**< All costs for a month */
+    uint32_t u32MaxAE; /**< Max small company money for a year */
     uint8_t u8MonthGap; /**< The number of month gapped to receive the money from the bill */
     bool bisTVA; /**< True if TVA has to be billed */
 }sBillData;

@@ -105,8 +105,6 @@ void Controller_Activities::deleteBilling(void)
 
 void Controller_Activities::generateExcel(void)
 {
-//    oDrvExcel.setData(dUrsaff, dVl, u16Costs, u32MaxAE);
-
     // Verify is the data exists before
     if(!oDrvExcel.convert())
     {
@@ -200,8 +198,21 @@ bool Controller_Activities::verifyData(void)
     // Get the tableView data for later uses
     getTableData();
 
+    // Load all datas to set it in database
     if(MD_User_Infos::loadUserData(KEY_TJM, vValue) && vValue.canConvert<uint16_t>()) {
         sUserBillData.u16TJM = vValue.value<uint16_t>();
+    }
+    if(MD_User_Infos::loadUserData(TEXT_URSAFF, vValue) && vValue.canConvert<double>()) {
+        sUserBillData.dUrsaff = vValue.value<double>();
+    }
+    if(MD_User_Infos::loadUserData(TEXT_VL, vValue) && vValue.canConvert<double>()) {
+        sUserBillData.dVl = vValue.value<double>();
+    }
+    if(MD_User_Infos::loadUserData(TEXT_COSTS, vValue) && vValue.canConvert<uint16_t>()) {
+        sUserBillData.u16Costs = vValue.value<uint16_t>();
+    }
+    if(MD_User_Infos::loadUserData(TEXT_MAX_CA, vValue) && vValue.canConvert<uint32_t>()) {
+        sUserBillData.u32MaxAE = vValue.value<uint32_t>();
     }
 
     // Calculate the total of money for a month

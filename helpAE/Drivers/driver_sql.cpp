@@ -126,6 +126,10 @@ bool Driver_SQL::addBill(sBillData _sBillData)
     query.bindValue(":totalmonth", _sBillData.u32TotalMonth);
     query.bindValue(":dayslistmorning", _sBillData.dDaysListMorning);
     query.bindValue(":dayslistafternoon", _sBillData.dDaysListAfternoon);
+    query.bindValue(":ursaff", _sBillData.dUrsaff);
+    query.bindValue(":vl", _sBillData.dVl);
+    query.bindValue(":costs", _sBillData.u16Costs);
+    query.bindValue(":maxae", _sBillData.u32MaxAE);
     query.bindValue(":monthgap", _sBillData.u8MonthGap);
     query.bindValue(":tva", _sBillData.bisTVA);
 
@@ -196,6 +200,10 @@ sBillData Driver_SQL::getBillFromGivenDate(uint16_t _u16Year, uint8_t _u8Month)
         _sResult.u32TotalMonth = _qQuery.value("TotalMonth").toUInt();
         _sResult.dDaysListMorning = _qQuery.value("DaysListMorning").toDouble();
         _sResult.dDaysListAfternoon = _qQuery.value("DaysListAfternoon").toDouble();
+        _sResult.dUrsaff = _qQuery.value("URSAFF").toDouble();
+        _sResult.dVl = _qQuery.value("VersementLib").toDouble();
+        _sResult.u16Costs = _qQuery.value("Costs").toUInt();
+        _sResult.u32MaxAE = _qQuery.value("MaxAE").toUInt();
         _sResult.u8MonthGap = _qQuery.value("MonthGap").toUInt();
         _sResult.bisTVA = _qQuery.value("TVA").toBool();
     }

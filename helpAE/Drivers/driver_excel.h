@@ -66,11 +66,6 @@ public:
      * return status if it worked or no
     */
     bool convert(void);
-    /*
-     * @brief Set the data saved into the excel parts
-     * @param[in] data : All datas used in excel making
-    */
-    void setData(double _dUrsaff, double _dVl, uint16_t _u16Costs, uint32_t _u32MaxAE);
 
 private:
     /****** Private functions *******/
@@ -136,10 +131,6 @@ private:
     uint16_t u16Row; /**< Current row used in the excel file */
     uint16_t u16Col; /**< Current col used in the excel file */
     QString sOutputFolderPath; /**< Output folder path */
-    double dUrsaff; // Ursaff costs in %
-    double dVl; // Vl costs in %
-    uint16_t u16Costs; // All others costs (i.e. insurance)
-    uint32_t u32MaxAE; // Max € for a year as AE
 };
 
 #endif // DRIVER_EXCEL_H

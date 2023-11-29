@@ -10,13 +10,17 @@
     "TotalMonth INTEGER, " \
     "DaysListMorning INTEGER, " \
     "DaysListAfternoon INTEGER, " \
+    "URSAFF INTEGER, " \
+    "VersementLib INTEGER, " \
+    "Costs INTEGER, " \
+    "MaxAE INTEGER, " \
     "MonthGap INTEGER, " \
     "TVA INTEGER " \
     ");"
 
 
-#define QUERY_ADD_BILL "INSERT INTO Billing (Month, Year, WorkDays, TJM, TotalMonth, DaysListMorning, DaysListAfternoon, MonthGap, TVA) " \
-                            "VALUES (:month, :year, :workdays, :tjm, :totalmonth, :dayslistmorning, :dayslistafternoon, :monthgap, :tva)"
+#define QUERY_ADD_BILL "INSERT INTO Billing (Month, Year, WorkDays, TJM, TotalMonth, DaysListMorning, DaysListAfternoon, URSAFF, VersementLib, Costs, MaxAE, MonthGap, TVA) " \
+                            "VALUES (:month, :year, :workdays, :tjm, :totalmonth, :dayslistmorning, :dayslistafternoon, :ursaff, :vl, :costs, :maxae, :monthgap, :tva)"
 
 #define QUERY_DELETE_BILL "DELETE FROM Billing WHERE Year = :year AND Month = :month"
 #define QUERY_GET_BILL_FROM_DATE "SELECT * FROM Billing WHERE Month = :month AND Year = :year"

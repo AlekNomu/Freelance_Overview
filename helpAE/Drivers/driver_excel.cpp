@@ -17,16 +17,10 @@
 #define OFFSET_COL_ARRAY (6)
 #define MAX_DAYS_IN_MONTH  (31)
 #define NB_MONTH_IN_YEAR  (12)
-
-#define COTISATIONS_URSAFF (0.213) // 21.3%
-#define COTISATIONS_VL (0.022) // 2.20%
-#define FRAIS_ASSURANCE (50) // 50€
-#define MAX_AE (77700)
 #define IMPOTS_EUROS_A (10777) // Impots first grade
 #define IMPOTS_EUROS_B (27478) // Impots grade 2
 #define IMPOTS_PERCENT_A (0.11) // 11%
 #define IMPOTS_PERCENT_B (0.3) // 30%
-#define DEFAULT_TJM (400)
 
 using namespace QXlsx;
 
@@ -36,11 +30,6 @@ Driver_Excel::Driver_Excel()
 
     u16Row = 1;
     u16Col = 1;
-
-    dUrsaff = COTISATIONS_URSAFF;
-    dVl = COTISATIONS_VL;
-    u16Costs = FRAIS_ASSURANCE;
-    u32MaxAE = MAX_AE;
 }
 
 Driver_Excel::~Driver_Excel()
@@ -259,8 +248,8 @@ void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
         // Get the data for the current month
         sUserBillData = poDriverSQL->getBillFromGivenDate(_u16Year, _u8Month);
 
-        _dNetVl = sUserBillData.u32TotalMonth - (sUserBillData.u32TotalMonth * (dUrsaff + dVl)) - u16Costs;
-        _dNetNormal = sUserBillData.u32TotalMonth * (1 - dUrsaff) - (((IMPOTS_EUROS_B - IMPOTS_EUROS_A) * IMPOTS_PERCENT_A + (u32MaxAE * 0.66 - IMPOTS_EUROS_B) * IMPOTS_PERCENT_B) / 12) - u16Costs;
+        _dNetVl = sUserBillData.u32TotalMonth - (sUserBillData.u32TotalMonth * (sUserBillData.dUrsaff + sUserBillData.dVl)) - sUserBillData.u16Costs;
+        _dNetNormal = sUserBillData.u32TotalMonth * (1 - sUserBillData.dUrsaff) - (((IMPOTS_EUROS_B - IMPOTS_EUROS_A) * IMPOTS_PERCENT_A + (sUserBillData.u32MaxAE * 0.66 - IMPOTS_EUROS_B) * IMPOTS_PERCENT_B) / 12) - sUserBillData.u16Costs;
 
         // Merge the cells to print the current month
         _pExcel->write(u16Row, u16Col, asMonth[sUserBillData.u8Month], getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
@@ -285,10 +274,10 @@ void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
     _pExcel->write(u16Row, (u16Col + 1), _dTotalDaysYear, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
 
     // Check if you did not work too much this month
-    if((_dTotalDaysYear * sUserBillData.u16TJM) > u32MaxAE)
+    if((_dTotalDaysYear * sUserBillData.u16TJM) > sUserBillData.u32MaxAE)
     {
         // Write the excedant of days this year
-        _pExcel->write(u16Row, (u16Col + 2), (_dTotalDaysYear - (u32MaxAE / sUserBillData.u16TJM)), getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_RED, E_CELL_BORDER_ALL_THIN));
+        _pExcel->write(u16Row, (u16Col + 2), (_dTotalDaysYear - (sUserBillData.u32MaxAE / sUserBillData.u16TJM)), getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_RED, E_CELL_BORDER_ALL_THIN));
     }
 
     u16Row++;
@@ -322,9 +311,9 @@ uint8_t Driver_Excel::setArrayYear(uint16_t _u16Year, QList<uint8_t> _qListMonth
         sUserBillData = poDriverSQL->getBillFromGivenDate(_u16Year, _u8Month);
 
         _dData[E_ARRAY_EARNED_MONTH] = sUserBillData.u32TotalMonth;
-        _dData[E_ARRAY_URSAFF] = sUserBillData.u32TotalMonth * dUrsaff;
-        _dData[E_ARRAY_TAXES] = sUserBillData.u32TotalMonth * dVl;
-        _dData[E_ARRAY_COST] = u16Costs;
+        _dData[E_ARRAY_URSAFF] = sUserBillData.u32TotalMonth * sUserBillData.dUrsaff;
+        _dData[E_ARRAY_TAXES] = sUserBillData.u32TotalMonth * sUserBillData.dVl;
+        _dData[E_ARRAY_COST] = sUserBillData.u16Costs;
         _dData[E_ARRAY_TOTAL] = _dData[E_ARRAY_URSAFF] + _dData[E_ARRAY_TAXES] + _dData[E_ARRAY_COST];
         _dData[E_ARRAY_REST] = _dData[E_ARRAY_EARNED_MONTH] - _dData[E_ARRAY_TOTAL];
 
@@ -379,9 +368,9 @@ void Driver_Excel::setArrayQuarter(uint16_t _u16Year, QList<uint8_t> _qListMonth
         sUserBillData = poDriverSQL->getBillFromGivenDate(_u16Year, _u8Month);
 
         _dData[E_ARRAY_EARNED_MONTH] = sUserBillData.u32TotalMonth;
-        _dData[E_ARRAY_URSAFF] = sUserBillData.u32TotalMonth * dUrsaff;
-        _dData[E_ARRAY_TAXES] = sUserBillData.u32TotalMonth * dVl;
-        _dData[E_ARRAY_COST] = u16Costs;
+        _dData[E_ARRAY_URSAFF] = sUserBillData.u32TotalMonth * sUserBillData.dUrsaff;
+        _dData[E_ARRAY_TAXES] = sUserBillData.u32TotalMonth * sUserBillData.dVl;
+        _dData[E_ARRAY_COST] = sUserBillData.u16Costs;
         _dData[E_ARRAY_TOTAL] = _dData[E_ARRAY_URSAFF] + _dData[E_ARRAY_TAXES] + _dData[E_ARRAY_COST];
         _dData[E_ARRAY_REST] = _dData[E_ARRAY_EARNED_MONTH] - _dData[E_ARRAY_TOTAL];
 
@@ -511,12 +500,4 @@ QXlsx::Format Driver_Excel::getCellFormat(uint8_t _u8CellFormat, uint8_t _u8Cell
     }
 
     return cellFormat;
-}
-
-void Driver_Excel::setData(double _dUrsaff, double _dVl, uint16_t _u16Costs, uint32_t _u32MaxAE)
-{
-    dUrsaff = _dUrsaff;
-    dVl = _dVl;
-    u16Costs = _u16Costs;
-    u32MaxAE = _u32MaxAE;
 }
