@@ -3,7 +3,7 @@
 #include <QDesktopServices>
 #include "Utils/text_utils.h"
 #include "Utils/common.h"
-
+#include "Drivers/driver_sql.h"
 
 /****** Defines *******/
 
@@ -54,46 +54,34 @@ void Controller_Billing::init(Ui::MainWindow * _pUI)
 
 void Controller_Billing::generateBill(void)
 {
+    sBillData sUserBillData;
+    uint8_t _u8ErrorConvert = 0;
     QString _sOutputFilePath; // Output pdf path
 
-    // Call the function to do the PDF file
-    switch(oDrvWord.getDataFromJson(pUI->comboBoxYearPDF->currentText().toInt(), pUI->comboBoxPDF->currentText(), &_sOutputFilePath))
-    {
-    case E_ERROR_NO:
-        // Open the msgBox and wait an answer
-        msgBoxPDF.exec();
+    memset(&sUserBillData, 0, sizeof(sUserBillData));
 
-        // Check which button is clicked
-        if (msgBoxPDF.clickedButton() == btnOptionOpenPDF)
+    sUserBillData = Driver_SQL::getBillFromGivenDate(pUI->comboBoxYearPDF->currentText().toInt(), pUI->comboBoxPDF->currentIndex());
+
+    // Use the data from the JSON
+    _u8ErrorConvert = oDrvWord.convert(sUserBillData.u16TJM, sUserBillData.dWorkDays, sUserBillData.u32TotalMonth, &_sOutputFilePath);
+
+    // TODO - Manages error
+
+    // Open the msgBox and wait an answer
+    msgBoxPDF.exec();
+
+    // Check which button is clicked
+    if (msgBoxPDF.clickedButton() == btnOptionOpenPDF)
+    {
+        // Open the PDF file
+        _sOutputFilePath.replace(FILE_TYPE_DOCX, FILE_TYPE_PDF);
+        if (QFile::exists(_sOutputFilePath))
         {
-            // Open the PDF file
-            _sOutputFilePath.replace(FILE_TYPE_DOCX, FILE_TYPE_PDF);
-            if (QFile::exists(_sOutputFilePath))
-            {
-                QDesktopServices::openUrl(QUrl::fromLocalFile(_sOutputFilePath));
-            }
-            else
-            {
-                QMessageBox::critical(this, TEXT_ERROR, TEXT_FILE_DONT_EXIST);
-            }
+            QDesktopServices::openUrl(QUrl::fromLocalFile(_sOutputFilePath));
         }
-        break;
-    case E_ERROR_SQL_WRONG:
-        QMessageBox::critical(this, TEXT_ERROR, TEXT_FILE_DONT_EXIST);
-        break;
-    case E_ERROR_NO_YEAR:
-        QMessageBox::critical(this, TEXT_ERROR, TEXT_YEAR_NOT_FILLED);
-        break;
-    case E_ERROR_NO_MONTH:
-        QMessageBox::critical(this, TEXT_ERROR, TEXT_MONTH_NOT_FILLED);
-        break;
-    case E_ERROR_NO_DATA:
-        QMessageBox::critical(this, TEXT_ERROR, TEXT_NO_DATA_FOR_MONTH);
-        break;
-    case E_ERROR_PYTHON_NO_PATH:
-        QMessageBox::critical(this, TEXT_ERROR, TEXT_NO_PYTHON);
-        break;
-    default:
-        break;
+        else
+        {
+            QMessageBox::critical(this, TEXT_ERROR, TEXT_FILE_DONT_EXIST);
+        }
     }
 }

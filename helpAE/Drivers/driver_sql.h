@@ -52,7 +52,7 @@ public:
      */
     bool deleteBill(uint16_t _u16Year, uint8_t _u8Month);
 
-    sBillData getBillFromGivenDate(uint16_t _u16Year, uint8_t _u8Month);
+    static sBillData getBillFromGivenDate(uint16_t _u16Year, uint8_t _u8Month);
     /**
      * @brief Get all the unique years in the database
      * @return A set of all the unique years in database

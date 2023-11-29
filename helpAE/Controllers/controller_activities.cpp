@@ -8,7 +8,7 @@
 #include "Modeldatas/md_user_infos.h"
 
 /****** Defines *******/
-#define MIN_YEAR (2000)
+#define MIN_YEAR (2020)
 #define MAX_DAYS_IN_MONTH (31)
 #define MIN_DAYS_IN_MONTH (0)
 #define MAX_TJM (2000)
@@ -145,6 +145,62 @@ void Controller_Activities::generateExcel(void)
     }
 }
 
+void Controller_Activities::clearDaysSelection(void)
+{
+    // Reset values when the user reset the selection
+    sUserBillData.dWorkDays = 0;
+    sUserBillData.dDaysListMorning = 0;
+    sUserBillData.dDaysListAfternoon = 0;
+
+    pUI->tableView->clearSelection();
+}
+
+void Controller_Activities::updateYear(void)
+{
+    sUserBillData.u16Year = (uint16_t)pUI->yearActicity_comboBox->currentText().toInt();
+
+    // check the min year before that
+    if(sUserBillData.u16Year >= MIN_YEAR)
+    {
+        // Set the list view when the year change
+        setTableView(sUserBillData.u16Year, u8Month);
+    }
+}
+
+void Controller_Activities::updateMonth(uint8_t _u8Index)
+{
+    u8Month = _u8Index;
+    sUserBillData.u8Month = u8Month;
+
+    // Set the list view when the year change
+    setTableView(sUserBillData.u16Year, u8Month);
+}
+
+void Controller_Activities::selectWorkableDays(void)
+{
+    pUI->tableView->clearSelection();
+
+    // Get number of days in the month
+    QDate _qDate(sUserBillData.u16Year, (sUserBillData.u8Month + 1), FIRST_DAY_IN_MONTH);
+    int daysInMonth = _qDate.daysInMonth();
+
+    // For every days in the month
+    for (uint8_t _u8Day = FIRST_DAY_IN_MONTH; _u8Day <= daysInMonth; _u8Day++)
+    {
+        // Get the current day and the day of the week
+        QDate currentDate(sUserBillData.u16Year, (sUserBillData.u8Month + 1), _u8Day);
+        int dayOfWeek = currentDate.dayOfWeek();
+
+        // If the day is between monday and friday, select it
+        if(dayOfWeek < WEEK_END_DAY)
+        {
+            pUI->tableView->setCurrentIndex(pUI->tableView->model()->index((_u8Day - 1), 1));
+            pUI->tableView->setCurrentIndex(pUI->tableView->model()->index((_u8Day - 1), 2));
+        }
+    }
+}
+
+/************ Private functions ******************/
 bool Controller_Activities::verifyData(void)
 {
     bool _bResult = true;
@@ -152,6 +208,7 @@ bool Controller_Activities::verifyData(void)
 
     // Get the tableView data for later uses
     getTableData();
+
     if(MD_User_Infos::loadUserData(KEY_TJM, vValue) && vValue.canConvert<uint16_t>()) {
         sUserBillData.u16TJM = vValue.value<uint16_t>();
     }
@@ -164,7 +221,7 @@ bool Controller_Activities::verifyData(void)
     {
         _bResult = false;
     }
-    else if(sUserBillData.u16Year > QDate::currentDate().year())
+    else if(sUserBillData.u16Year > (QDate::currentDate().year() + YEAR_TO_SHOW))
     {
         _bResult = false;
     }
@@ -266,59 +323,4 @@ void Controller_Activities::getTableData(void)
     // Copy data into the double variable
     sUserBillData.dDaysListMorning = _u64DaysListMorning;
     sUserBillData.dDaysListAfternoon = _u64DaysListAfternoon;
-}
-
-void Controller_Activities::clearDaysSelection(void)
-{
-    // Reset values when the user reset the selection
-    sUserBillData.dWorkDays = 0;
-    sUserBillData.dDaysListMorning = 0;
-    sUserBillData.dDaysListAfternoon = 0;
-
-    pUI->tableView->clearSelection();
-}
-
-void Controller_Activities::updateYear(void)
-{
-    sUserBillData.u16Year = (uint16_t)pUI->yearActicity_comboBox->currentText().toInt();
-
-    // check the min year before that
-    if(sUserBillData.u16Year >= MIN_YEAR)
-    {
-        // Set the list view when the year change
-        setTableView(sUserBillData.u16Year, u8Month);
-    }
-}
-
-void Controller_Activities::updateMonth(uint8_t _u8Index)
-{
-    u8Month = _u8Index;
-    sUserBillData.u8Month = u8Month;
-
-    // Set the list view when the year change
-    setTableView(sUserBillData.u16Year, u8Month);
-}
-
-void Controller_Activities::selectWorkableDays(void)
-{
-    pUI->tableView->clearSelection();
-
-    // Get number of days in the month
-    QDate _qDate(sUserBillData.u16Year, (sUserBillData.u8Month + 1), FIRST_DAY_IN_MONTH);
-    int daysInMonth = _qDate.daysInMonth();
-
-    // For every days in the month
-    for (uint8_t _u8Day = FIRST_DAY_IN_MONTH; _u8Day <= daysInMonth; _u8Day++)
-    {
-        // Get the current day and the day of the week
-        QDate currentDate(sUserBillData.u16Year, (sUserBillData.u8Month + 1), _u8Day);
-        int dayOfWeek = currentDate.dayOfWeek();
-
-        // If the day is between monday and friday, select it
-        if(dayOfWeek < WEEK_END_DAY)
-        {
-            pUI->tableView->setCurrentIndex(pUI->tableView->model()->index((_u8Day - 1), 1));
-            pUI->tableView->setCurrentIndex(pUI->tableView->model()->index((_u8Day - 1), 2));
-        }
-    }
 }

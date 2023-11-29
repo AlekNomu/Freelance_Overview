@@ -33,21 +33,10 @@ public:
 
     /****** Public functions *******/
     /*
-     * @brief Retrieve the data from the JSON to prepare it for the Word document
-     * @details It takes @strDataJson data to put in Word to be readable for users
-     * @param[in] _u16Year : Year asked
-     * @param[in] sMonth : Month asked in string format
-     * @param[in] _sOutputPath : Output PDF file path
-     * return E_ERROR_DATA : status of the fonction
-    */
-    uint8_t getDataFromJson(uint16_t _u16Year, QString sMonth, QString * _sOutputPath);
-    /*
      * @brief Set your output folder path for the pdf file
      * @param[in] _sOutputPath : Path of the folder to put the pdf file
     */
     void setOutputPath(QString _sOutputPath);
-private:
-    /****** Private functions *******/
     /*
      * @brief Convert the user data into Word billing and then into PDF
      * @param[in] _u16TJM : TJM for the month asked
@@ -57,6 +46,9 @@ private:
      * return E_ERROR_DATA : status of the fonction
     */
     uint8_t convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _u16TotalPrice, QString * _sOutputPath);
+private:
+    /****** Private functions *******/
+
 
     /***** Private variables ******/
     QFile jsonFile; /**< JSON file the user has filled */
