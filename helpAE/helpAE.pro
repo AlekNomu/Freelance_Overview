@@ -14,8 +14,6 @@ SOURCES += \
     Controllers/controller_activities.cpp \
     Controllers/controller_billing.cpp \
     Controllers/controller_menubar.cpp \
-    Drivers/converttoexcel.cpp \
-    Drivers/converttoword.cpp \
     Drivers/driver_excel.cpp \
     Drivers/driver_sql.cpp \
     Drivers/driver_word.cpp \

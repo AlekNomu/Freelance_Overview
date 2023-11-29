@@ -62,11 +62,6 @@ void Controller_MenuBar::UserDirectorySelection(void)
         {
             sFolderPath = _sFolderPath;
             QMessageBox::information(this, TEXT_FOLDER_SELECTED, TEXT_PATH_SELECTED + sFolderPath);
-
-            // TODO - Set File path
-//            oConvertToExcel.setOutputPath(sFolderPath);
-//            oConvertToWord.setOutputPath(sFolderPath);
-
             MD_User_Infos::saveFolderPath(_sFolderPath);
         }
     }

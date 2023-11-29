@@ -16,7 +16,7 @@
 typedef enum
 {
     E_ERROR_NO = 0,
-    E_ERROR_JSON_WRONG,
+    E_ERROR_SQL_WRONG,
     E_ERROR_NO_YEAR,
     E_ERROR_NO_MONTH,
     E_ERROR_NO_DATA,

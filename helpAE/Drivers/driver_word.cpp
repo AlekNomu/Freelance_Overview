@@ -50,7 +50,7 @@ uint8_t Driver_Word::getDataFromJson(uint16_t _u16Year, QString sMonth, QString 
     // If the file can't be open, return error
     if (!jsonFile.open(QIODevice::ReadOnly))
     {
-        return E_ERROR_JSON_WRONG;
+        return E_ERROR_SQL_WRONG;
     }
 
     jsonData = jsonFile.readAll();
@@ -60,7 +60,7 @@ uint8_t Driver_Word::getDataFromJson(uint16_t _u16Year, QString sMonth, QString 
     // If the file has no object -> return error
     if (!jsonDoc.isObject())
     {
-        return E_ERROR_JSON_WRONG;
+        return E_ERROR_SQL_WRONG;
     }
 
     jsonObj = jsonDoc.object();
@@ -68,7 +68,7 @@ uint8_t Driver_Word::getDataFromJson(uint16_t _u16Year, QString sMonth, QString 
     // If years does not exist and/or is not an array
     if (!jsonObj.contains(KEY_YEARS) || !jsonObj[KEY_YEARS].isArray())
     {
-        return E_ERROR_JSON_WRONG;
+        return E_ERROR_SQL_WRONG;
     }
 
     // Search for the year asked by the user

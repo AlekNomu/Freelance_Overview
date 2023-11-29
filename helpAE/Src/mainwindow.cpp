@@ -18,7 +18,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->actionAbout, SIGNAL(triggered()), this, SLOT(about()));
     connect(ui->actionHow_to_use, SIGNAL(triggered()), this, SLOT(how_to_use()));
     connect(ui->actionOutputFolderPathPopup, SIGNAL(triggered()), this, SLOT(FolderSelectionPopup()));
-    connect(ui->actionInformations, SIGNAL(triggered()), this, SLOT(setInformationsPopup()));
+    connect(ui->actionEditUserDatas, SIGNAL(triggered()), this, SLOT(setUserDatasPopup()));
 
     // Set the style of the application
     QApplication::setStyle(QStyleFactory::create("Fusion"));
@@ -53,7 +53,7 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
-void MainWindow::on_jsonToExcel_button_released()
+void MainWindow::on_generate_Excel_button_released()
 {
     oCtrlActivities.generateExcel();
 }
@@ -63,12 +63,12 @@ void MainWindow::on_BillingPDF_button_released()
     oCtrlBilling.generateBill();
 }
 
-void MainWindow::on_comboBox_year1_currentIndexChanged(int index)
+void MainWindow::on_yearActicity_comboBox_currentIndexChanged(int index)
 {
     oCtrlActivities.updateYear();
 }
 
-void MainWindow::on_comboBox_currentIndexChanged(int index)
+void MainWindow::on_monthActivity_comboBox_currentIndexChanged(int index)
 {
     oCtrlActivities.updateMonth((uint8_t)index);
 }
@@ -81,6 +81,16 @@ void MainWindow::on_selectDaysToWork_button_released()
 void MainWindow::on_unselectDaysToWork_button_released()
 {
     oCtrlActivities.clearDaysSelection();
+}
+
+void MainWindow::on_addBill_button_released()
+{
+    oCtrlActivities.addBilling();
+}
+
+void MainWindow::on_deleteBill_button_released()
+{
+    oCtrlActivities.deleteBilling();
 }
 
 void MainWindow::about(void)
@@ -98,7 +108,7 @@ void MainWindow::FolderSelectionPopup(void)
     oCtrlMenuBar.UserDirectorySelection();
 }
 
-void MainWindow::setInformationsPopup(void)
+void MainWindow::setUserDatasPopup(void)
 {
     oCtrlMenuBar.setUserInformation();
 }

@@ -35,6 +35,8 @@ public:
 
     void addBilling(void);
 
+    void deleteBilling(void);
+
     void clearDaysSelection(void);
 
     void updateYear(void);

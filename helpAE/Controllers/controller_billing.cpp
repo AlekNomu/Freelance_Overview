@@ -78,7 +78,7 @@ void Controller_Billing::generateBill(void)
             }
         }
         break;
-    case E_ERROR_JSON_WRONG:
+    case E_ERROR_SQL_WRONG:
         QMessageBox::critical(this, TEXT_ERROR, TEXT_FILE_DONT_EXIST);
         break;
     case E_ERROR_NO_YEAR:

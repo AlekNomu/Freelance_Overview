@@ -18,6 +18,7 @@ typedef struct
     uint8_t u8Month; /**< Current month selected in string format */
     double dWorkDays; /**< Number of days worked in the month */
     uint16_t u16TJM; /**< TJM for the current day */
+    uint32_t u32TotalMonth; /**< Total of money for a month (TJM * dWorkDays) */
     double dDaysListMorning; /**< List of days worked in the morning for a month */
     double dDaysListAfternoon; /**< List of days worked in the afternoon for a month */
     uint8_t u8MonthGap; /**< The number of month gapped to receive the money from the bill */
@@ -50,6 +51,18 @@ public:
      * @return true if deleted
      */
     bool deleteBill(uint16_t _u16Year, uint8_t _u8Month);
+
+    sBillData getBillFromGivenDate(uint16_t _u16Year, uint8_t _u8Month);
+    /**
+     * @brief Get all the unique years in the database
+     * @return A set of all the unique years in database
+     */
+    QSet<uint16_t> getUniqueYears(void);
+    /**
+     * @brief Get all the unique months in a year in the database
+     * @return A set of all the unique months in a year in database
+     */
+    QSet<uint8_t> getMonthsForYear(uint16_t _u16Year);
     /**
      * @brief Gives the status of database
      * @return true if opened

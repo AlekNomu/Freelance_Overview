@@ -20,9 +20,9 @@ public:
 
 private slots:
 
-    void on_jsonToExcel_button_released();
+    void on_generate_Excel_button_released();
 
-    void on_comboBox_currentIndexChanged(int index);
+    void on_monthActivity_comboBox_currentIndexChanged(int index);
 
     void on_BillingPDF_button_released();
 
@@ -30,12 +30,16 @@ private slots:
 
     void on_unselectDaysToWork_button_released();
 
-    void on_comboBox_year1_currentIndexChanged(int index);
+    void on_yearActicity_comboBox_currentIndexChanged(int index);
+
+    void on_addBill_button_released();
+
+    void on_deleteBill_button_released();
 
     void about(void);
     void how_to_use(void);
     void FolderSelectionPopup(void);
-    void setInformationsPopup(void);
+    void setUserDatasPopup(void);
 
 private:
     /********** private variables **************/

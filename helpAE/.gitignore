@@ -31,9 +31,9 @@ ui_*.h
 *.jsc
 Makefile*
 
-#ignore build folders expect Qt_6_3 to have config files
+#ignore build folders expect Qt_6_5_2 to have config files
 *build-*Debug
-*build-helpAE-Desktop_Qt_6_3_0_MinGW_64_bit-Debug
+*build-helpAE-Desktop_Qt_6_5_2_MinGW_64_bit-Debug
 
 
 # Qt unit tests

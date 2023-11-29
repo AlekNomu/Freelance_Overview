@@ -11,6 +11,7 @@
 #include "xlsxdocument.h"
 #include "xlsxformat.h"
 
+#include "Drivers/driver_sql.h"
 /****** Defines *******/
 
 
@@ -38,6 +39,17 @@ typedef enum
     E_CELL_BORDER_TOP_THICK,
 }E_CELL_BORDER;
 
+typedef enum
+{
+    E_ARRAY_EARNED_MONTH = 0,
+    E_ARRAY_URSAFF,
+    E_ARRAY_TAXES,
+    E_ARRAY_COST,
+    E_ARRAY_TOTAL,
+    E_ARRAY_REST,
+    E_ARRAY_NB
+}E_ARRAY_DATA;
+
 /****** Class *******/
 class Driver_Excel
 {
@@ -47,6 +59,7 @@ public:
     ~Driver_Excel();
 
     /****** Public functions *******/
+    void init(Driver_SQL * _poDriverSQL);
     /*
      * @brief Convert the JSON data into an Excel file
      * @details It takes @strDataJson data to put in Excel to be readable for users
@@ -69,21 +82,24 @@ private:
     /*
      * @brief Create an overview page with some informations
      * @details It shows the information of net worth for the current year
-     * @param[in] _qjaYears : The object containing all years in the JSON
+     * @param[in] _u16Year : The current year
     */
-    void setOverviewSheet(QJsonArray _qjaYears);
+    void setOverviewSheet(uint16_t _u16Year);
     /*
      * @brief Create an array with all the months
      * @details It shows all the data needed for every month in the current year
-     * @param[in] _qjaYears : The object containing all years in the JSON
+     * @param[in] _u16Year : The current year
+     * @param[in] _qListMonths : list of months of the year
+     * @return number of months
     */
-    void setArrayYear(QJsonArray _qjaYears);
+    uint8_t setArrayYear(uint16_t _u16Year, QList<uint8_t> _qListMonths);
     /*
      * @brief Create an array with all the quarters
      * @details It shows all the data needed for every quarters in the current year
-     * @param[in] _qjaYears : The object containing all years in the JSON
+     * @param[in] _u16Year : The current year
+     * @param[in] _qListMonths : list of months of the year
     */
-    void setArrayQuarter(QJsonArray _qjaYears);
+    void setArrayQuarter(uint16_t _u16Year, QList<uint8_t> _qListMonths, uint8_t _u8MonthsNb);
     /*
      * @brief Write data into the excel
      * @details It writes data in the excel and go to the next row
@@ -119,8 +135,9 @@ private:
     QXlsx::Format getCellFormat(uint8_t _u8CellFormat = E_CELL_FORMAT_DEFAULT, uint8_t _u8CellColor = E_CELL_COLOR_DEFAULT, uint8_t _u8CellBorder = E_CELL_BORDER_DEFAULT);
 
     /***** Private variables ******/
-    QFile jsonFile; /**< JSON file the user has filled */
     QXlsx::Document * _pExcel; /**< Excel document for QT */
+    Driver_SQL * poDriverSQL; /**< SQL driver pointer */
+    sBillData sUserBillData; /**< User bill datas */
     uint16_t u16Row; /**< Current row used in the excel file */
     uint16_t u16Col; /**< Current col used in the excel file */
     QString sOutputFolderPath; /**< Output folder path */

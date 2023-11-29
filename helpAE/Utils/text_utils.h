@@ -52,6 +52,7 @@
 #define TEXT_SAVE "Sauvegarder"
 #define TEXT_CANCEL "Annuler"
 #define TEXT_USER_INFO "Informations utilisateur"
+#define TEXT_CONFIRM "Confirmer"
 
 // Define constants for JSON keys
 #define KEY_ANNEE "Année"

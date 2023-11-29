@@ -34,16 +34,16 @@ void Controller_Activities::init(Ui::MainWindow * _pUI)
     // Init combobox text for months
     for(uint8_t _u8I = 0; _u8I < NB_MONTH_IN_YEAR; _u8I++)
     {
-        pUI->comboBox->addItem(asMonth[_u8I]);
+        pUI->monthActivity_comboBox->addItem(asMonth[_u8I]);
     }
 
     // Init combobox text for years
     for(uint8_t _u8I = 0; _u8I < YEAR_TO_SHOW; _u8I++)
     {
-        pUI->comboBox_year1->addItem(QString::number(QDate::currentDate().year() - 1 + _u8I));
+        pUI->yearActicity_comboBox->addItem(QString::number(QDate::currentDate().year() - 1 + _u8I));
     }
 
-    pUI->comboBox_year1->setCurrentIndex(1);
+    pUI->yearActicity_comboBox->setCurrentIndex(1);
 
     /* -------- Init of the excel msg box -------------- */
     msgBoxExcel.setWindowTitle(TEXT_SUCCESS);
@@ -55,6 +55,7 @@ void Controller_Activities::init(Ui::MainWindow * _pUI)
 
     // Create the path for the output file
     sFolderPath = MD_User_Infos::loadFolderPath();
+    oDrvExcel.setOutputPath(sFolderPath);
     sFilePathExcel = sFolderPath + "/" + "information_AE.xlsx";
     /* -------- End of init of the excel msg box -------------- */
 
@@ -62,17 +63,15 @@ void Controller_Activities::init(Ui::MainWindow * _pUI)
 
     // Init months, current month - 1 because our array starts at 0
     u8Month = QDate::currentDate().month() - 1;
-    pUI->comboBox->setCurrentIndex((u8Month));
+    pUI->monthActivity_comboBox->setCurrentIndex((u8Month));
     sUserBillData.u8Month = u8Month;
     // init years
-    sUserBillData.u16Year = (uint16_t)pUI->comboBox_year1->currentText().toInt();
+    sUserBillData.u16Year = (uint16_t)pUI->yearActicity_comboBox->currentText().toInt();
 
     // Init the listview with all the days of the current month
     setTableView(sUserBillData.u16Year, u8Month);
 
     oDrvExcel.setOutputPath(sFolderPath);
-
-    // TODO - LOAD TJM !!!!
 }
 
 void Controller_Activities::addBilling(void)
@@ -89,9 +88,32 @@ void Controller_Activities::addBilling(void)
     }
 }
 
+void Controller_Activities::deleteBilling(void)
+{
+    QMessageBox::StandardButton _qResult;
+
+    // Prepare the popup
+    _qResult = QMessageBox::question(
+        nullptr,
+        TEXT_CONFIRM,
+        "Êtes-vous sûr de supprimer " + asMonth[sUserBillData.u8Month] + " " + QString::number(sUserBillData.u16Year) + " ?",
+        QMessageBox::Yes | QMessageBox::No
+        );
+
+    // If user press yes, delete the month in DB
+    if (_qResult == QMessageBox::Yes)
+    {
+        // Verify if it exists and delete it
+        if(!oDrvSQL.deleteBill(sUserBillData.u16Year, sUserBillData.u8Month))
+        {
+            QMessageBox::critical(this, TEXT_ERROR, TEXT_NO_DATA_FOR_MONTH);
+        }
+    }
+}
+
 void Controller_Activities::generateExcel(void)
 {
-    oDrvExcel.setData(dUrsaff, dVl, u16Costs, u32MaxAE);
+//    oDrvExcel.setData(dUrsaff, dVl, u16Costs, u32MaxAE);
 
     // Verify is the data exists before
     if(!oDrvExcel.convert())
@@ -126,9 +148,16 @@ void Controller_Activities::generateExcel(void)
 bool Controller_Activities::verifyData(void)
 {
     bool _bResult = true;
+    QVariant vValue;
 
     // Get the tableView data for later uses
     getTableData();
+    if(MD_User_Infos::loadUserData(KEY_TJM, vValue) && vValue.canConvert<uint16_t>()) {
+        sUserBillData.u16TJM = vValue.value<uint16_t>();
+    }
+
+    // Calculate the total of money for a month
+    sUserBillData.u32TotalMonth = sUserBillData.u16TJM * sUserBillData.dWorkDays;
 
     // Check the year
     if(sUserBillData.u16Year <= MIN_YEAR)
@@ -141,7 +170,7 @@ bool Controller_Activities::verifyData(void)
     }
 
     // Check the month
-    if(sUserBillData.u8Month < NB_MONTH_IN_YEAR)
+    if(sUserBillData.u8Month >= NB_MONTH_IN_YEAR)
     {
         _bResult = false;
     }
@@ -167,7 +196,7 @@ bool Controller_Activities::verifyData(void)
 void Controller_Activities::setTableView(uint16_t _u16Year, uint8_t _u8Month)
 {
     QStandardItemModel * _qModel = new QStandardItemModel(pUI->tableView);
-    QDate _qDate(_u16Year, _u8Month, FIRST_DAY_IN_MONTH);
+    QDate _qDate(_u16Year, (_u8Month + 1), FIRST_DAY_IN_MONTH);
     uint8_t _u8DaysInMonth = _qDate.daysInMonth();
 
     _qModel->setColumnCount(3);
@@ -177,7 +206,7 @@ void Controller_Activities::setTableView(uint16_t _u16Year, uint8_t _u8Month)
     for (uint8_t _u8Day = FIRST_DAY_IN_MONTH; _u8Day <= _u8DaysInMonth; _u8Day++)
     {
         // Get the current day and the day of the week
-        QDate currentDate(_u16Year, _u8Month, _u8Day);
+        QDate currentDate(_u16Year, (_u8Month + 1), _u8Day);
         uint8_t _u8DayOfWeek = currentDate.dayOfWeek();
 
         // Get the day name and uppercase on the first case
@@ -241,12 +270,17 @@ void Controller_Activities::getTableData(void)
 
 void Controller_Activities::clearDaysSelection(void)
 {
+    // Reset values when the user reset the selection
+    sUserBillData.dWorkDays = 0;
+    sUserBillData.dDaysListMorning = 0;
+    sUserBillData.dDaysListAfternoon = 0;
+
     pUI->tableView->clearSelection();
 }
 
 void Controller_Activities::updateYear(void)
 {
-    sUserBillData.u16Year = (uint16_t)pUI->comboBox_year1->currentText().toInt();
+    sUserBillData.u16Year = (uint16_t)pUI->yearActicity_comboBox->currentText().toInt();
 
     // check the min year before that
     if(sUserBillData.u16Year >= MIN_YEAR)
@@ -258,7 +292,7 @@ void Controller_Activities::updateYear(void)
 
 void Controller_Activities::updateMonth(uint8_t _u8Index)
 {
-    u8Month = _u8Index + 1;
+    u8Month = _u8Index;
     sUserBillData.u8Month = u8Month;
 
     // Set the list view when the year change
@@ -270,14 +304,14 @@ void Controller_Activities::selectWorkableDays(void)
     pUI->tableView->clearSelection();
 
     // Get number of days in the month
-    QDate _qDate(sUserBillData.u16Year, sUserBillData.u8Month, FIRST_DAY_IN_MONTH);
+    QDate _qDate(sUserBillData.u16Year, (sUserBillData.u8Month + 1), FIRST_DAY_IN_MONTH);
     int daysInMonth = _qDate.daysInMonth();
 
     // For every days in the month
     for (uint8_t _u8Day = FIRST_DAY_IN_MONTH; _u8Day <= daysInMonth; _u8Day++)
     {
         // Get the current day and the day of the week
-        QDate currentDate(sUserBillData.u16Year, sUserBillData.u8Month, _u8Day);
+        QDate currentDate(sUserBillData.u16Year, (sUserBillData.u8Month + 1), _u8Day);
         int dayOfWeek = currentDate.dayOfWeek();
 
         // If the day is between monday and friday, select it

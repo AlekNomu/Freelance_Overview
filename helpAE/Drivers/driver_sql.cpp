@@ -123,6 +123,7 @@ bool Driver_SQL::addBill(sBillData _sBillData)
     query.bindValue(":year", _sBillData.u16Year);
     query.bindValue(":workdays", _sBillData.dWorkDays);
     query.bindValue(":tjm", _sBillData.u16TJM);
+    query.bindValue(":totalmonth", _sBillData.u32TotalMonth);
     query.bindValue(":dayslistmorning", _sBillData.dDaysListMorning);
     query.bindValue(":dayslistafternoon", _sBillData.dDaysListAfternoon);
     query.bindValue(":monthgap", _sBillData.u8MonthGap);
@@ -146,7 +147,7 @@ bool Driver_SQL::deleteBill(uint16_t _u16Year, uint8_t _u8Month)
     QSqlQuery _qQuery(qDatabase);
 
     // Prepare the query to delete an element by date
-    _qQuery.prepare(QUERY_DELETE_BILL_BY_REF);
+    _qQuery.prepare(QUERY_DELETE_BILL);
     _qQuery.bindValue(":year", _u16Year);
     _qQuery.bindValue(":month", _u8Month);
 
@@ -163,4 +164,92 @@ bool Driver_SQL::deleteBill(uint16_t _u16Year, uint8_t _u8Month)
     }
 
     return _bResult;
+}
+
+sBillData Driver_SQL::getBillFromGivenDate(uint16_t _u16Year, uint8_t _u8Month)
+{
+    sBillData _sResult;
+    QSqlQuery _qQuery;
+
+    memset(&_sResult, 0, sizeof(_sResult));
+
+    // Prepare the query to ask months
+    _qQuery.prepare(QUERY_GET_BILL_FROM_DATE);
+    _qQuery.bindValue(":year", _u16Year);
+    _qQuery.bindValue(":month", _u8Month);
+
+    if (!_qQuery.exec())
+    {
+#ifdef QT_DEBUG
+        qDebug() << "Query execution error:" << _qQuery.lastError().text();
+#endif
+        return _sResult;
+    }
+
+    // While there are months in this year in the database, continue
+    while (_qQuery.next())
+    {
+        _sResult.u16Year = _qQuery.value("Year").toUInt();
+        _sResult.u8Month = _qQuery.value("Month").toUInt();
+        _sResult.dWorkDays = _qQuery.value("WorkDays").toDouble();
+        _sResult.u16TJM = _qQuery.value("TJM").toUInt();
+        _sResult.u32TotalMonth = _qQuery.value("TotalMonth").toUInt();
+        _sResult.dDaysListMorning = _qQuery.value("DaysListMorning").toDouble();
+        _sResult.dDaysListAfternoon = _qQuery.value("DaysListAfternoon").toDouble();
+        _sResult.u8MonthGap = _qQuery.value("MonthGap").toUInt();
+        _sResult.bisTVA = _qQuery.value("TVA").toBool();
+    }
+
+    return _sResult;
+}
+
+QSet<uint16_t> Driver_SQL::getUniqueYears(void)
+{
+    QSqlQuery _qQuery;
+    QSet<uint16_t> _qSetYears;
+
+    // Send the query to get the year
+    if (!_qQuery.exec(QUERY_DISTINCT_YEARS))
+    {
+#ifdef QT_DEBUG
+        qDebug() << "Query execution error:" << _qQuery.lastError().text();
+#endif
+        return _qSetYears;
+    }
+
+    // While there is year in the database, continue
+    while (_qQuery.next())
+    {
+        uint16_t _u16Year = _qQuery.value(0).toInt();
+        _qSetYears.insert(_u16Year);
+    }
+
+    return _qSetYears;
+}
+
+QSet<uint8_t> Driver_SQL::getMonthsForYear(uint16_t _u16Year)
+{
+    QSet<uint8_t> _qSetMonths;
+    QSqlQuery _qQuery;
+
+    // Prepare the query to ask months
+    _qQuery.prepare(QUERY_DISTINCT_MONTHS_BY_YEAR);
+    _qQuery.bindValue(":year", _u16Year);
+
+    if (!_qQuery.exec())
+    {
+#ifdef QT_DEBUG
+        qDebug() << "Query execution error:" << _qQuery.lastError().text();
+#endif
+        return _qSetMonths;
+    }
+
+    // While there are months in this year in the database, continue
+    while (_qQuery.next())
+    {
+        uint8_t _u8Month = _qQuery.value(0).toInt();
+        _qSetMonths.insert(_u8Month);
+    }
+
+    return _qSetMonths;
 }
