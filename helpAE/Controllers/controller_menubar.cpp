@@ -3,6 +3,7 @@
 #include <QFileDialog>
 #include <QFormLayout>
 #include <QLineEdit>
+#include "Drivers/driver_sql.h"
 #include "Utils/text_utils.h"
 #include "Modeldatas/md_user_infos.h"
 #include "Modeldatas/md_bill.h"
@@ -14,6 +15,12 @@
 #define DEFAULT_TAXES (19.5)
 #define DEFAULT_COSTS (50)
 #define DEFAULT_MAX_AE (77700)
+#define MIN_BILL_TERM (0)
+#define MAX_BILL_TERM (90)
+#define YEARS_TO_SHOW (9)
+#define CURRENT_YEAR_INDEX (4)
+#define MIN_TAXE_RATE (0)
+#define MAX_TAXE_RATE (100)
 
 Controller_MenuBar::Controller_MenuBar()
 {
@@ -210,6 +217,127 @@ void Controller_MenuBar::editBillName(void)
         // Save the choice
         MD_Bill::saveBillData(TEXT_BILL_NAME, (uint8_t)_qBillComboBox->currentIndex());
         popup.close();
+    });
+
+    // User has accepted the popup to save the data
+    QObject::connect(_qCancelButton, &QPushButton::released, [&]()
+    {
+        popup.close();
+    });
+
+    popup.exec();
+}
+
+void Controller_MenuBar::editBillTerm(void)
+{
+    QDialog popup(this);
+    popup.setWindowTitle(TEXT_BILL_TERM);
+    QVariant _vValue;
+    uint8_t _u8BillTerm = 0;
+
+    // Create widgets
+    QLabel * _qBillLabel = new QLabel(TEXT_BILL_TERM_LONG, &popup);
+    QLineEdit * _qLineEditBillTerm = new QLineEdit(&popup);
+    QPushButton * _qSaveButton = new QPushButton(TEXT_SAVE, &popup);
+    QPushButton * _qCancelButton = new QPushButton(TEXT_CANCEL, &popup);
+    QStringList _qslChoices = {TEXT_MONTH_YEAR, TEXT_NUMBER};
+    QVBoxLayout * _qvLayout = new QVBoxLayout(&popup);
+    QHBoxLayout * _qhButtonLayout = new QHBoxLayout;
+
+    // Create vertical layout to organize widgets
+    _qvLayout->addWidget(_qBillLabel);
+    _qvLayout->addWidget(_qLineEditBillTerm);
+    _qhButtonLayout->addWidget(_qSaveButton);
+    _qhButtonLayout->addWidget(_qCancelButton);
+    _qvLayout->addLayout(_qhButtonLayout);
+
+    // Get the old value saved
+    if(MD_Bill::loadBillData(TEXT_BILL_TERM, _vValue) && _vValue.canConvert<uint8_t>()) {
+        _u8BillTerm = _vValue.value<uint8_t>();
+    }
+
+    // Set the value
+    _qLineEditBillTerm->setText(QString::number(_u8BillTerm));
+
+    // User has accepted the popup to save the data
+    QObject::connect(_qSaveButton, &QPushButton::released, [&]()
+    {
+        // The value is not in the bounds -> Tell the user to set a correct value
+        if(_qLineEditBillTerm->text().toInt() > MAX_BILL_TERM || _qLineEditBillTerm->text().toInt() < MIN_BILL_TERM)
+        {
+            QMessageBox::warning(this, TEXT_ERROR, TEXT_WRONG_DATA);
+        }
+        else
+        {
+            // Save the choice
+            MD_Bill::saveBillData(TEXT_BILL_TERM, (uint8_t)_qLineEditBillTerm->text().toInt());
+            popup.close();
+        }
+    });
+
+    // User has accepted the popup to save the data
+    QObject::connect(_qCancelButton, &QPushButton::released, [&]()
+    {
+        popup.close();
+    });
+
+    popup.exec();
+}
+
+void Controller_MenuBar::editTaxRate(void)
+{
+    QDialog popup(this);
+    popup.setWindowTitle(TEXT_EDIT_TAXE_RATE);
+    double _dTaxeRate = 0.0;
+
+    // Create widgets
+    QLabel * _qYearLabel = new QLabel(TEXT_YEAR, &popup);
+    QComboBox * _qTaxeComboBox = new QComboBox(&popup);
+    QLabel * _qTaxeRateLabel = new QLabel(TEXT_TAXE_RATE, &popup);
+    QLineEdit * _qLineEditTaxeRate = new QLineEdit(&popup);
+    QPushButton * _qSaveButton = new QPushButton(TEXT_SAVE, &popup);
+    QPushButton * _qCancelButton = new QPushButton(TEXT_CANCEL, &popup);
+    QVBoxLayout * _qvLayout = new QVBoxLayout(&popup);
+    QHBoxLayout * _qhButtonLayout = new QHBoxLayout;
+    QHBoxLayout * _qhYearLayout = new QHBoxLayout;
+    QHBoxLayout * _qhTaxeRateLayout = new QHBoxLayout;
+
+    // Fill layout to organize widgets
+    _qhYearLayout->addWidget(_qYearLabel);
+    _qhYearLayout->addWidget(_qTaxeComboBox);
+    _qvLayout->addLayout(_qhYearLayout);
+    _qhTaxeRateLayout->addWidget(_qTaxeRateLabel);
+    _qhTaxeRateLayout->addWidget(_qLineEditTaxeRate);
+    _qvLayout->addLayout(_qhTaxeRateLayout);
+    _qhButtonLayout->addWidget(_qSaveButton);
+    _qhButtonLayout->addWidget(_qCancelButton);
+    _qvLayout->addLayout(_qhButtonLayout);
+
+    // Init combobox text for years
+    for(uint8_t _u8I = 0; _u8I < YEARS_TO_SHOW; _u8I++)
+    {
+        _qTaxeComboBox->addItem(QString::number(QDate::currentDate().year() - CURRENT_YEAR_INDEX + _u8I));
+    }
+
+    // Set the correct index
+    _qTaxeComboBox->setCurrentIndex(CURRENT_YEAR_INDEX);
+    _dTaxeRate = Driver_SQL::getMaxTaxeRateForYear(_qTaxeComboBox->currentText().toInt()) * 100;
+    _qLineEditTaxeRate->setText(QString::number(_dTaxeRate));
+
+    // User has accepted the popup to save the data
+    QObject::connect(_qSaveButton, &QPushButton::released, [&]()
+    {
+        if(_qLineEditTaxeRate->text().toInt() > MAX_TAXE_RATE || _qLineEditTaxeRate->text().toInt() < MIN_TAXE_RATE)
+        {
+            QMessageBox::warning(this, TEXT_ERROR, TEXT_WRONG_DATA);
+        }
+        else
+        {
+            // Save the new value in database for all months
+            _dTaxeRate = _qLineEditTaxeRate->text().toDouble() / 100;
+            Driver_SQL::setTaxeRateForAllMonthsInYear(_qTaxeComboBox->currentText().toInt(), _dTaxeRate);
+            popup.close();
+        }
     });
 
     // User has accepted the popup to save the data

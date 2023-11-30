@@ -43,6 +43,8 @@ private slots:
     void FolderSelectionPopup(void);
     void setUserDatasPopup(void);
     void editBillName(void);
+    void editBillTerm(void);
+    void editTaxRate(void);
 
 private:
     /********** private variables **************/

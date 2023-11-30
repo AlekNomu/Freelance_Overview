@@ -245,7 +245,7 @@ void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
         sUserBillData = poDriverSQL->getBillFromGivenDate(_u16Year, _u8Month);
 
         _dNetVl = sUserBillData.u32TotalMonth - (sUserBillData.u32TotalMonth * (sUserBillData.dUrsaff + sUserBillData.dVl)) - sUserBillData.u16Costs;
-        _dNetNormal = sUserBillData.u32TotalMonth * (1 - sUserBillData.dUrsaff) * (1 - sUserBillData.dTaxes) - sUserBillData.u16Costs;
+        _dNetNormal = sUserBillData.u32TotalMonth * (1 - sUserBillData.dUrsaff) * (1 - sUserBillData.dTaxeRate) - sUserBillData.u16Costs;
 
         // Merge the cells to print the current month
         _pExcel->write(u16Row, u16Col, asMonth[sUserBillData.u8Month], getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
@@ -313,7 +313,7 @@ uint8_t Driver_Excel::setArrayYear(uint16_t _u16Year, QList<uint8_t> _qListMonth
 
         _dData[E_ARRAY_EARNED_MONTH] = sUserBillData.u32TotalMonth;
         _dData[E_ARRAY_URSAFF] = sUserBillData.u32TotalMonth * sUserBillData.dUrsaff;
-        _dData[E_ARRAY_TAXES] = sUserBillData.u32TotalMonth * sUserBillData.dTaxes;
+        _dData[E_ARRAY_TAXES] = sUserBillData.u32TotalMonth * sUserBillData.dTaxeRate;
         _dData[E_ARRAY_COST] = sUserBillData.u16Costs;
         _dData[E_ARRAY_TOTAL] = _dData[E_ARRAY_URSAFF] + _dData[E_ARRAY_TAXES] + _dData[E_ARRAY_COST];
         _dData[E_ARRAY_REST] = _dData[E_ARRAY_EARNED_MONTH] - _dData[E_ARRAY_TOTAL];
@@ -370,7 +370,7 @@ void Driver_Excel::setArrayQuarter(uint16_t _u16Year, QList<uint8_t> _qListMonth
 
         _dData[E_ARRAY_EARNED_MONTH] = sUserBillData.u32TotalMonth;
         _dData[E_ARRAY_URSAFF] = sUserBillData.u32TotalMonth * sUserBillData.dUrsaff;
-        _dData[E_ARRAY_TAXES] = sUserBillData.u32TotalMonth * sUserBillData.dTaxes;
+        _dData[E_ARRAY_TAXES] = sUserBillData.u32TotalMonth * sUserBillData.dTaxeRate;
         _dData[E_ARRAY_COST] = sUserBillData.u16Costs;
         _dData[E_ARRAY_TOTAL] = _dData[E_ARRAY_URSAFF] + _dData[E_ARRAY_TAXES] + _dData[E_ARRAY_COST];
         _dData[E_ARRAY_REST] = _dData[E_ARRAY_EARNED_MONTH] - _dData[E_ARRAY_TOTAL];

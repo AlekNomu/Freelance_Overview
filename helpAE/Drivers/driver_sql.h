@@ -23,7 +23,7 @@ typedef struct
     double dDaysListAfternoon; /**< List of days worked in the afternoon for a month */
     double dUrsaff; /**< Taxes for small companies */
     double dVl; /**< "Versement libératoire" for taxes */
-    double dTaxes; /**< Taxes percentage */
+    double dTaxeRate; /**< Taxes percentage */
     double u16Costs; /**< All costs for a month */
     uint32_t u32MaxAE; /**< Max small company money for a year */
     uint8_t u8MonthGap; /**< The number of month gapped to receive the money from the bill */
@@ -56,7 +56,12 @@ public:
      * @return true if deleted
      */
     bool deleteBill(uint16_t _u16Year, uint8_t _u8Month);
-
+    /**
+     * @brief Get the user information from a given date to edit a bill or excel file
+     * @param[in] _u16Year : Year asked
+     * @param[in] _u8Month : Month asked
+     * @return refer to @sBillData
+     */
     static sBillData getBillFromGivenDate(uint16_t _u16Year, uint8_t _u8Month);
     /**
      * @brief Get all the unique years in the database
@@ -74,6 +79,19 @@ public:
      * @return The total CA for the given year
      */
     uint32_t getTotalCAForYear(uint16_t _u16Year);
+    /**
+     * @brief Get the maximum taxe rate for a given year
+     * @details Static to be asked by menubar controller
+     * @param[in] _u16Year : Selected year
+     * @return Average taxe rate for the year
+     */
+    static double getMaxTaxeRateForYear(uint16_t _u16Year);
+    /**
+     * @brief setTaxeRateForAllMonthsInYear
+     * @param[in] _u16Year : Selected year
+     * @param[in] _dTaxeRate : New taxe rate to update
+     */
+    static void setTaxeRateForAllMonthsInYear(uint16_t _u16Year, double _dTaxeRate);
     /**
      * @brief Gives the status of database
      * @return true if opened

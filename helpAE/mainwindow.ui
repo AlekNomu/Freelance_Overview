@@ -449,6 +449,8 @@
     </property>
     <addaction name="actionEditUserDatas"/>
     <addaction name="actionEditBillName"/>
+    <addaction name="actionModifyBillTerm"/>
+    <addaction name="actionEditTaxRate"/>
    </widget>
    <addaction name="menuFichier"/>
    <addaction name="menuEdit"/>
@@ -481,7 +483,17 @@
   </action>
   <action name="actionEditBillName">
    <property name="text">
-    <string>Modifier nom de facture</string>
+    <string>Modifier le numéro de facture</string>
+   </property>
+  </action>
+  <action name="actionModifyBillTerm">
+   <property name="text">
+    <string>Modifier la date d'échéance de la facture</string>
+   </property>
+  </action>
+  <action name="actionEditTaxRate">
+   <property name="text">
+    <string>Éditer mon taux d'imposition</string>
    </property>
   </action>
  </widget>

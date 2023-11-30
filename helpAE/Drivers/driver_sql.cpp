@@ -128,7 +128,7 @@ bool Driver_SQL::addBill(sBillData _sBillData)
     query.bindValue(":dayslistafternoon", _sBillData.dDaysListAfternoon);
     query.bindValue(":ursaff", _sBillData.dUrsaff);
     query.bindValue(":vl", _sBillData.dVl);
-    query.bindValue(":taxes", _sBillData.dTaxes);
+    query.bindValue(":taxes", _sBillData.dTaxeRate);
     query.bindValue(":costs", _sBillData.u16Costs);
     query.bindValue(":maxae", _sBillData.u32MaxAE);
     query.bindValue(":monthgap", _sBillData.u8MonthGap);
@@ -203,7 +203,7 @@ sBillData Driver_SQL::getBillFromGivenDate(uint16_t _u16Year, uint8_t _u8Month)
         _sResult.dDaysListAfternoon = _qQuery.value("DaysListAfternoon").toDouble();
         _sResult.dUrsaff = _qQuery.value("URSAFF").toDouble();
         _sResult.dVl = _qQuery.value("VersementLib").toDouble();
-        _sResult.dTaxes = _qQuery.value("Taxes").toDouble();
+        _sResult.dTaxeRate = _qQuery.value("Taxes").toDouble();
         _sResult.u16Costs = _qQuery.value("Costs").toUInt();
         _sResult.u32MaxAE = _qQuery.value("MaxAE").toUInt();
         _sResult.u8MonthGap = _qQuery.value("MonthGap").toUInt();
@@ -288,4 +288,67 @@ uint32_t Driver_SQL::getTotalCAForYear(uint16_t _u16Year)
     }
 
     return _u32Result;
+}
+
+double Driver_SQL::getMaxTaxeRateForYear(uint16_t _u16Year)
+{
+    double _dResult = 0.0;
+    QSqlQuery _qQuery;
+
+    // Prepare the query to ask months
+    _qQuery.prepare(QUERY_MAX_TAXE_RATE_YEAR);
+    _qQuery.bindValue(":year", _u16Year);
+
+    if (!_qQuery.exec())
+    {
+#ifdef QT_DEBUG
+        qDebug() << "Query execution error:" << _qQuery.lastError().text();
+#endif
+        return _dResult;
+    }
+
+    // While there are months in this year in the database, continue
+    while (_qQuery.next())
+    {
+        _dResult = _qQuery.value(0).toDouble();
+    }
+
+    return _dResult;
+}
+
+void Driver_SQL::setTaxeRateForAllMonthsInYear(uint16_t _u16Year, double _dTaxeRate)
+{
+    QSqlQuery _qQueryMonths;
+    QSqlQuery _qQuerySetTaxes;
+
+    // Prepare the query to ask months
+    _qQueryMonths.prepare(QUERY_DISTINCT_MONTHS_BY_YEAR);
+    _qQueryMonths.bindValue(":year", _u16Year);
+
+    if (!_qQueryMonths.exec())
+    {
+#ifdef QT_DEBUG
+        qDebug() << "Query execution error:" << _qQueryMonths.lastError().text();
+#endif
+        return;
+    }
+
+    // While there are months in this year in the database, continue
+    while (_qQueryMonths.next())
+    {
+        uint8_t _u8Month = _qQueryMonths.value(0).toInt();
+
+        // Update the taxe rate for this month of this year
+        _qQuerySetTaxes.prepare(QUERY_UPDATE_TAXE_RATE);
+        _qQuerySetTaxes.bindValue(":taxes", _dTaxeRate);
+        _qQuerySetTaxes.bindValue(":year", _u16Year);
+        _qQuerySetTaxes.bindValue(":month", _u8Month);
+
+        if (!_qQuerySetTaxes.exec())
+        {
+#ifdef QT_DEBUG
+            qDebug() << "Query execution error:" << _qQuerySetTaxes.lastError().text();
+#endif
+        }
+    }
 }

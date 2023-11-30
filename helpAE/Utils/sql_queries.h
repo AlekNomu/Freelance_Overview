@@ -28,5 +28,7 @@
 #define QUERY_DISTINCT_YEARS "SELECT DISTINCT Year FROM Billing"
 #define QUERY_DISTINCT_MONTHS_BY_YEAR "SELECT DISTINCT Month FROM Billing WHERE Year = :year"
 #define QUERY_TOTAL_CA_FOR_YEAR "SELECT SUM(TotalMonth) FROM Billing WHERE Year = :year"
+#define QUERY_MAX_TAXE_RATE_YEAR "SELECT MAX(Taxes) FROM Billing WHERE Year = :year"
+#define QUERY_UPDATE_TAXE_RATE "UPDATE Billing SET Taxes = :taxes WHERE Year = :year AND Month = :month"
 
 #endif // SQL_QUERIES_H

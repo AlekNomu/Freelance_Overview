@@ -276,7 +276,7 @@ bool Controller_Activities::verifyData(void)
         sUserBillData.dVl = vValue.value<double>();
     }
     if(MD_User_Infos::loadUserData(TEXT_TAXES, vValue) && vValue.canConvert<double>()) {
-        sUserBillData.dTaxes = vValue.value<double>();
+        sUserBillData.dTaxeRate = vValue.value<double>();
     }
     if(MD_User_Infos::loadUserData(TEXT_COSTS, vValue) && vValue.canConvert<uint16_t>()) {
         sUserBillData.u16Costs = vValue.value<uint16_t>();
