@@ -60,13 +60,13 @@ uint8_t Driver_Word::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _u1
     // Take the good file according to TVA status
     if(_bTVA)
     {
-        _sSourceFilePath = "F:/Code/helpAE_APP/helpAE/Utils/billing_tva_template.docx";
+        _sSourceFilePath = "F:/Code/helpAE_APP/helpAE/Externals/billing_tva_template.docx";
     }
     else
     {
-        _sSourceFilePath = "F:/Code/helpAE_APP/helpAE/Utils/billing_template.docx";
+        _sSourceFilePath = "F:/Code/helpAE_APP/helpAE/Externals/billing_template.docx";
     }
-    QString _sPythonScript = "F:/Code/helpAE_APP/helpAE/Utils/convertWord.py";
+    QString _sPythonScript = "F:/Code/helpAE_APP/helpAE/Externals/convertWord.py";
 #endif
     QString _sFileNameBilling;
     QString _sDestinationFilePath;

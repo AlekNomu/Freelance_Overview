@@ -43,6 +43,7 @@ typedef enum
 {
     E_ARRAY_EARNED_MONTH = 0,
     E_ARRAY_URSAFF,
+    E_ARRAY_TVA,
     E_ARRAY_TAXES,
     E_ARRAY_COST,
     E_ARRAY_TOTAL,
@@ -79,24 +80,22 @@ private:
      * @brief Create an array with all the months
      * @details It shows all the data needed for every month in the current year
      * @param[in] _u16Year : The current year
-     * @param[in] _qListMonths : list of months of the year
      * @return number of months
     */
-    uint8_t setArrayYear(uint16_t _u16Year, QList<uint8_t> _qListMonths);
+    uint8_t setArrayYear(uint16_t _u16Year);
     /*
      * @brief Create an array with all the quarters
      * @details It shows all the data needed for every quarters in the current year
      * @param[in] _u16Year : The current year
-     * @param[in] _qListMonths : list of months of the year
     */
-    void setArrayQuarter(uint16_t _u16Year, QList<uint8_t> _qListMonths, uint8_t _u8MonthsNb);
+    void setArrayQuarter(uint16_t _u16Year, uint8_t _u8MonthsNb);
     /*
      * @brief Write data into the excel
      * @details It writes data in the excel and go to the next row
      * @param[in] _sData : Name of the row to fill
      * @param[in] _pvData : Value of the raw in void mode 6 times for many datas
     */
-    void writeInFile(QString _sData, QVariant _pvData, QVariant _pvData2, QVariant _pvData3, QVariant _pvData4, QVariant _pvData5, QVariant _pvData6);
+    void writeInFile(QString _sData, QVariant _pvData, QVariant _pvData2, QVariant _pvData3, QVariant _pvData4, QVariant _pvData5, QVariant _pvData6, QVariant _pvData7);
     /*
      * @brief Write the array with the days worked for the current month selected
      * @details It selects the days worked in green and gray for not worked

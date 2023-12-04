@@ -66,6 +66,8 @@
 #define TEXT_END_OF_NEXT_MONTH "À la fin du mois prochain"
 #define TEXT_DATE_CHOICE "Choix de la date"
 #define TEXT_LOADING "Chargement..."
+#define TEXT_TOTAL "Total"
+#define TEXT_TVA "TVA"
 
 // Define constants for JSON keys
 #define KEY_YEAR "year"

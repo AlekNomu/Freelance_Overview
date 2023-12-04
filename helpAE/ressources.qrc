@@ -3,9 +3,10 @@
         <file>img/help_AE_icon.ico</file>
     </qresource>
     <qresource prefix="/template">
-        <file>Utils/billing_template.docx</file>
+        <file>Externals/billing_template.docx</file>
+        <file>Externals/billing_tva_template.docx</file>
     </qresource>
     <qresource prefix="/pyfiles">
-        <file>Utils/convertWord.py</file>
+        <file>Externals/convertWord.py</file>
     </qresource>
 </RCC>
