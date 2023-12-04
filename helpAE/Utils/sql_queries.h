@@ -26,6 +26,10 @@
 
 #define QUERY_DELETE_BILL "DELETE FROM Billing WHERE Year = :year AND Month = :month"
 #define QUERY_GET_BILL_FROM_DATE "SELECT * FROM Billing WHERE Month = :month AND Year = :year"
+#define QUERY_GET_BILL_FROM_DATE_AND_GAP "SELECT * FROM Billing WHERE Month + MonthGap = :sumMonthMonthGap AND Year = :year"
+#define QUERY_GET_BILL_FROM_DATE_LAST_AND_GAP "SELECT * FROM Billing " \
+                                              "WHERE ((Month + MonthGap = :sumMonthMonthGap AND Year = :year) " \
+                                              "OR (Month + MonthGap = :sumMonthMonthGapLastYear AND Year = :lastyear) "
 #define QUERY_DISTINCT_YEARS "SELECT DISTINCT Year FROM Billing"
 #define QUERY_DISTINCT_MONTHS_BY_YEAR "SELECT DISTINCT Month FROM Billing WHERE Year = :year"
 #define QUERY_TOTAL_CA_FOR_YEAR "SELECT SUM(TotalMonth) FROM Billing WHERE Year = :year"

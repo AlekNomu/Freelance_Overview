@@ -11,7 +11,7 @@
 /****** Defines *******/
 #define MIN_YEAR (2020)
 #define MAX_DAYS_IN_MONTH (31)
-#define MIN_DAYS_IN_MONTH (0)
+#define MIN_DAYS_IN_MONTH (1)
 #define MAX_TJM (2000)
 #define MORNING_COLUMN (1)
 #define AFTERNOON_COLUMN (2)
@@ -40,9 +40,9 @@ void Controller_Activities::init(Ui::MainWindow * _pUI)
     oDrvSQL.init();
 
     // Init combobox text for months
-    for(uint8_t _u8I = 0; _u8I < NB_MONTH_IN_YEAR; _u8I++)
+    for(uint8_t _u8I = 1; _u8I <= NB_MONTH_IN_YEAR; _u8I++)
     {
-        pUI->monthActivity_comboBox->addItem(asMonth[_u8I]);
+        pUI->monthActivity_comboBox->addItem(asMonth[(_u8I - 1)]);
     }
 
     // Init combobox text for years
@@ -105,8 +105,8 @@ void Controller_Activities::init(Ui::MainWindow * _pUI)
     /* -------- End of init of the billterm checkbox -------------- */
 
     // Init months, current month - 1 because our array starts at 0
-    sUserBillData.u8Month = QDate::currentDate().month() - 1;
-    pUI->monthActivity_comboBox->setCurrentIndex(sUserBillData.u8Month);
+    sUserBillData.u8Month = QDate::currentDate().month();
+    pUI->monthActivity_comboBox->setCurrentIndex((sUserBillData.u8Month - 1));
     // init years
     sUserBillData.u16Year = (uint16_t)pUI->yearActicity_comboBox->currentText().toInt();
 
@@ -142,7 +142,7 @@ void Controller_Activities::deleteBilling(void)
     _qResult = QMessageBox::question(
         nullptr,
         TEXT_CONFIRM,
-        "Êtes-vous sûr de supprimer " + asMonth[sUserBillData.u8Month] + " " + QString::number(sUserBillData.u16Year) + " ?",
+        "Êtes-vous sûr de supprimer " + asMonth[(sUserBillData.u8Month - 1)] + " " + QString::number(sUserBillData.u16Year) + " ?",
         QMessageBox::Yes | QMessageBox::No
         );
 
@@ -219,7 +219,7 @@ void Controller_Activities::updateYear(void)
 
 void Controller_Activities::updateMonth(uint8_t _u8Index)
 {
-    sUserBillData.u8Month = _u8Index;
+    sUserBillData.u8Month = (_u8Index + 1);
 
     // Set the list view when the year change
     setTableView(sUserBillData.u16Year, sUserBillData.u8Month);
@@ -236,14 +236,14 @@ void Controller_Activities::selectWorkableDays(void)
     pUI->tableView->clearSelection();
 
     // Get number of days in the month
-    QDate _qDate(sUserBillData.u16Year, (sUserBillData.u8Month + 1), FIRST_DAY_IN_MONTH);
+    QDate _qDate(sUserBillData.u16Year, sUserBillData.u8Month, FIRST_DAY_IN_MONTH);
     int daysInMonth = _qDate.daysInMonth();
 
     // For every days in the month
     for (uint8_t _u8Day = FIRST_DAY_IN_MONTH; _u8Day <= daysInMonth; _u8Day++)
     {
         // Get the current day and the day of the week
-        QDate currentDate(sUserBillData.u16Year, (sUserBillData.u8Month + 1), _u8Day);
+        QDate currentDate(sUserBillData.u16Year, sUserBillData.u8Month, _u8Day);
         int dayOfWeek = currentDate.dayOfWeek();
 
         // If the day is between monday and friday, select it
@@ -329,7 +329,7 @@ bool Controller_Activities::verifyData(void)
     }
 
     // Check the month
-    if(sUserBillData.u8Month >= NB_MONTH_IN_YEAR)
+    if(sUserBillData.u8Month > NB_MONTH_IN_YEAR)
     {
         _bResult = false;
     }
@@ -355,7 +355,7 @@ bool Controller_Activities::verifyData(void)
 void Controller_Activities::setTableView(uint16_t _u16Year, uint8_t _u8Month)
 {
     QStandardItemModel * _qModel = new QStandardItemModel(pUI->tableView);
-    QDate _qDate(_u16Year, (_u8Month + 1), FIRST_DAY_IN_MONTH);
+    QDate _qDate(_u16Year, _u8Month, FIRST_DAY_IN_MONTH);
     uint8_t _u8DaysInMonth = _qDate.daysInMonth();
 
     _qModel->setColumnCount(3);
@@ -365,7 +365,7 @@ void Controller_Activities::setTableView(uint16_t _u16Year, uint8_t _u8Month)
     for (uint8_t _u8Day = FIRST_DAY_IN_MONTH; _u8Day <= _u8DaysInMonth; _u8Day++)
     {
         // Get the current day and the day of the week
-        QDate currentDate(_u16Year, (_u8Month + 1), _u8Day);
+        QDate currentDate(_u16Year, _u8Month, _u8Day);
         uint8_t _u8DayOfWeek = currentDate.dayOfWeek();
 
         // Get the day name and uppercase on the first case
@@ -480,7 +480,7 @@ void Controller_Activities::updateMonthGap(void)
     // User choice is end of next month
     if(u8BillTerm == BILL_TERM_MONTH)
     {
-        _qDate.setDate(sUserBillData.u16Year, (sUserBillData.u8Month + 1), _u8Day);
+        _qDate.setDate(sUserBillData.u16Year, sUserBillData.u8Month, _u8Day);
         _qDate = _qDate.addMonths(1);
         _u8Day = _qDate.daysInMonth();
         _qDate.setDate(_qDate.year(), _qDate.month(), _u8Day);
@@ -496,11 +496,11 @@ void Controller_Activities::updateMonthGap(void)
 
         if(_qDate.month() < sUserBillData.u8Month)
         {
-            sUserBillData.u8MonthGap = (_qDate.month() + NB_MONTH_IN_YEAR - 1) - sUserBillData.u8Month;
+            sUserBillData.u8MonthGap = (_qDate.month() + NB_MONTH_IN_YEAR) - sUserBillData.u8Month;
         }
         else
         {
-            sUserBillData.u8MonthGap = (_qDate.month() - 1) - sUserBillData.u8Month;
+            sUserBillData.u8MonthGap = _qDate.month() - sUserBillData.u8Month;
         }
     }
 }
@@ -520,14 +520,14 @@ void Controller_Activities::setBillTermDate(bool _bStart)
     }
     else
     {
-        _qDateRange.setDate(sUserBillData.u16Year, (sUserBillData.u8Month + 1), _u8Day);
-        _qDate.setDate(sUserBillData.u16Year, (sUserBillData.u8Month + 1), _u8Day);
+        _qDateRange.setDate(sUserBillData.u16Year, sUserBillData.u8Month, _u8Day);
+        _qDate.setDate(sUserBillData.u16Year, sUserBillData.u8Month, _u8Day);
 
         pUI->date_BillTermEdit->setMinimumDate(_qDateRange);
 
         // Set the default displayed date
         _u8Day = _qDate.daysInMonth();
-        _qDate.setDate(sUserBillData.u16Year, (sUserBillData.u8Month + 1), _u8Day);
+        _qDate.setDate(sUserBillData.u16Year, sUserBillData.u8Month, _u8Day);
     }
 
     // Set maximum date

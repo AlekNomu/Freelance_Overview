@@ -1,5 +1,6 @@
 #include "driver_sql.h"
 #include <QDebug>
+#include "Utils/common.h"
 #include "Utils/sql_queries.h"
 #include <QDate>
 #include <QCoreApplication>
@@ -213,6 +214,74 @@ sBillData Driver_SQL::getBillFromGivenDate(uint16_t _u16Year, uint8_t _u8Month)
     }
 
     return _sResult;
+}
+
+bool Driver_SQL::getBillsFromGivenDateAndGap(uint16_t _u16Year, uint8_t _u8Month, QList<sBillData>& _qListData)
+{
+    bool _bResult = false;
+    uint32_t _u32TotalMonth = 0;
+    sBillData _sUserBillData;
+    QSqlQuery _qQuery;
+    uint8_t _u8MonthDelta = _u8Month + NB_MONTH_IN_YEAR;
+
+    memset(&_sUserBillData, 0, sizeof(_sUserBillData));
+
+    // Prepare the query to ask months
+    if(_u8Month < 4)
+    {
+        _qQuery.prepare(QUERY_GET_BILL_FROM_DATE_LAST_AND_GAP);
+        _qQuery.bindValue(":year", _u16Year);
+        _qQuery.bindValue(":sumMonthMonthGap", _u8Month);
+        _qQuery.bindValue(":sumMonthMonthGapLastYear", _u8MonthDelta);
+        _qQuery.bindValue(":lastyear", (_u16Year - 1));
+    }
+    else
+    {
+        _qQuery.prepare(QUERY_GET_BILL_FROM_DATE_AND_GAP);
+        _qQuery.bindValue(":year", _u16Year);
+        _qQuery.bindValue(":sumMonthMonthGap", _u8Month);
+    }
+
+    if (!_qQuery.exec())
+    {
+#ifdef QT_DEBUG
+        qDebug() << "Query execution error:" << _qQuery.lastError().text();
+#endif
+        return _bResult;
+    }
+
+    // While there are months in this year in the database, continue
+    while (_qQuery.next())
+    {
+        _sUserBillData.u16Year = _qQuery.value("Year").toUInt();
+        _sUserBillData.u8Month = _qQuery.value("Month").toUInt();
+        _sUserBillData.dWorkDays = _qQuery.value("WorkDays").toDouble();
+        _sUserBillData.u16TJM = _qQuery.value("TJM").toUInt();
+        _sUserBillData.u32TotalMonth = _qQuery.value("TotalMonth").toUInt();
+        _sUserBillData.dDaysListMorning = _qQuery.value("DaysListMorning").toDouble();
+        _sUserBillData.dDaysListAfternoon = _qQuery.value("DaysListAfternoon").toDouble();
+        _sUserBillData.dUrsaff = _qQuery.value("URSAFF").toDouble();
+        _sUserBillData.dVl = _qQuery.value("VersementLib").toDouble();
+        _sUserBillData.dTaxeRate = _qQuery.value("Taxes").toDouble();
+        _sUserBillData.u16Costs = _qQuery.value("Costs").toUInt();
+        _sUserBillData.u32MaxAE = _qQuery.value("MaxAE").toUInt();
+        _sUserBillData.u8MonthGap = _qQuery.value("MonthGap").toUInt();
+        _sUserBillData.sBillTerm = _qQuery.value("BillTerm").toString();
+        _sUserBillData.bIsTVA = _qQuery.value("TVA").toBool();
+
+        _u32TotalMonth += _sUserBillData.u32TotalMonth;
+
+        _qListData.append(_sUserBillData);
+    }
+
+    // If this month is "empty"
+    if(_u32TotalMonth == 0)
+    {
+        return _bResult;
+    }
+
+    _bResult = true;
+    return _bResult;
 }
 
 QSet<uint16_t> Driver_SQL::getUniqueYears(void)

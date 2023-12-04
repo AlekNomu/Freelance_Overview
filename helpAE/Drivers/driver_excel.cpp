@@ -11,7 +11,6 @@
 #define OFFSET_ROW_ARRAY_QUARTER (6)
 #define OFFSET_COL_ARRAY (6)
 #define MAX_DAYS_IN_MONTH  (31)
-#define NB_MONTH_IN_YEAR  (12)
 
 using namespace QXlsx;
 
@@ -89,8 +88,8 @@ bool Driver_Excel::convert(void)
             sUserBillData = poDriverSQL->getBillFromGivenDate(_u16Year, _u8Month);
 
             // Write data into the xlsx file
-            writeInFile(KEY_MOIS, asMonth[sUserBillData.u8Month], "");
-            writeDaysWorked(sUserBillData.u16Year, (sUserBillData.u8Month + 1), sUserBillData.dDaysListMorning, sUserBillData.dDaysListAfternoon);
+            writeInFile(KEY_MOIS, asMonth[(sUserBillData.u8Month - 1)], "");
+            writeDaysWorked(sUserBillData.u16Year, sUserBillData.u8Month, sUserBillData.dDaysListMorning, sUserBillData.dDaysListAfternoon);
             writeInFile(KEY_JOURTRAVAILLES, sUserBillData.dWorkDays, TEXT_DAYS);
             writeInFile(KEY_TJM, sUserBillData.u16TJM, TEXT_EUROS);
             writeInFile(KEY_TOTAL, sUserBillData.u32TotalMonth, TEXT_EUROS);
@@ -189,11 +188,14 @@ void Driver_Excel::writeDaysWorked(uint16_t _u16Year, uint8_t _u8Month, uint64_t
 void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
 {
     QSet<uint8_t> _qSetMonths;
+    QList<sBillData> _qListData;
     double _dTotalYear = 0;
     double _dTotalDaysYear = 0;
     double _dNetVl = 0;
     double _dNetNormal = 0;
     uint8_t _u8MonthsNb = 0;
+    uint32_t _u32TotalMonth = 0;
+    uint16_t _u16TotalDays = 0;
 
     // Create the excel sheet
     _pExcel->addSheet(TEXT_OVERVIEW);
@@ -212,6 +214,7 @@ void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
     if(_qSetMonths.isEmpty())
     {
         delete _pExcel;
+        return;
     }
 
     // Set the array for all months and quarters
@@ -243,7 +246,7 @@ void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
         _dNetNormal = sUserBillData.u32TotalMonth * (1 - sUserBillData.dUrsaff) * (1 - sUserBillData.dTaxeRate) - sUserBillData.u16Costs;
 
         // Merge the cells to print the current month
-        _pExcel->write(u16Row, u16Col, asMonth[sUserBillData.u8Month], getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+        _pExcel->write(u16Row, u16Col, asMonth[(sUserBillData.u8Month - 1)], getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
         QXlsx::CellRange range(u16Row, u16Col, u16Row, (u16Col + 3));
         _pExcel->mergeCells(range);
         u16Row++;
@@ -314,7 +317,7 @@ uint8_t Driver_Excel::setArrayYear(uint16_t _u16Year, QList<uint8_t> _qListMonth
         _dData[E_ARRAY_REST] = _dData[E_ARRAY_EARNED_MONTH] - _dData[E_ARRAY_TOTAL];
 
         // Write the data into excel
-        writeInFile(asMonth[_u8Month], QString::number(_dData[E_ARRAY_EARNED_MONTH]) + " €", QString::number(_dData[E_ARRAY_URSAFF]) + " €", QString::number(_dData[E_ARRAY_TAXES]) + " €", QString::number(_dData[E_ARRAY_COST]) + " €", QString::number(_dData[E_ARRAY_TOTAL]) + " €", QString::number(_dData[E_ARRAY_REST]) + " €");
+        writeInFile(asMonth[(_u8Month - 1)], QString::number(_dData[E_ARRAY_EARNED_MONTH]) + " €", QString::number(_dData[E_ARRAY_URSAFF]) + " €", QString::number(_dData[E_ARRAY_TAXES]) + " €", QString::number(_dData[E_ARRAY_COST]) + " €", QString::number(_dData[E_ARRAY_TOTAL]) + " €", QString::number(_dData[E_ARRAY_REST]) + " €");
 
         // Store the data for the total
         for(uint8_t _u8K = 0; _u8K < E_ARRAY_NB; _u8K++)
@@ -371,7 +374,7 @@ void Driver_Excel::setArrayQuarter(uint16_t _u16Year, QList<uint8_t> _qListMonth
         _dData[E_ARRAY_REST] = _dData[E_ARRAY_EARNED_MONTH] - _dData[E_ARRAY_TOTAL];
 
         // Check every quarter data
-        if((_u8Quarter == 1 && _u8Month > 2) || (_u8Quarter == 2 && _u8Month > 5) || (_u8Quarter == 3 && _u8Month > 8))
+        if((_u8Quarter == 1 && _u8Month > 3) || (_u8Quarter == 2 && _u8Month > 6) || (_u8Quarter == 3 && _u8Month > 9))
         {
             writeInFile(TEXT_QUARTER + QString::number(_u8Quarter), _dQuarterData[E_ARRAY_EARNED_MONTH], _dQuarterData[E_ARRAY_URSAFF], _dQuarterData[E_ARRAY_TAXES],
                         _dQuarterData[E_ARRAY_COST], _dQuarterData[E_ARRAY_TOTAL], _dQuarterData[E_ARRAY_REST]);
@@ -379,7 +382,7 @@ void Driver_Excel::setArrayQuarter(uint16_t _u16Year, QList<uint8_t> _qListMonth
             _u8Quarter++;
 
             // In case there is a missing quarter into the year
-            if((_u8Quarter == 2 && _u8Month > 5) || (_u8Quarter == 3 && _u8Month > 8))
+            if((_u8Quarter == 2 && _u8Month > 6) || (_u8Quarter == 3 && _u8Month > 9))
             {
                 writeInFile(TEXT_QUARTER + QString::number(_u8Quarter), _dQuarterData[E_ARRAY_EARNED_MONTH], _dQuarterData[E_ARRAY_URSAFF], _dQuarterData[E_ARRAY_TAXES],
                             _dQuarterData[E_ARRAY_COST], _dQuarterData[E_ARRAY_TOTAL], _dQuarterData[E_ARRAY_REST]);

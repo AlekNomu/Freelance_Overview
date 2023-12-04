@@ -1,9 +1,4 @@
 #include "driver_word.h"
-#include <QJsonObject>
-#include <QJsonArray>
-#include <QJsonDocument>
-#include <QJsonValue>
-#include <QJsonParseError>
 #include "QDir"
 #include <QStandardPaths>
 #include <QCoreApplication>

@@ -61,6 +61,14 @@ public:
      * @brief Get the user information from a given date to edit a bill or excel file
      * @param[in] _u16Year : Year asked
      * @param[in] _u8Month : Month asked
+     * @param[in] _qListData : List of sBillData
+     * @return true if OK
+     */
+    static bool getBillsFromGivenDateAndGap(uint16_t _u16Year, uint8_t _u8Month, QList<sBillData>& _qListData);
+    /**
+     * @brief Get the user information from a given date to edit a bill or excel file
+     * @param[in] _u16Year : Year asked
+     * @param[in] _u8Month : Month asked
      * @return refer to @sBillData
      */
     static sBillData getBillFromGivenDate(uint16_t _u16Year, uint8_t _u8Month);

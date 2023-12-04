@@ -22,9 +22,9 @@ void Controller_Billing::init(Ui::MainWindow * _pUI)
     pUI = _pUI;
 
     // Init combobox text for months
-    for(uint8_t _u8I = 0; _u8I < NB_MONTH_IN_YEAR; _u8I++)
+    for(uint8_t _u8I = 1; _u8I <= NB_MONTH_IN_YEAR; _u8I++)
     {
-        pUI->comboBoxPDF->addItem(asMonth[_u8I]);
+        pUI->comboBoxPDF->addItem(asMonth[(_u8I - 1)]);
     }
 
     // Init combobox text for years
@@ -57,7 +57,7 @@ void Controller_Billing::generateBill(void)
 
     memset(&sUserBillData, 0, sizeof(sUserBillData));
 
-    sUserBillData = Driver_SQL::getBillFromGivenDate(pUI->comboBoxYearPDF->currentText().toInt(), pUI->comboBoxPDF->currentIndex());
+    sUserBillData = Driver_SQL::getBillFromGivenDate(pUI->comboBoxYearPDF->currentText().toInt(), (pUI->comboBoxPDF->currentIndex() + 1));
 
     // This month is empty, tell the user
     if(sUserBillData.u32TotalMonth == 0)
