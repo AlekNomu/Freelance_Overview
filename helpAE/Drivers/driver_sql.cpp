@@ -132,6 +132,7 @@ bool Driver_SQL::addBill(sBillData _sBillData)
     query.bindValue(":costs", _sBillData.u16Costs);
     query.bindValue(":maxae", _sBillData.u32MaxAE);
     query.bindValue(":monthgap", _sBillData.u8MonthGap);
+    query.bindValue(":billterm", _sBillData.sBillTerm);
     query.bindValue(":tva", _sBillData.bIsTVA);
 
     // Execute the query when all datas are filled
@@ -207,6 +208,7 @@ sBillData Driver_SQL::getBillFromGivenDate(uint16_t _u16Year, uint8_t _u8Month)
         _sResult.u16Costs = _qQuery.value("Costs").toUInt();
         _sResult.u32MaxAE = _qQuery.value("MaxAE").toUInt();
         _sResult.u8MonthGap = _qQuery.value("MonthGap").toUInt();
+        _sResult.sBillTerm = _qQuery.value("BillTerm").toString();
         _sResult.bIsTVA = _qQuery.value("TVA").toBool();
     }
 

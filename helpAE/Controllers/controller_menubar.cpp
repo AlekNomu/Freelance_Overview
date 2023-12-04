@@ -228,62 +228,6 @@ void Controller_MenuBar::editBillName(void)
     popup.exec();
 }
 
-void Controller_MenuBar::editBillTerm(void)
-{
-    QDialog popup(this);
-    popup.setWindowTitle(TEXT_BILL_TERM);
-    QVariant _vValue;
-    uint8_t _u8BillTerm = 0;
-
-    // Create widgets
-    QLabel * _qBillLabel = new QLabel(TEXT_BILL_TERM_LONG, &popup);
-    QLineEdit * _qLineEditBillTerm = new QLineEdit(&popup);
-    QPushButton * _qSaveButton = new QPushButton(TEXT_SAVE, &popup);
-    QPushButton * _qCancelButton = new QPushButton(TEXT_CANCEL, &popup);
-    QStringList _qslChoices = {TEXT_MONTH_YEAR, TEXT_NUMBER};
-    QVBoxLayout * _qvLayout = new QVBoxLayout(&popup);
-    QHBoxLayout * _qhButtonLayout = new QHBoxLayout;
-
-    // Create vertical layout to organize widgets
-    _qvLayout->addWidget(_qBillLabel);
-    _qvLayout->addWidget(_qLineEditBillTerm);
-    _qhButtonLayout->addWidget(_qSaveButton);
-    _qhButtonLayout->addWidget(_qCancelButton);
-    _qvLayout->addLayout(_qhButtonLayout);
-
-    // Get the old value saved
-    if(MD_Bill::loadBillData(TEXT_BILL_TERM, _vValue) && _vValue.canConvert<uint8_t>()) {
-        _u8BillTerm = _vValue.value<uint8_t>();
-    }
-
-    // Set the value
-    _qLineEditBillTerm->setText(QString::number(_u8BillTerm));
-
-    // User has accepted the popup to save the data
-    QObject::connect(_qSaveButton, &QPushButton::released, [&]()
-    {
-        // The value is not in the bounds -> Tell the user to set a correct value
-        if(_qLineEditBillTerm->text().toInt() > MAX_BILL_TERM || _qLineEditBillTerm->text().toInt() < MIN_BILL_TERM)
-        {
-            QMessageBox::warning(this, TEXT_ERROR, TEXT_WRONG_DATA);
-        }
-        else
-        {
-            // Save the choice
-            MD_Bill::saveBillData(TEXT_BILL_TERM, (uint8_t)_qLineEditBillTerm->text().toInt());
-            popup.close();
-        }
-    });
-
-    // User has accepted the popup to save the data
-    QObject::connect(_qCancelButton, &QPushButton::released, [&]()
-    {
-        popup.close();
-    });
-
-    popup.exec();
-}
-
 void Controller_MenuBar::editTaxRate(void)
 {
     QDialog popup(this);

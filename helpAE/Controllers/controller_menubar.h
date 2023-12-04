@@ -34,7 +34,6 @@ public:
     void UserDirectorySelection(void);
     void setUserInformation(void);
     void editBillName(void);
-    void editBillTerm(void);
     void editTaxRate(void);
 
 private:

@@ -27,6 +27,7 @@ typedef struct
     double u16Costs; /**< All costs for a month */
     uint32_t u32MaxAE; /**< Max small company money for a year */
     uint8_t u8MonthGap; /**< The number of month gapped to receive the money from the bill */
+    QString sBillTerm; /**< Bill term date in QString format dd/MM/yyyy */
     bool bIsTVA; /**< True if TVA has to be billed */
 }sBillData;
 

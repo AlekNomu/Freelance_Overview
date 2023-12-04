@@ -47,6 +47,8 @@ public:
 
     void updateTVA(bool _bValue);
 
+    void updateBillTerm(uint8_t _u8Index);
+
 private:
     /****** Private functions *******/
     /*
@@ -66,6 +68,20 @@ private:
      * @details It get the data and fill the struct to apply later
     */
     void getTableData(void);
+    /**
+     * @brief This function checks if TVA needs to be activated
+     */
+    void checkTVA(void);
+    /**
+     * @brief Set the month gap according to the user choice on the UI
+     */
+    void updateMonthGap(void);
+    /**
+     * @brief Set the bill term date
+     * @details This function provides securities on the min/max date the user can set
+     * @param _bStart : True if app startup
+     */
+    void setBillTermDate(bool _bStart);
 
     /***** Private variables ******/
     Ui::MainWindow * pUI;
@@ -84,11 +100,8 @@ private:
 
     QModelIndexList qSelectedIndexes; // Indexes selected for the ListView
 
-    double dUrsaff; // Ursaff costs in %
-    double dVl; // Versement libératoire costs in %
-    uint16_t u16Costs; // All costs (insurance etc ...)
-    uint32_t u32MaxAE; // Max € for a year as AE
-
+    uint8_t u8BillTerm; /**< Bill term choice from the user */
+    bool bStarted; /**< true if the app is started */
 };
 
 #endif // CONTROLLER_ACTIVITIES_H

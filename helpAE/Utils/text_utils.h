@@ -58,11 +58,12 @@
 #define TEXT_BILL_CHOICE "Quel numéro de facture souhaitez-vous choisir ?"
 #define TEXT_MONTH_YEAR "Mois_année"
 #define TEXT_NUMBER "Nombre"
-#define TEXT_BILL_TERM_LONG "Quel est l'échéance de votre facture ? (Valeur de 0 à 90 jours)"
 #define TEXT_BILL_TERM "Échéance de la facture"
 #define TEXT_EDIT_TAXE_RATE "Éditer mon taux d'imposition"
 #define TEXT_YEAR "Année"
 #define TEXT_TAXE_RATE "Taux d'imposition"
+#define TEXT_END_OF_NEXT_MONTH "À la fin du mois prochain"
+#define TEXT_DATE_CHOICE "Choix de la date"
 
 // Define constants for JSON keys
 #define KEY_YEAR "year"

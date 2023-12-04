@@ -38,12 +38,13 @@ private slots:
 
     void on_checkBox_TVA_stateChanged(int arg1);
 
+    void on_BillTermChoice_comboBox_currentIndexChanged(int index);
+
     void about(void);
     void how_to_use(void);
     void FolderSelectionPopup(void);
     void setUserDatasPopup(void);
     void editBillName(void);
-    void editBillTerm(void);
     void editTaxRate(void);
 
 private:

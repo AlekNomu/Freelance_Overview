@@ -20,7 +20,6 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->actionOutputFolderPathPopup, SIGNAL(triggered()), this, SLOT(FolderSelectionPopup()));
     connect(ui->actionEditUserDatas, SIGNAL(triggered()), this, SLOT(setUserDatasPopup()));
     connect(ui->actionEditBillName, SIGNAL(triggered()), this, SLOT(editBillName()));
-    connect(ui->actionModifyBillTerm, SIGNAL(triggered()), this, SLOT(editBillTerm()));
     connect(ui->actionEditTaxRate, SIGNAL(triggered()), this, SLOT(editTaxRate()));
 
     // Set the style of the application
@@ -128,12 +127,12 @@ void MainWindow::editBillName(void)
     oCtrlMenuBar.editBillName();
 }
 
-void MainWindow::editBillTerm(void)
-{
-    oCtrlMenuBar.editBillTerm();
-}
-
 void MainWindow::editTaxRate(void)
 {
     oCtrlMenuBar.editTaxRate();
+}
+
+void MainWindow::on_BillTermChoice_comboBox_currentIndexChanged(int index)
+{
+    oCtrlActivities.updateBillTerm(index);
 }
