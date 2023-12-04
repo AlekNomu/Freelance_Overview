@@ -4,10 +4,10 @@
 #include "Utils/text_utils.h"
 #include "Utils/common.h"
 #include "Drivers/driver_sql.h"
-
+#include <QProgressBar>
 /****** Defines *******/
 
-Controller_Billing::Controller_Billing()
+Controller_Billing::Controller_Billing(QWidget *parent) : QMainWindow(parent)
 {
 
 }
@@ -66,20 +66,22 @@ void Controller_Billing::generateBill(void)
         return;
     }
 
-    // Use the data from the JSON
+    // Use the data from the DB
     _u8ErrorConvert = oDrvWord.convert(sUserBillData.u16TJM, sUserBillData.dWorkDays, sUserBillData.u32TotalMonth, sUserBillData.bIsTVA, sUserBillData.sBillTerm, &_sOutputFilePath);
 
-    switch(_u8ErrorConvert)
+    // Catch the potential error
+    if(_u8ErrorConvert == E_ERROR_FILE_EXIST)
     {
-    case E_ERROR_PYTHON_NO_PATH:
-
-        QMessageBox::critical(this, TEXT_ERROR, TEXT_NO_PYTHON);
-        break;
-    case E_ERROR_FILE_EXIST:
         QMessageBox::critical(this, TEXT_ERROR, TEXT_FILE_EXIST);
-        break;
-    default:
-        break;
+    }
+
+    ManageProgressBar();
+    _u8ErrorConvert = oDrvWord.waitForFinished();
+
+    // Catch the potential error
+    if(_u8ErrorConvert == E_ERROR_PYTHON_NO_PATH)
+    {
+        QMessageBox::critical(this, TEXT_ERROR, TEXT_NO_PYTHON);
     }
 
     // Open the msgBox and wait an answer
@@ -99,4 +101,41 @@ void Controller_Billing::generateBill(void)
             QMessageBox::critical(this, TEXT_ERROR, TEXT_FILE_DONT_EXIST);
         }
     }
+}
+
+/******************** Private functions *******************/
+void Controller_Billing::ManageProgressBar(void)
+{
+    QProgressBar * _qProgressBar;
+
+    // Set the popup size
+    QDialog popup = QDialog(this);
+    popup.setFixedSize(300, 100);
+    setWindowTitle(TEXT_LOADING);
+
+    // progress bar range et size
+    _qProgressBar = new QProgressBar(&popup);
+    _qProgressBar->setRange(0, 100);
+    _qProgressBar->setGeometry(30, 30, 240, 25);
+
+    // create a timer for the progressbar
+    QTimer * _qTimer = new QTimer(&popup);
+    _qTimer->start(25); // start timer
+
+    QObject::connect(_qTimer, &QTimer::timeout, [&]() {
+        // Update the percent everytime we enter here
+        _qProgressBar->setValue(_qProgressBar->value() + 1);
+
+        // When the progress bar is full, stop the timer
+        if (_qProgressBar->value() >= _qProgressBar->maximum())
+        {
+            _qTimer->stop();
+            popup.close();
+        }
+    });
+
+    _qProgressBar->show();
+    _qProgressBar->setVisible(true);
+
+    popup.exec();
 }

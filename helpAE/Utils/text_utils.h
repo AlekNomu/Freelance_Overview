@@ -65,6 +65,7 @@
 #define TEXT_TAXE_RATE "Taux d'imposition"
 #define TEXT_END_OF_NEXT_MONTH "À la fin du mois prochain"
 #define TEXT_DATE_CHOICE "Choix de la date"
+#define TEXT_LOADING "Chargement..."
 
 // Define constants for JSON keys
 #define KEY_YEAR "year"

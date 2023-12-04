@@ -5,7 +5,6 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <QString>
-#include <QMessageBox>
 #include "ui_mainwindow.h"
 
 /****** Defines *******/

@@ -7,6 +7,7 @@
 #include <QList>
 #include <QtWidgets/QCalendarWidget>
 #include <QFile>
+#include <QProcess>
 
 /****** Defines *******/
 #define FILE_TYPE_DOCX "docx"
@@ -41,15 +42,17 @@ public:
      * return E_ERROR_DATA : status of the fonction
     */
     uint8_t convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _u16TotalPrice, bool _bTVA, QString _sBillTermDate, QString * _sOutputPath);
+    /**
+     * @brief Wait the process of python file to be finished
+     * @return return error see @E_ERROR_DATA
+     */
+    uint8_t waitForFinished(void);
 private:
     /****** Private functions *******/
 
 
     /***** Private variables ******/
-    QFile jsonFile; /**< JSON file the user has filled */
-    uint16_t u16TJM; /**< TJM for the month asked */
-    uint8_t u8WorkDays; /**< Worked days for the month */
-    uint16_t u16TotalPrice; /**< Total price for the month */
+    QProcess vProcess; /**< Process for python file */
     QString sOutputFolderPath; /**< Output folder path */
 };
 

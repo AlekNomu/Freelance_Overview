@@ -4,6 +4,7 @@
 #include <QIcon>
 #include <QPalette>
 #include <QStyleFactory>
+#include "Utils/text_utils.h"
 
 
 /********* Defines ********/
@@ -13,6 +14,11 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    this->setMinimumWidth(this->width());
+    this->setMinimumHeight(this->height());
+    ui->menubar->setMinimumWidth(this->width());
+    this->setWindowTitle(TEXT_APP_TITLE);
+    this->setWindowIcon(QIcon(":/icons/img/help_AE_icon.ico"));
 
     // Add signals for the about and how to use slot
     connect(ui->actionAbout, SIGNAL(triggered()), this, SLOT(about()));

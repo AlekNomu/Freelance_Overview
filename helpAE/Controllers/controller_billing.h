@@ -18,9 +18,10 @@
 /****** Class *******/
 class Controller_Billing : public QMainWindow
 {
+    Q_OBJECT
 public:
     /****** Constructor *******/
-    Controller_Billing();
+    Controller_Billing(QWidget *parent = nullptr);
     ~Controller_Billing();
 
     /****** Public functions *******/
@@ -34,7 +35,7 @@ public:
 
 private:
     /****** Private functions *******/
-
+    void ManageProgressBar(void);
 
     /***** Private variables ******/
     Ui::MainWindow * pUI;
