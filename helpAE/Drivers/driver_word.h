@@ -18,6 +18,7 @@ typedef enum
     E_ERROR_NO = 0,
     E_ERROR_NO_DATA,
     E_ERROR_PYTHON_NO_PATH,
+    E_ERROR_FILE_EXIST,
 }E_ERROR_DATA;
 
 /****** Class *******/
@@ -34,10 +35,12 @@ public:
      * @param[in] _u16TJM : TJM for the month asked
      * @param[in] _u8WorkDays : Worked days for the month asked
      * @param[in] _u8WorkDays : Total price for the month asked
+     * @param[in] _bTVA : true if tva is present
+     * @param[in] _sBillTermDate : Date of the bill term
      * @param[in] _sOutputPath : Output PDF file path
      * return E_ERROR_DATA : status of the fonction
     */
-    uint8_t convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _u16TotalPrice, QString * _sOutputPath);
+    uint8_t convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _u16TotalPrice, bool _bTVA, QString _sBillTermDate, QString * _sOutputPath);
 private:
     /****** Private functions *******/
 

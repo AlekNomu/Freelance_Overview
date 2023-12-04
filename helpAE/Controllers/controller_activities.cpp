@@ -480,9 +480,8 @@ void Controller_Activities::updateMonthGap(void)
     // User choice is end of next month
     if(u8BillTerm == BILL_TERM_MONTH)
     {
-        // Add 2 months 1 for using, 1 for gap between var and qdate
-        _qDate.setDate(sUserBillData.u16Year, sUserBillData.u8Month, _u8Day);
-        _qDate = _qDate.addMonths(2);
+        _qDate.setDate(sUserBillData.u16Year, (sUserBillData.u8Month + 1), _u8Day);
+        _qDate = _qDate.addMonths(1);
         _u8Day = _qDate.daysInMonth();
         _qDate.setDate(_qDate.year(), _qDate.month(), _u8Day);
 

@@ -67,12 +67,19 @@ void Controller_Billing::generateBill(void)
     }
 
     // Use the data from the JSON
-    _u8ErrorConvert = oDrvWord.convert(sUserBillData.u16TJM, sUserBillData.dWorkDays, sUserBillData.u32TotalMonth, &_sOutputFilePath);
+    _u8ErrorConvert = oDrvWord.convert(sUserBillData.u16TJM, sUserBillData.dWorkDays, sUserBillData.u32TotalMonth, sUserBillData.bIsTVA, sUserBillData.sBillTerm, &_sOutputFilePath);
 
-    // Python has not been found, tell the user
-    if(_u8ErrorConvert == E_ERROR_PYTHON_NO_PATH)
+    switch(_u8ErrorConvert)
     {
+    case E_ERROR_PYTHON_NO_PATH:
+
         QMessageBox::critical(this, TEXT_ERROR, TEXT_NO_PYTHON);
+        break;
+    case E_ERROR_FILE_EXIST:
+        QMessageBox::critical(this, TEXT_ERROR, TEXT_FILE_EXIST);
+        break;
+    default:
+        break;
     }
 
     // Open the msgBox and wait an answer

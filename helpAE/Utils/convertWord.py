@@ -5,7 +5,7 @@ from docx2pdf import convert
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
 
-def modify_docx(docx_path, keyword1, billing_name, keyword2, nbDaysWorked, keyword3, TJMprice, keyword4, totalPrice, output_file_path):
+def modify_docx(docx_path, keyword1, billing_name, keyword2, nbDaysWorked, keyword3, TJMprice, keyword4, totalPrice, keyword5, billTerm, keyword6, tvaPrice, keyword7, totalPriceTva, output_file_path):
     """
     Function to search and replace 2 keywords into a docx document.
     """
@@ -23,9 +23,7 @@ def modify_docx(docx_path, keyword1, billing_name, keyword2, nbDaysWorked, keywo
 
         # Get the current date and new variable
         current_date = datetime.today().strftime('%d/%m/%Y')
-        date_month_later = (datetime.today() + relativedelta(months=1)).strftime('%d/%m/%Y')
-        keyword5 = "VAR5"
-        keyword6 = "VAR6"
+        keyword8 = "VAR8"
 
         # Go to all the paragraph of the document
         for paragraph in doc.paragraphs:
@@ -40,9 +38,13 @@ def modify_docx(docx_path, keyword1, billing_name, keyword2, nbDaysWorked, keywo
                 if keyword4 in run.text:
                     run.text = run.text.replace(keyword4, totalPrice)
                 if keyword5 in run.text:
-                    run.text = run.text.replace(keyword5, current_date)
+                    run.text = run.text.replace(keyword5, billTerm)
                 if keyword6 in run.text:
-                    run.text = run.text.replace(keyword6, date_month_later)
+                    run.text = run.text.replace(keyword6, tvaPrice)
+                if keyword7 in run.text:
+                    run.text = run.text.replace(keyword7, totalPriceTva)
+                if keyword8 in run.text:
+                    run.text = run.text.replace(keyword8, current_date)
 
             # Go through all the tables of the document
             for table in doc.tables:
@@ -61,9 +63,13 @@ def modify_docx(docx_path, keyword1, billing_name, keyword2, nbDaysWorked, keywo
                             if keyword4 in paragraph.text:
                                 paragraph.text = paragraph.text.replace(keyword4, totalPrice)
                             if keyword5 in paragraph.text:
-                                paragraph.text = paragraph.text.replace(keyword5, current_date)
+                                paragraph.text = paragraph.text.replace(keyword5, billTerm)
                             if keyword6 in paragraph.text:
-                                paragraph.text = paragraph.text.replace(keyword6, date_month_later)
+                                paragraph.text = paragraph.text.replace(keyword6, tvaPrice)
+                            if keyword7 in paragraph.text:
+                                paragraph.text = paragraph.text.replace(keyword7, totalPriceTva)
+                            if keyword8 in paragraph.text:
+                                paragraph.text = paragraph.text.replace(keyword8, current_date)
 
         # Save the modified docx into the new path
         doc.save(output_file_path)
@@ -81,8 +87,8 @@ def modify_docx(docx_path, keyword1, billing_name, keyword2, nbDaysWorked, keywo
 
 # Call the function with the necessary args
 if __name__ == "__main__":
-    if len(sys.argv) != 11:
-        print("Usage: python script.py <docx_path> <keyword1> <billing_name> <keyword2> <nbDaysWorked> <keyword3> <TJMprice> <keyword4> <totalPrice> <output_file_path>")
+    if len(sys.argv) != 17:
+        print("Usage: python script.py <docx_path> <keyword1> <billing_name> <keyword2> <nbDaysWorked> <keyword3> <TJMprice> <keyword4> <totalPrice> <keyword5> <billTerm> <keyword6> <tvaPrice> <keyword7> <totalPriceTva> <output_file_path>")
         sys.exit(1)
     docx_path = sys.argv[1]
     keyword1 = sys.argv[2]
@@ -93,5 +99,11 @@ if __name__ == "__main__":
     TJMprice = sys.argv[7]
     keyword4 = sys.argv[8]
     totalPrice = sys.argv[9]
-    output_file_path = sys.argv[10]
-    modify_docx(docx_path, keyword1, billing_name, keyword2, nbDaysWorked, keyword3, TJMprice, keyword4, totalPrice, output_file_path)
+    keyword5 = sys.argv[10]
+    billTerm = sys.argv[11]
+    keyword6 = sys.argv[12]
+    tvaPrice = sys.argv[13]
+    keyword7 = sys.argv[14]
+    totalPriceTva = sys.argv[15]
+    output_file_path = sys.argv[16]
+    modify_docx(docx_path, keyword1, billing_name, keyword2, nbDaysWorked, keyword3, TJMprice, keyword4, totalPrice, keyword5, billTerm, keyword6, tvaPrice, keyword7, totalPriceTva, output_file_path)
