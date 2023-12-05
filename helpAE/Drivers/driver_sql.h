@@ -2,7 +2,6 @@
 #define DRIVER_SQL_H
 
 #include <stdint.h>
-#include <stdio.h>
 #include <QString>
 #include <QtSql>
 #include <QFile>
@@ -101,6 +100,20 @@ public:
      * @param[in] _dTaxeRate : New taxe rate to update
      */
     static void setTaxeRateForAllMonthsInYear(uint16_t _u16Year, double _dTaxeRate);
+    /**
+     * @brief Get the sum of money earned for a year + monthgap
+     * @details Static because it is used by the excel file
+     * @param _u16Year : Year selected
+     * @return Money earned or 0 if error
+     */
+    static uint32_t getTotalMonthByYearAndGap(uint16_t _u16Year);
+    /**
+     * @brief Get the sum of days worked for a year + monthgap
+     * @details Static because it is used by the excel file
+     * @param _u16Year : Year selected
+     * @return Sum of days worked or 0 if error
+     */
+    static uint32_t getTotalDaysByYearAndGap(uint16_t _u16Year);
     /**
      * @brief Gives the status of database
      * @return true if opened

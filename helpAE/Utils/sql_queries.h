@@ -35,5 +35,7 @@
 #define QUERY_TOTAL_CA_FOR_YEAR "SELECT SUM(TotalMonth) FROM Billing WHERE Year = :year"
 #define QUERY_MAX_TAXE_RATE_YEAR "SELECT MAX(Taxes) FROM Billing WHERE Year = :year"
 #define QUERY_UPDATE_TAXE_RATE "UPDATE Billing SET Taxes = :taxes WHERE Year = :year AND Month = :month"
+#define QUERY_TOTALMONTH_YEAR_GAP "SELECT SUM(TotalMonth) FROM Billing WHERE (Year = :year AND (Month + MonthGap) <= 12) OR (Year = :previousYear AND (Month + MonthGap) > 12)"
+#define QUERY_TOTALDAYS_YEAR_GAP "SELECT SUM(WorkDays) FROM Billing WHERE (Year = :year AND (Month + MonthGap) <= 12) OR (Year = :previousYear AND (Month + MonthGap) > 12)"
 
 #endif // SQL_QUERIES_H

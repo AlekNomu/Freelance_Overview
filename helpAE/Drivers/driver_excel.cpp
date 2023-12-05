@@ -190,8 +190,8 @@ void Driver_Excel::writeDaysWorked(uint16_t _u16Year, uint8_t _u8Month, uint64_t
 void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
 {
     QSet<uint8_t> _qSetMonths;
-    double _dTotalYear = 0;
-    double _dTotalDaysYear = 0;
+    uint32_t _dTotalDaysYear = 0;
+    uint32_t _dTotalMonthYear = 0;
     double _dNetVl = 0;
     double _dNetNormal = 0;
     uint8_t _u8MonthsNb = 0;
@@ -199,22 +199,6 @@ void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
     // Create the excel sheet
     _pExcel->addSheet(TEXT_OVERVIEW);
     _pExcel->selectSheet(TEXT_OVERVIEW);
-
-    // Create the excel sheet
-    _pExcel->addSheet(TEXT_OVERVIEW);
-    _pExcel->selectSheet(TEXT_OVERVIEW);
-
-    _qSetMonths = poDriverSQL->getMonthsForYear(_u16Year);
-    // Sort the months
-    QList<uint8_t> _qListMonths(_qSetMonths.begin(), _qSetMonths.end());
-    std::sort(_qListMonths.begin(), _qListMonths.end(), std::less<uint8_t>());
-
-    // Check if year it is empty
-    if(_qSetMonths.isEmpty())
-    {
-        delete _pExcel;
-        return;
-    }
 
     // Set the array for all months and quarters
     _u8MonthsNb = setArrayYear(_u16Year);
@@ -234,6 +218,18 @@ void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
     _pExcel->write(u16Row, (u16Col + 2), TEXT_NET_VL, getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
     _pExcel->write(u16Row, (u16Col + 3), TEXT_NORMAL, getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
     u16Row++;
+
+    _qSetMonths = poDriverSQL->getMonthsForYear(_u16Year);
+    // Sort the months
+    QList<uint8_t> _qListMonths(_qSetMonths.begin(), _qSetMonths.end());
+    std::sort(_qListMonths.begin(), _qListMonths.end(), std::less<uint8_t>());
+
+    // Check if year it is empty
+    if(_qSetMonths.isEmpty())
+    {
+        delete _pExcel;
+        return;
+    }
 
     // Check all months
     for(uint8_t _u8Month : _qListMonths)
@@ -255,17 +251,14 @@ void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
         _pExcel->write(u16Row, (u16Col + 2), QString::number(_dNetVl) + " €", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GREEN, E_CELL_BORDER_ALL_THIN));
         _pExcel->write(u16Row, (u16Col + 3), QString::number(_dNetNormal) + " €", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GRAY, E_CELL_BORDER_ALL_THIN));
         u16Row++;
-
-        // Add the total for the year
-        _dTotalYear += sUserBillData.u32TotalMonth;
-        _dTotalDaysYear += sUserBillData.dWorkDays;
     }
-    // Increment row for the iteration
-    u16Row++;
+
+    // Set the value with the month gap to be more realistic
+    _dTotalDaysYear = Driver_SQL::getTotalDaysByYearAndGap(_u16Year);
+    _dTotalMonthYear = Driver_SQL::getTotalMonthByYearAndGap(_u16Year);
 
     _pExcel->write(u16Row, u16Col, TEXT_DAYS_TOTAL_IN + QString::number(_u16Year), getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
     _pExcel->write(u16Row, (u16Col + 1), _dTotalDaysYear, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
-
     u16Row++;
 
     // Write the number of days remaining for the year before you exceed
@@ -283,7 +276,7 @@ void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
     u16Row++;
 
     _pExcel->write(u16Row, u16Col, TEXT_TOTAL_CA + QString::number(_u16Year), getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
-    _pExcel->write(u16Row, (u16Col + 1), QString::number(_dTotalYear) + " €", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
+    _pExcel->write(u16Row, (u16Col + 1), QString::number(_dTotalMonthYear) + " €", getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
     u16Row++;
 
     // At the end, resize all the columns to be easier to read

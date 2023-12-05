@@ -5,7 +5,6 @@
 #include <QDate>
 #include <QCoreApplication>
 #include <QMessageBox>
-#include <memory>
 /****** Defines *******/
 
 Driver_SQL::Driver_SQL()
@@ -422,4 +421,58 @@ void Driver_SQL::setTaxeRateForAllMonthsInYear(uint16_t _u16Year, double _dTaxeR
 #endif
         }
     }
+}
+
+uint32_t Driver_SQL::getTotalMonthByYearAndGap(uint16_t _u16Year)
+{
+    uint32_t _u32TotalMonthSum = 0;
+    QSqlQuery _qQuery;
+
+    // Prepare the query to ask months
+    _qQuery.prepare(QUERY_TOTALMONTH_YEAR_GAP);
+    _qQuery.bindValue(":year", _u16Year);
+    _qQuery.bindValue(":previousYear", (_u16Year - 1));
+
+    if (!_qQuery.exec())
+    {
+#ifdef QT_DEBUG
+        qDebug() << "Query execution error:" << _qQuery.lastError().text();
+#endif
+        return _u32TotalMonthSum;
+    }
+
+    // While there are months in this year in the database, continue
+    while (_qQuery.next())
+    {
+        _u32TotalMonthSum = _qQuery.value(0).toDouble();
+    }
+
+    return _u32TotalMonthSum;
+}
+
+uint32_t Driver_SQL::getTotalDaysByYearAndGap(uint16_t _u16Year)
+{
+    uint32_t _u32TotalDaysSum = 0;
+    QSqlQuery _qQuery;
+
+    // Prepare the query to ask months
+    _qQuery.prepare(QUERY_TOTALDAYS_YEAR_GAP);
+    _qQuery.bindValue(":year", _u16Year);
+    _qQuery.bindValue(":previousYear", (_u16Year - 1));
+
+    if (!_qQuery.exec())
+    {
+#ifdef QT_DEBUG
+        qDebug() << "Query execution error:" << _qQuery.lastError().text();
+#endif
+        return _u32TotalDaysSum;
+    }
+
+    // While there are months in this year in the database, continue
+    while (_qQuery.next())
+    {
+        _u32TotalDaysSum = _qQuery.value(0).toDouble();
+    }
+
+    return _u32TotalDaysSum;
 }
