@@ -16,9 +16,6 @@
 #define VARIABLE6_TO_SET "VAR6"
 #define VARIABLE7_TO_SET "VAR7"
 
-#define BILL_MONTH_YEAR (0)
-#define BILL_NUMBER (1)
-
 Driver_Word::Driver_Word()
 {
     sOutputFolderPath = NULL;
@@ -34,13 +31,12 @@ uint8_t Driver_Word::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _u1
     uint8_t _u8Result = E_ERROR_NO;
     uint8_t _u8BillChoice = 0;
     uint32_t _u32BillNumber = 0;
-    QVariant _vValue;
     QString _sSourceFilePath;
     double _dTotalPriceTva = _u16TotalPrice * 1.2;
     double _dTVAPrice = _u16TotalPrice * 0.2;
 
-    // Update folder paths
-    sOutputFolderPath = MD_User_Infos::loadFolderPath();
+    // Update folder path
+    *_sOutputPath = MD_User_Infos::getFolderPath();
 
 #ifndef QT_DEBUG
     // Take the good file according to TVA status
@@ -74,25 +70,21 @@ uint8_t Driver_Word::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _u1
     QString _sCmdPath = QStandardPaths::findExecutable("cmd");
     QStringList _asArguments;
 
-    if(MD_Bill::loadBillData(TEXT_BILL_NAME, _vValue) && _vValue.canConvert<uint8_t>()) {
-        _u8BillChoice = _vValue.value<uint8_t>();
-    }
+    MD_Bill::getValue(E_MD_ATTR_BILL_NAME, &_u8BillChoice);
 
     // According to the user choice, set the bill name
-    if(_u8BillChoice == BILL_MONTH_YEAR)
+    if(_u8BillChoice == BILL_NAME_MONTH_YEAR)
     {
         _sFileNameBilling = QString::number(QDate::currentDate().month()) + "_" + QString::number(QDate::currentDate().year());
     }
     else
     {
-        if(MD_Bill::loadBillData(TEXT_NUMBER, _vValue) && _vValue.canConvert<uint32_t>()) {
-            _u32BillNumber = _vValue.value<uint32_t>();
-        }
+        MD_Bill::getValue(E_MD_ATTR_BILL_NUMBER, &_u32BillNumber);
 
-        _u32BillNumber++;
         _sFileNameBilling = QString::number(_u32BillNumber);
+        _u32BillNumber++;
 
-        MD_Bill::saveBillData(TEXT_NUMBER, _u32BillNumber);
+        MD_Bill::setValue(E_MD_ATTR_BILL_NUMBER, _u32BillNumber);
     }
 
     _sDestinationFilePath = sOutputFolderPath + "\\" + "Facture_" + _sFileNameBilling + ".docx";

@@ -128,7 +128,7 @@ bool Driver_Excel::convert(void)
     _pExcel->selectSheet(OVERVIEW_SHEET);
 
     // Create the path for the output file
-    sOutputFolderPath = MD_User_Infos::loadFolderPath();
+    sOutputFolderPath = MD_User_Infos::getFolderPath();
     QString sFilePath = sOutputFolderPath + "/" + "Freelance_Overview.xlsx";
     _pExcel->saveAs(sFilePath);
     _bResult = true;

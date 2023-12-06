@@ -9,12 +9,6 @@
 #include "Modeldatas/md_bill.h"
 
 /****** Defines *******/
-#define DEFAULT_TJM (400)
-#define DEFAULT_URSAFF (21.3)
-#define DEFAULT_VL (2.2)
-#define DEFAULT_TAXES (19.5)
-#define DEFAULT_COSTS (50)
-#define DEFAULT_MAX_AE (77700)
 #define MIN_BILL_TERM (0)
 #define MAX_BILL_TERM (90)
 #define YEARS_TO_SHOW (9)
@@ -71,7 +65,7 @@ void Controller_MenuBar::UserDirectorySelection(void)
         {
             sFolderPath = _sFolderPath;
             QMessageBox::information(this, TEXT_FOLDER_SELECTED, TEXT_PATH_SELECTED + sFolderPath);
-            MD_User_Infos::saveFolderPath(_sFolderPath);
+            MD_User_Infos::setValue(E_MD_ATTR_USER_INFOS_FOLDER_PATH, _sFolderPath);
         }
     }
 }
@@ -128,28 +122,15 @@ void Controller_MenuBar::setUserInformation(void)
     connect(cancelButton, &QPushButton::clicked, &popup, &QDialog::reject);
 
     /* -------------- LOAD ALL VALUES ---------------------- */
-    QVariant vValue;
-    if(MD_User_Infos::loadUserData(KEY_TJM, vValue) && vValue.canConvert<uint16_t>()) {
-        _u16TJM = vValue.value<uint16_t>();
-    }
-    if(MD_User_Infos::loadUserData(TEXT_URSAFF, vValue) && vValue.canConvert<double>()) {
-        _dUrsaff = vValue.value<double>();
-        _dUrsaff *= 100;
-    }
-    if(MD_User_Infos::loadUserData(TEXT_VL, vValue) && vValue.canConvert<double>()) {
-        _dVl = vValue.value<double>();
-        _dVl *= 100;
-    }
-    if(MD_User_Infos::loadUserData(TEXT_TAXES, vValue) && vValue.canConvert<double>()) {
-        _dTaxes = vValue.value<double>();
-        _dTaxes *= 100;
-    }
-    if(MD_User_Infos::loadUserData(TEXT_COSTS, vValue) && vValue.canConvert<uint16_t>()) {
-        _u16Costs = vValue.value<uint16_t>();
-    }
-    if(MD_User_Infos::loadUserData(TEXT_MAX_CA, vValue) && vValue.canConvert<uint32_t>()) {
-        _u32MaxAE = vValue.value<uint32_t>();
-    }
+    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_TJM, &_u16TJM);
+    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_URSAFF, &_dUrsaff);
+    _dUrsaff *= 100;
+    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_VL, &_dVl);
+    _dVl *= 100;
+    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_TAXES_RATE, &_dTaxes);
+    _dTaxes *= 100;
+    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_COSTS, &_u16Costs);
+    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_MAX_AE, &_u32MaxAE);
     /* -------------- END LOAD ALL VALUES ---------------------- */
 
     lineEditTJM->setText(QString::number(_u16TJM));
@@ -169,12 +150,13 @@ void Controller_MenuBar::setUserInformation(void)
         _u16Costs = lineEditCosts->text().toInt();
         _u32MaxAE = lineEditMaxAE->text().toInt();
 
-        MD_User_Infos::saveUserData(KEY_TJM, _u16TJM);
-        MD_User_Infos::saveUserData(TEXT_URSAFF, _dUrsaff);
-        MD_User_Infos::saveUserData(TEXT_VL, _dVl);
-        MD_User_Infos::saveUserData(TEXT_TAXES, _dTaxes);
-        MD_User_Infos::saveUserData(TEXT_COSTS, _u16Costs);
-        MD_User_Infos::saveUserData(TEXT_MAX_CA, _u32MaxAE);
+        // Save all the values
+        MD_User_Infos::setValue(E_MD_ATTR_USER_INFOS_TJM, _u16TJM);
+        MD_User_Infos::setValue(E_MD_ATTR_USER_INFOS_URSAFF, _dUrsaff);
+        MD_User_Infos::setValue(E_MD_ATTR_USER_INFOS_VL, _dVl);
+        MD_User_Infos::setValue(E_MD_ATTR_USER_INFOS_TAXES_RATE, _dTaxes);
+        MD_User_Infos::setValue(E_MD_ATTR_USER_INFOS_COSTS, _u16Costs);
+        MD_User_Infos::setValue(E_MD_ATTR_USER_INFOS_MAX_AE, _u32MaxAE);
     }
 }
 
@@ -204,9 +186,7 @@ void Controller_MenuBar::editBillName(void)
     _qvLayout->addLayout(_qhButtonLayout);
 
     // Get the old value saved
-    if(MD_Bill::loadBillData(TEXT_BILL_NAME, _vValue) && _vValue.canConvert<uint8_t>()) {
-        _u8BillChoice = _vValue.value<uint8_t>();
-    }
+    MD_Bill::getValue(E_MD_ATTR_BILL_NAME, &_u8BillChoice);
 
     // Set the correct index
     _qBillComboBox->setCurrentIndex(_u8BillChoice);
@@ -215,7 +195,7 @@ void Controller_MenuBar::editBillName(void)
     QObject::connect(_qSaveButton, &QPushButton::released, [&]()
     {
         // Save the choice
-        MD_Bill::saveBillData(TEXT_BILL_NAME, (uint8_t)_qBillComboBox->currentIndex());
+        MD_Bill::setValue(E_MD_ATTR_BILL_NAME, (uint8_t)_qBillComboBox->currentIndex());
         popup.close();
     });
 

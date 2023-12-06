@@ -2,9 +2,6 @@
 #define CONTROLLER_BILLING_H
 
 /****** Includes *******/
-#include <stdint.h>
-#include <stdio.h>
-#include <QString>
 #include <QMessageBox>
 #include "Drivers/driver_word.h"
 #include "ui_mainwindow.h"
@@ -30,7 +27,9 @@ public:
      * @param[in] ui : UI pointer of the mainwindow
      */
     void init(Ui::MainWindow * _pUI);
-
+    /**
+     * @brief Action from UI to generate the bill file in docx & pdf
+     */
     void generateBill(void);
 
 private:
@@ -40,11 +39,11 @@ private:
     /***** Private variables ******/
     Ui::MainWindow * pUI;
 
-    Driver_Word oDrvWord;
+    Driver_Word oDrvWord; /**< Word driver object */
     // PDF message box variables
-    QMessageBox msgBoxPDF;
-    QPushButton * btnOptionOpenPDF;
-    QPushButton * btnOptionOKPDF;
+    QMessageBox msgBoxPDF; /**< Message box for PDF generation */
+    QPushButton * btnOptionOpenPDF; /**< Button to open PDF file */
+    QPushButton * btnOptionOKPDF; /**< Button to do not open PDF file */
 };
 
 #endif // CONTROLLER_BILLING_H

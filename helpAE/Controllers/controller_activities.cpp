@@ -5,8 +5,6 @@
 #include "Utils/common.h"
 #include <QStandardItemModel>
 #include <QDesktopServices>
-#include "Modeldatas/md_user_infos.h"
-#include "Modeldatas/md_bill.h"
 
 /****** Defines *******/
 #define MIN_YEAR (2020)
@@ -15,8 +13,6 @@
 #define MAX_TJM (2000)
 #define MORNING_COLUMN (1)
 #define AFTERNOON_COLUMN (2)
-#define BILL_TERM_MONTH (0)
-#define BILL_TERM_DATE_CHOICE (1)
 #define DEFAULT_DELTA_DAYS (45)
 
 Controller_Activities::Controller_Activities()
@@ -32,12 +28,13 @@ Controller_Activities::~Controller_Activities()
 
 void Controller_Activities::init(Ui::MainWindow * _pUI)
 {
-    QVariant _vValue;
     QStringList _qslChoices = {TEXT_END_OF_NEXT_MONTH, TEXT_DATE_CHOICE};
 
     pUI = _pUI;
 
     oDrvSQL.init();
+    oMD_User_Infos.init();
+    oMD_Bill.init();
 
     // Init combobox text for months
     for(uint8_t _u8I = 1; _u8I <= NB_MONTH_IN_YEAR; _u8I++)
@@ -54,11 +51,7 @@ void Controller_Activities::init(Ui::MainWindow * _pUI)
     pUI->yearActicity_comboBox->setCurrentIndex(1);
 
     /* ---------------- TVA init ------------------------- */
-    QVariant vValue;
-    // Load all datas to set it in database
-    if(MD_User_Infos::loadUserData(TEXT_TVA, vValue) && vValue.canConvert<bool>()) {
-        sUserBillData.bIsTVA = vValue.value<bool>();
-    }
+    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_TJM, &sUserBillData.bIsTVA);
 
     // According to the value saved, set a state on the checkbox
     if(sUserBillData.bIsTVA)
@@ -71,15 +64,6 @@ void Controller_Activities::init(Ui::MainWindow * _pUI)
     }
     /* ---------------- End of TVA init ------------------------- */
 
-    /* -------- Init of the excel msg box -------------- */
-    msgBoxExcel.setWindowTitle(TEXT_SUCCESS);
-    msgBoxExcel.setText(TEXT_OPEN_FILE);
-
-    // Add 2 buttons for Excel popup
-    btnOptionOpenExcel = msgBoxExcel.addButton(TEXT_YES, QMessageBox::YesRole);
-    btnOptionNoExcel = msgBoxExcel.addButton(TEXT_NO, QMessageBox::NoRole);
-    /* -------- End of init of the excel msg box -------------- */
-
     pUI->tableView->resize(pUI->tableView->horizontalHeader()->length(), pUI->tableView->verticalHeader()->length());
 
     /* -------- Init of the billterm checkbox -------------- */
@@ -87,10 +71,7 @@ void Controller_Activities::init(Ui::MainWindow * _pUI)
     pUI->date_BillTermEdit->setDate(QDate::currentDate());
 
     // Get the old value saved
-    if(MD_Bill::loadBillData(TEXT_BILL_TERM, _vValue) && _vValue.canConvert<uint8_t>()) {
-        u8BillTerm = _vValue.value<uint8_t>();
-    }
-
+    MD_Bill::getValue(E_MD_ATTR_BILL_TERM_CHOICE, &u8BillTerm);
     pUI->BillTermChoice_comboBox->setCurrentIndex(u8BillTerm);
 
     if(u8BillTerm == BILL_TERM_MONTH)
@@ -166,25 +147,18 @@ void Controller_Activities::generateExcel(void)
     }
     else
     { // If it exists, propose the user to open the excel file
-        // Open the msgBox and wait an answer
-        msgBoxExcel.exec();
+        // Update the path
+        sFolderPath = MD_User_Infos::getFolderPath();
+        sFilePathExcel = sFolderPath + "/" + "Freelance_Overview.xlsx";
 
-        // Check which button is clicked
-        if (msgBoxExcel.clickedButton() == btnOptionOpenExcel)
+        // Open the excel file
+        if (QFile::exists(sFilePathExcel))
         {
-            // Update the path
-            sFolderPath = MD_User_Infos::loadFolderPath();
-            sFilePathExcel = sFolderPath + "/" + "Freelance_Overview.xlsx";
-
-            // Open the excel file
-            if (QFile::exists(sFilePathExcel))
-            {
-                QDesktopServices::openUrl(QUrl::fromLocalFile(sFilePathExcel));
-            }
-            else
-            {
-                QMessageBox::critical(this, TEXT_ERROR, TEXT_FILE_DONT_EXIST);
-            }
+            QDesktopServices::openUrl(QUrl::fromLocalFile(sFilePathExcel));
+        }
+        else
+        {
+            QMessageBox::critical(this, TEXT_ERROR, TEXT_FILE_DONT_EXIST);
         }
     }
 }
@@ -259,7 +233,7 @@ void Controller_Activities::updateTVA(bool _bValue)
 {
     sUserBillData.bIsTVA = _bValue;
     // Save the new value
-    MD_User_Infos::saveUserData(TEXT_TVA, sUserBillData.bIsTVA);
+    MD_User_Infos::setValue(E_MD_ATTR_USER_INFOS_TVA, sUserBillData.bIsTVA);
 }
 
 void Controller_Activities::updateBillTerm(uint8_t _u8Index)
@@ -282,7 +256,7 @@ void Controller_Activities::updateBillTerm(uint8_t _u8Index)
     if(bStarted)
     {
         setBillTermDate(false);
-        MD_Bill::saveBillData(TEXT_BILL_TERM, (uint8_t)u8BillTerm);
+        MD_Bill::setValue(E_MD_ATTR_BILL_TERM_CHOICE, u8BillTerm);
     }
 }
 
@@ -296,24 +270,12 @@ bool Controller_Activities::verifyData(void)
     getTableData();
 
     // Load all datas to set it in database
-    if(MD_User_Infos::loadUserData(KEY_TJM, vValue) && vValue.canConvert<uint16_t>()) {
-        sUserBillData.u16TJM = vValue.value<uint16_t>();
-    }
-    if(MD_User_Infos::loadUserData(TEXT_URSAFF, vValue) && vValue.canConvert<double>()) {
-        sUserBillData.dUrsaff = vValue.value<double>();
-    }
-    if(MD_User_Infos::loadUserData(TEXT_VL, vValue) && vValue.canConvert<double>()) {
-        sUserBillData.dVl = vValue.value<double>();
-    }
-    if(MD_User_Infos::loadUserData(TEXT_TAXES, vValue) && vValue.canConvert<double>()) {
-        sUserBillData.dTaxeRate = vValue.value<double>();
-    }
-    if(MD_User_Infos::loadUserData(TEXT_COSTS, vValue) && vValue.canConvert<uint16_t>()) {
-        sUserBillData.u16Costs = vValue.value<uint16_t>();
-    }
-    if(MD_User_Infos::loadUserData(TEXT_MAX_CA, vValue) && vValue.canConvert<uint32_t>()) {
-        sUserBillData.u32MaxAE = vValue.value<uint32_t>();
-    }
+    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_TJM, &sUserBillData.u16TJM);
+    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_URSAFF, &sUserBillData.dUrsaff);
+    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_VL, &sUserBillData.dVl);
+    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_TAXES_RATE, &sUserBillData.dTaxeRate);
+    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_COSTS, &sUserBillData.u16Costs);
+    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_MAX_AE, &sUserBillData.u32MaxAE);
 
     // Calculate the total of money for a month
     sUserBillData.u32TotalMonth = sUserBillData.u16TJM * sUserBillData.dWorkDays;
@@ -468,7 +430,7 @@ void Controller_Activities::checkTVA(void)
         }
 
         // Save the new value
-        MD_User_Infos::saveUserData(TEXT_TVA, sUserBillData.bIsTVA);
+        MD_User_Infos::setValue(E_MD_ATTR_USER_INFOS_TVA, sUserBillData.bIsTVA);
     }
 }
 
