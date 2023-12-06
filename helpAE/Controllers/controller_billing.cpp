@@ -111,7 +111,7 @@ void Controller_Billing::ManageProgressBar(void)
     // Set the popup size
     QDialog popup = QDialog(this);
     popup.setFixedSize(300, 100);
-    setWindowTitle(TEXT_LOADING);
+    popup.setWindowTitle(TEXT_LOADING);
 
     // progress bar range et size
     _qProgressBar = new QProgressBar(&popup);

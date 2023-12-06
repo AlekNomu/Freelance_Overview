@@ -14,12 +14,12 @@
 #define MAX_DAYS_IN_MONTH  (31)
 #define MINIMUM_DAY_WARNING (30)
 #define TVA_PERCENT (0.2)
-#define EXCEL_TEXT_DEFAULT      (getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_DEFAULT))
-#define EXCEL_TEXT_BOLD         (getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN))
-#define EXCEL_TEXT_NORMAL       (getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN))
-#define EXCEL_TEXT_NORMAL_GREEN (getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GREEN, E_CELL_BORDER_ALL_THIN))
-#define EXCEL_TEXT_NORMAL_GRAY  (getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GRAY, E_CELL_BORDER_ALL_THIN))
-#define EXCEL_TEXT_BOLD_22      (getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_DEFAULT, E_CELL_FONT_SIZE_BIG))
+#define EXCEL_TEXT_DEFAULT       (getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_DEFAULT))
+#define EXCEL_TEXT_BOLD          (getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN))
+#define EXCEL_TEXT_NORMAL        (getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN))
+#define EXCEL_TEXT_NORMAL_GREEN  (getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GREEN, E_CELL_BORDER_ALL_THIN))
+#define EXCEL_TEXT_NORMAL_GRAY   (getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GRAY, E_CELL_BORDER_ALL_THIN))
+#define EXCEL_TEXT_BOLD_22       (getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_DEFAULT, E_CELL_FONT_SIZE_BIG))
 #define FONT_SIZE_22 (22)
 #define DATA_IN_EUROS(data) (QString::number(data) + " €")
 
@@ -219,13 +219,13 @@ void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
     // Merge the cells to print the year
     QXlsx::CellRange range(u16Row, u16Col, u16Row, (u16Col + OFFSET_ROW_EXCEL_4));
     _pExcel->mergeCells(range);
-    _pExcel->write(u16Row, u16Col, _u16Year, getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_DEFAULT));
+    _pExcel->write(u16Row, u16Col, _u16Year, EXCEL_TEXT_BOLD_22);
 
     // Increment row 1 time for the next datas
     u16Row++;
 
     // Write the basic datas for the future array
-    _qslTitles = {TEXT_DAYS, TEXT_CA, TEXT_NET_VL, TEXT_NORMAL, TEXT_BILL_TERM};
+    _qslTitles = {TEXT_DAYS, TEXT_CA, TEXT_NET_WAGE_VL, TEXT_NET_WAGE, TEXT_BILL_TERM};
     writeInFile(_qslTitles, EXCEL_TEXT_BOLD);
 
     _qSetMonths = poDriverSQL->getMonthsForYear(_u16Year);
@@ -247,17 +247,17 @@ void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
         sUserBillData = poDriverSQL->getBillFromGivenDate(_u16Year, _u8Month);
 
         _dNetVl = sUserBillData.u32TotalMonth - (sUserBillData.u32TotalMonth * (sUserBillData.dUrsaff + sUserBillData.dVl)) - sUserBillData.u16Costs;
-        _dNetNormal = sUserBillData.u32TotalMonth * (1 - sUserBillData.dUrsaff) * (1 - sUserBillData.dTaxeRate) - sUserBillData.u16Costs;
+        _dNetNormal = sUserBillData.u32TotalMonth - (sUserBillData.u32TotalMonth * (sUserBillData.dUrsaff + sUserBillData.dTaxeRate)) - sUserBillData.u16Costs;
 
         // Merge the cells to print the current month
-        _pExcel->write(u16Row, u16Col, asMonth[(sUserBillData.u8Month - 1)], EXCEL_TEXT_BOLD);
         QXlsx::CellRange range(u16Row, u16Col, u16Row, (u16Col + OFFSET_ROW_EXCEL_4));
         _pExcel->mergeCells(range);
+        _pExcel->write(u16Row, u16Col, asMonth[(sUserBillData.u8Month - 1)], EXCEL_TEXT_BOLD);
         u16Row++;
 
         _pExcel->write(u16Row, u16Col, sUserBillData.dWorkDays, EXCEL_TEXT_NORMAL);
-        _pExcel->write(u16Row, (u16Col + 1), DATA_IN_EUROS(sUserBillData.u32TotalMonth), EXCEL_TEXT_NORMAL);
-        _pExcel->write(u16Row, (u16Col + 2), DATA_IN_EUROS(_dNetVl), EXCEL_TEXT_NORMAL_GREEN);
+        _pExcel->write(u16Row, (u16Col + 1), DATA_IN_EUROS(sUserBillData.u32TotalMonth), EXCEL_TEXT_NORMAL_GREEN);
+        _pExcel->write(u16Row, (u16Col + 2), DATA_IN_EUROS(_dNetVl), EXCEL_TEXT_NORMAL);
         _pExcel->write(u16Row, (u16Col + 3), DATA_IN_EUROS(_dNetNormal), EXCEL_TEXT_NORMAL_GRAY);
         _pExcel->write(u16Row, (u16Col + 4), sUserBillData.sBillTerm, EXCEL_TEXT_NORMAL);
         u16Row++;
@@ -306,10 +306,11 @@ uint8_t Driver_Excel::setArrayYear(uint16_t _u16Year)
     uint8_t _u8MonthsNb = 0;
 
     // To not overwrite data in future moments
+    u16Row = 2;
     u16Col = OFFSET_COL_ARRAY;
 
     // Write the basic datas for the future array
-    _qslTitles = {"", TEXT_CA, TEXT_URSAFF, TEXT_TVA, TEXT_TAXES, TEXT_COSTS, KEY_TOTAL, TEXT_NET};
+    _qslTitles = {"", TEXT_CA, TEXT_URSAFF, TEXT_TVA, TEXT_TAXES, TEXT_COSTS, KEY_TOTAL, TEXT_NET_WAGE};
     writeInFile(_qslTitles, EXCEL_TEXT_DEFAULT);
 
     // Check all months
@@ -346,7 +347,7 @@ uint8_t Driver_Excel::setArrayYear(uint16_t _u16Year)
         _dData[E_ARRAY_REST] += _dData[E_ARRAY_EARNED_MONTH] + _dData[E_ARRAY_TVA] - _dData[E_ARRAY_TOTAL];
 
         // Write the data into excel
-        writeInFile(asMonth[(_u8Month - 1)], _dData);
+        writeInFile(asMonth[(_u8Month - 1)], _dData, EXCEL_TEXT_NORMAL);
 
         // Store the data for the total
         for(uint8_t _u8I = 0; _u8I < E_ARRAY_NB; _u8I++)
@@ -362,15 +363,15 @@ uint8_t Driver_Excel::setArrayYear(uint16_t _u16Year)
     }
 
     // Write the total and mean data at the end of the table
-    writeInFile(TEXT_TOTAL, _dTotalData);
+    writeInFile(TEXT_TOTAL, _dTotalData, EXCEL_TEXT_BOLD);
 
     // Prepare the data to be a mean for the current year
     for(uint8_t _u8I = 0; _u8I < E_ARRAY_NB; _u8I++)
     {
-        _dTotalData[_u8I] /= NB_MONTH_IN_YEAR;
+        _dTotalData[_u8I] /= _u8MonthsNb;
     }
 
-    writeInFile(TEXT_MEAN, _dTotalData);
+    writeInFile(TEXT_MEAN, _dTotalData, EXCEL_TEXT_NORMAL);
 
     // Reset for next uses
     u16Row = 1;
@@ -393,7 +394,7 @@ void Driver_Excel::setArrayQuarter(uint16_t _u16Year, uint8_t _u8MonthsNb)
     u16Col = OFFSET_COL_ARRAY;
 
     // Write the basic datas for the future array
-    _qslTitles = {"", TEXT_CA, TEXT_URSAFF, TEXT_TVA, TEXT_TAXES, TEXT_COSTS, KEY_TOTAL, TEXT_NET};
+    _qslTitles = {"", TEXT_CA, TEXT_URSAFF, TEXT_TVA, TEXT_TAXES, TEXT_COSTS, KEY_TOTAL, TEXT_NET_WAGE};
     writeInFile(_qslTitles, EXCEL_TEXT_DEFAULT);
 
     // Check all months
@@ -432,14 +433,14 @@ void Driver_Excel::setArrayQuarter(uint16_t _u16Year, uint8_t _u8MonthsNb)
         // Check every quarter data
         if((_u8Quarter == 1 && _u8Month > 3) || (_u8Quarter == 2 && _u8Month > 6) || (_u8Quarter == 3 && _u8Month > 9))
         {
-            writeInFile(TEXT_QUARTER + QString::number(_u8Quarter), _dQuarterData);
+            writeInFile(TEXT_QUARTER + QString::number(_u8Quarter), _dQuarterData, EXCEL_TEXT_NORMAL);
             memset(_dQuarterData, 0, sizeof(_dQuarterData));
             _u8Quarter++;
 
             // In case there is a missing quarter into the year
             if((_u8Quarter == 2 && _u8Month > 6) || (_u8Quarter == 3 && _u8Month > 9))
             {
-                writeInFile(TEXT_QUARTER + QString::number(_u8Quarter), _dQuarterData);
+                writeInFile(TEXT_QUARTER + QString::number(_u8Quarter), _dQuarterData, EXCEL_TEXT_NORMAL);
                 _u8Quarter++;
             }
         }
@@ -459,13 +460,13 @@ void Driver_Excel::setArrayQuarter(uint16_t _u16Year, uint8_t _u8MonthsNb)
     // Put this case, if month size is not 12
     while(_u8Quarter <= 4)
     {
-        writeInFile(TEXT_QUARTER + QString::number(_u8Quarter), _dQuarterData);
+        writeInFile(TEXT_QUARTER + QString::number(_u8Quarter), _dQuarterData, EXCEL_TEXT_NORMAL);
         memset(_dQuarterData, 0, sizeof(_dQuarterData));
         _u8Quarter++;
     }
 
     // Write the total and mean data at the end of the table
-    writeInFile(TEXT_TOTAL, _dTotalData);
+    writeInFile(TEXT_TOTAL, _dTotalData, EXCEL_TEXT_BOLD);
 
     // Reset for next uses
     u16Row = 1;
@@ -499,13 +500,13 @@ void Driver_Excel::writeInFile(const QStringList& _qslData, QXlsx::Format _fFirs
     u16Row++;
 }
 
-void Driver_Excel::writeInFile(QString _sData, double _dData[E_ARRAY_NB])
+void Driver_Excel::writeInFile(QString _sData, double _dData[E_ARRAY_NB], QXlsx::Format _fDataFormat)
 {
     _pExcel->write(u16Row, u16Col, _sData, EXCEL_TEXT_BOLD);
 
     for(uint8_t _u8I = 0; _u8I < E_ARRAY_NB; _u8I++)
     {
-        _pExcel->write(u16Row, (u16Col + _u8I + 1), DATA_IN_EUROS(_dData[_u8I]), EXCEL_TEXT_NORMAL);
+        _pExcel->write(u16Row, (u16Col + _u8I + 1), DATA_IN_EUROS(_dData[_u8I]), _fDataFormat);
     }
 
     // Increment the row for the next call

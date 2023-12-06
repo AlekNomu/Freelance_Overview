@@ -2,7 +2,6 @@
 #define DRIVER_EXCEL_H
 
 #include <stdint.h>
-#include <stdio.h>
 #include <QString>
 #include <QList>
 #include <QtWidgets/QCalendarWidget>
@@ -105,8 +104,9 @@ private:
      * @brief Write multiple columns into the excel file
      * @param _sData : Title of the column
      * @param _dData : all the data to write refer to @E_ARRAY_DATA
+     * @param _fDataFormat : The data format
      */
-    void writeInFile(QString _sData, double _dData[E_ARRAY_NB]);
+    void writeInFile(QString _sData, double _dData[E_ARRAY_NB], QXlsx::Format _fDataFormat);
     /**
      * @brief Write the array with the days worked for the current month selected
      * @details It selects the days worked in green and gray for not worked

@@ -4,7 +4,7 @@
 #include "QStringList"
 
 // Text for application
-#define TEXT_APP_TITLE "Billing for smoll companies"
+#define TEXT_APP_TITLE "Freelance Overview"
 
 // Texts for mainWindow
 #define TEXT_ABOUT "About ..."
@@ -36,15 +36,12 @@
 #define TEXT_AFTERNOON "Après-midi"
 #define TEXT_OVERVIEW "Overview"
 #define TEXT_CA "C.A."
-#define TEXT_NET_VL "Net VL"
 #define TEXT_VL "Versement Libératoire"
-#define TEXT_NORMAL "Normal"
 #define TEXT_MEAN "Moyenne"
 #define TEXT_URSAFF "URSAFF"
 #define TEXT_TAXES "Impôts"
 #define TEXT_COSTS "Frais"
 #define TEXT_MAX_CA "Max C.A."
-#define TEXT_NET "Net"
 #define TEXT_QUARTER "Trimestre "
 #define TEXT_DAYS_TOTAL_IN "Jour(s) total en "
 #define TEXT_TOTAL_CA "Total C.A."
@@ -65,9 +62,11 @@
 #define TEXT_TAXE_RATE "Taux d'imposition"
 #define TEXT_END_OF_NEXT_MONTH "À la fin du mois prochain"
 #define TEXT_DATE_CHOICE "Choix de la date"
-#define TEXT_LOADING "Chargement..."
+#define TEXT_LOADING "Chargement de la facture..."
 #define TEXT_TOTAL "Total"
 #define TEXT_TVA "TVA"
+#define TEXT_NET_WAGE "Salaire net (impôts)"
+#define TEXT_NET_WAGE_VL "Salaire net (Vers. libé.)"
 
 // Define constants for JSON keys
 #define KEY_YEAR "year"
