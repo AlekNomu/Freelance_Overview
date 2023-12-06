@@ -174,7 +174,7 @@ void Controller_Activities::generateExcel(void)
         {
             // Update the path
             sFolderPath = MD_User_Infos::loadFolderPath();
-            sFilePathExcel = sFolderPath + "/" + "information_AE.xlsx";
+            sFilePathExcel = sFolderPath + "/" + "Freelance_Overview.xlsx";
 
             // Open the excel file
             if (QFile::exists(sFilePathExcel))
