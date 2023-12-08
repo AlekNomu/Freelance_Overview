@@ -3,10 +3,10 @@
 #include <QFileDialog>
 #include <QFormLayout>
 #include <QLineEdit>
-#include "Drivers/driver_sql.h"
-#include "Utils/text_utils.h"
-#include "Modeldatas/md_user_infos.h"
-#include "Modeldatas/md_bill.h"
+#include "driver_sql.h"
+#include "text_utils.h"
+#include "md_user_infos.h"
+#include "md_bill.h"
 
 /****** Defines *******/
 #define MIN_BILL_TERM (0)

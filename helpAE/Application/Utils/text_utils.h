@@ -1,8 +1,6 @@
 #ifndef TEXT_UTILS_H
 #define TEXT_UTILS_H
 
-#include "QStringList"
-
 // Text for application
 #define TEXT_APP_TITLE "Freelance Overview"
 

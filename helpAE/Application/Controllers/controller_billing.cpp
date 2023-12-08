@@ -1,9 +1,9 @@
 #include "controller_billing.h"
 #include <QMessageBox>
 #include <QDesktopServices>
-#include "Utils/text_utils.h"
-#include "Utils/common.h"
-#include "Drivers/driver_sql.h"
+#include "text_utils.h"
+#include "common.h"
+#include "driver_sql.h"
 #include <QProgressBar>
 /****** Defines *******/
 

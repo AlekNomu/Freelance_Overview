@@ -1,10 +1,10 @@
 #include "driver_excel.h"
 #include <QStandardPaths>
-#include "Utils/text_utils.h"
-#include "Utils/common.h"
+#include "text_utils.h"
+#include "common.h"
 #include <QSettings>
 #include <QVariant>
-#include "Modeldatas/md_user_infos.h"
+#include "md_user_infos.h"
 
 #define OVERVIEW_SHEET (0)
 #define OFFSET_ROW_EXCEL_2 (2)

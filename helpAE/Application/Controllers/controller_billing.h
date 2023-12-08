@@ -3,7 +3,7 @@
 
 /****** Includes *******/
 #include <QMessageBox>
-#include "Drivers/driver_word.h"
+#include "driver_word.h"
 #include "ui_mainwindow.h"
 
 /****** Defines *******/

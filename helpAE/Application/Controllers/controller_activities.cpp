@@ -1,8 +1,8 @@
 #include "controller_activities.h"
 #include <QDateTime>
 #include <QMessageBox>
-#include "Utils/text_utils.h"
-#include "Utils/common.h"
+#include "text_utils.h"
+#include "common.h"
 #include <QStandardItemModel>
 #include <QDesktopServices>
 

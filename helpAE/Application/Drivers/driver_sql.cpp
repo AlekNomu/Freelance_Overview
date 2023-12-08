@@ -1,10 +1,7 @@
 #include "driver_sql.h"
 #include <QDebug>
-#include "Utils/common.h"
-#include "Utils/sql_queries.h"
-#include <QDate>
-#include <QCoreApplication>
-#include <QMessageBox>
+#include "common.h"
+#include "sql_queries.h"
 /****** Defines *******/
 
 Driver_SQL::Driver_SQL()

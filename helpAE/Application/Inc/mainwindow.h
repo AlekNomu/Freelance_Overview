@@ -2,9 +2,9 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
-#include "Controllers/controller_activities.h"
-#include "Controllers/controller_billing.h"
-#include "Controllers/controller_menubar.h"
+#include "controller_activities.h"
+#include "controller_billing.h"
+#include "controller_menubar.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }

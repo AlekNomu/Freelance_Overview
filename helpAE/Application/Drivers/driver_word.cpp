@@ -3,9 +3,8 @@
 #include <QStandardPaths>
 #include <QCoreApplication>
 #include <QLocale>
-#include "Modeldatas/md_user_infos.h"
-#include "Modeldatas/md_bill.h"
-#include "Utils/text_utils.h"
+#include "md_user_infos.h"
+#include "md_bill.h"
 
 #define PYTHON "python"
 #define VARIABLE1_TO_SET "VAR1"

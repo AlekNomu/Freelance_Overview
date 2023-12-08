@@ -2,7 +2,6 @@
 #define DRIVER_WORD_H
 
 #include <stdint.h>
-#include <stdio.h>
 #include <QString>
 #include <QList>
 #include <QtWidgets/QCalendarWidget>

@@ -4,10 +4,10 @@
 /****** Includes *******/
 #include <stdint.h>
 #include <QString>
-#include "Drivers/driver_excel.h"
-#include "Drivers/driver_sql.h"
-#include "Modeldatas/md_user_infos.h"
-#include "Modeldatas/md_bill.h"
+#include "driver_excel.h"
+#include "driver_sql.h"
+#include "md_user_infos.h"
+#include "md_bill.h"
 #include "ui_mainwindow.h"
 
 /****** Defines *******/

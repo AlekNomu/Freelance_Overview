@@ -1,10 +1,10 @@
 /********* Includes ********/
-#include "Inc/mainwindow.h"
+#include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include <QIcon>
 #include <QPalette>
 #include <QStyleFactory>
-#include "Utils/text_utils.h"
+#include "text_utils.h"
 
 
 /********* Defines ********/

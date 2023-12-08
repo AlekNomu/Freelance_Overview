@@ -11,32 +11,40 @@ include(third_party/qtxlsx/QXlsx/QXlsx.pri)
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
-    Controllers/controller_activities.cpp \
-    Controllers/controller_billing.cpp \
-    Controllers/controller_menubar.cpp \
-    Drivers/driver_excel.cpp \
-    Drivers/driver_sql.cpp \
-    Drivers/driver_word.cpp \
-    Modeldatas/md_bill.cpp \
-    Modeldatas/md_user_infos.cpp \
-    Src/main.cpp \
-    Src/mainwindow.cpp \
+    Application/Controllers/controller_activities.cpp \
+    Application/Controllers/controller_billing.cpp \
+    Application/Controllers/controller_menubar.cpp \
+    Application/Drivers/driver_excel.cpp \
+    Application/Drivers/driver_sql.cpp \
+    Application/Drivers/driver_word.cpp \
+    Application/Modeldatas/md_bill.cpp \
+    Application/Modeldatas/md_user_infos.cpp \
+    Application/Src/main.cpp \
+    Application/Src/mainwindow.cpp \
 
 HEADERS += \
-    Controllers/controller_activities.h \
-    Controllers/controller_billing.h \
-    Controllers/controller_menubar.h \
-    Drivers/converttoexcel.h \
-    Drivers/converttoword.h \
-    Drivers/driver_excel.h \
-    Drivers/driver_sql.h \
-    Drivers/driver_word.h \
-    Inc/mainwindow.h \
-    Modeldatas/md_bill.h \
-    Modeldatas/md_user_infos.h \
-    Utils/common.h \
-    Utils/sql_queries.h \
-    Utils/text_utils.h \
+    Application/Controllers/controller_activities.h \
+    Application/Controllers/controller_billing.h \
+    Application/Controllers/controller_menubar.h \
+    Application/Drivers/converttoexcel.h \
+    Application/Drivers/converttoword.h \
+    Application/Drivers/driver_excel.h \
+    Application/Drivers/driver_sql.h \
+    Application/Drivers/driver_word.h \
+    Application/Inc/mainwindow.h \
+    Application/Modeldatas/md_bill.h \
+    Application/Modeldatas/md_user_infos.h \
+    Application/Utils/common.h \
+    Application/Utils/sql_queries.h \
+    Application/Utils/text_utils.h \
+
+INCLUDEPATH += \
+    Application/Controllers \
+    Application/Drivers \
+    Application/Inc \
+    Application/Modeldatas \
+    Application/Utils \
+    Application/Src \
 
 FORMS += \
     mainwindow.ui
@@ -50,7 +58,7 @@ RESOURCES += \
     ressources.qrc
 
 DISTFILES += \
-    Utils/billing_template.docx \
-    Utils/convertWord.py \
-    Utils/python-req.bat \
-    Utils/requirements.txt \
+    Externals/billing_template.docx \
+    Externals/convertWord.py \
+    Externals/python-req.bat \
+    Externals/requirements.txt \
