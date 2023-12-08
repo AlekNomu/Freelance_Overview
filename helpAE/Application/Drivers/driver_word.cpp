@@ -34,7 +34,7 @@ uint8_t Driver_Word::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _u1
     double _dTVAPrice = _u16TotalPrice * 0.2;
 
     // Update folder path
-    GET_MD_QSTRING(MODELDATA_USER_INFOS, E_MD_ATTR_USER_INFOS_FOLDER_PATH, _sOutputPath);
+    GET_MD_QSTRING(MODELDATA_USER_INFOS, E_MD_ATTR_USER_INFOS_FOLDER_PATH, &sOutputFolderPath);
 
 #ifndef QT_DEBUG
     // Take the good file according to TVA status

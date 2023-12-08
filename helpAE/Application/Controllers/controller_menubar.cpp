@@ -194,8 +194,22 @@ void Controller_MenuBar::editBillName(void)
     // User has accepted the popup to save the data
     QObject::connect(_qSaveButton, &QPushButton::released, [&]()
     {
+        uint32_t _u32BillNumber = DEFAULT_BILL_NUMBER;
         // Save the choice
         poMDBill->setValue(E_MD_ATTR_BILL_NAME, (uint8_t)_qBillComboBox->currentIndex());
+        // Set visible according to user choice
+        if((uint8_t)_qBillComboBox->currentIndex() == BILL_NAME_MONTH_YEAR)
+        {
+            pUI->billName_label->setVisible(false);
+            pUI->billName_lineEdit->setVisible(false);
+        }
+        else
+        { // If visible, set the number of the bill into the line edit
+            pUI->billName_label->setVisible(true);
+            pUI->billName_lineEdit->setVisible(true);
+            poMDBill->getValue(E_MD_ATTR_BILL_NUMBER, &_u32BillNumber);
+            pUI->billName_lineEdit->setText(QString::number(_u32BillNumber));
+        }
         popup.close();
     });
 

@@ -54,7 +54,7 @@ MainWindow::MainWindow(QWidget *parent)
     initModelDatas();
 
     oCtrlActivities.init(ui, &oMDUserInfos, &oMDBill);
-    oCtrlBilling.init(ui);
+    oCtrlBilling.init(ui, &oMDBill);
     oCtrlMenuBar.init(ui, &oMDUserInfos, &oMDBill);
 }
 

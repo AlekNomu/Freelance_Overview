@@ -165,7 +165,7 @@ void MD_User_Infos::_getQString(uint16_t _u16Index, QString * _qsResult)
     switch(_u16Index)
     {
     case E_MD_ATTR_USER_INFOS_FOLDER_PATH:
-        _qsResult = &sFolderPath;
+        *_qsResult = sFolderPath;
         break;
     default:
         break;
