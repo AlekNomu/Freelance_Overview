@@ -21,6 +21,8 @@ SOURCES += \
     Application/Modeldatas/md_user_infos.cpp \
     Application/Src/main.cpp \
     Application/Src/mainwindow.cpp \
+    Application/Objects/absmodeldata.cpp \
+    Application/Managers/mgt_modeldata.cpp \
 
 HEADERS += \
     Application/Controllers/controller_activities.h \
@@ -37,6 +39,8 @@ HEADERS += \
     Application/Utils/common.h \
     Application/Utils/sql_queries.h \
     Application/Utils/text_utils.h \
+    Application/Objects/absmodeldata.hpp \
+    Application/Managers/mgt_modeldata.hpp \
 
 INCLUDEPATH += \
     Application/Controllers \
@@ -45,6 +49,8 @@ INCLUDEPATH += \
     Application/Modeldatas \
     Application/Utils \
     Application/Src \
+    Application/Objects \
+    Application/Managers \
 
 FORMS += \
     mainwindow.ui

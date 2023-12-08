@@ -2,25 +2,20 @@
 #include <QSettings>
 #include <QDir>
 
-uint16_t MD_User_Infos::u16TJM;
-double MD_User_Infos::dUrsaff;
-double MD_User_Infos::dVl;
-double MD_User_Infos::dTaxeRate;
-uint16_t MD_User_Infos::u16Costs;
-uint32_t MD_User_Infos::u32MaxAE;
-bool MD_User_Infos::bIsTVA;
-QString MD_User_Infos::sFolderPath;
-
 MD_User_Infos::MD_User_Infos()
 {
-    u16TJM = DEFAULT_TJM;
-    dUrsaff = DEFAULT_URSAFF;
-    dVl = DEFAULT_VL;
-    dTaxeRate = DEFAULT_TAXES;
-    u16Costs = DEFAULT_COSTS;
-    u32MaxAE = DEFAULT_MAX_AE;
-    bIsTVA = DEFAULT_TVA;
-    sFolderPath = QDir::homePath();
+    puAttrInfos = uInfos;
+    u16Offset = MD_USER_INFOS_OFFSET;
+    u8Size = E_MD_ATTR_USER_INFOS_NB - MD_USER_INFOS_OFFSET;
+
+    setInfos();
+
+    for(uint16_t _u16I = u16Offset; _u16I < (u16Offset + u8Size) ; _u16I++)
+    {
+        _factoryReset(_u16I);
+    }
+
+    init();
 }
 
 MD_User_Infos::~MD_User_Infos()
@@ -91,12 +86,12 @@ void MD_User_Infos::init(void)
     }
 }
 
-bool MD_User_Infos::setValue(uint16_t _u16Attr, const QVariant& _vValue)
+void MD_User_Infos::_setValue(uint16_t _u16Index, const QVariant& _vValue)
 {
     bool _bResult = true;
     QSettings settings("Alek's", "helpAE");
 
-    switch(_u16Attr)
+    switch(_u16Index)
     {
     case E_MD_ATTR_USER_INFOS_TJM:
         u16TJM = _vValue.value<uint16_t>();
@@ -130,49 +125,100 @@ bool MD_User_Infos::setValue(uint16_t _u16Attr, const QVariant& _vValue)
     // Save the attribute only if it exists
     if(_bResult)
     {
-        settings.setValue(QString::number(_u16Attr), _vValue);
+        settings.setValue(QString::number(_u16Index), _vValue);
     }
-
-    return _bResult;
 }
 
-bool MD_User_Infos::getValue(uint16_t _u16Attr, void * _vValue)
+void MD_User_Infos::_getValue(uint16_t _u16Index, void * _pResult)
 {
-    bool _bResult = true;
-
-    switch(_u16Attr)
+    switch(_u16Index)
     {
     case E_MD_ATTR_USER_INFOS_TJM:
-        *((uint16_t *)_vValue) = u16TJM;
+        *((uint16_t *)_pResult) = u16TJM;
         break;
     case E_MD_ATTR_USER_INFOS_URSAFF:
-        *((double*)_vValue) = dUrsaff;
+        *((double*)_pResult) = dUrsaff;
         break;
     case E_MD_ATTR_USER_INFOS_VL:
-        *((double*)_vValue) = dVl;
+        *((double*)_pResult) = dVl;
         break;
     case E_MD_ATTR_USER_INFOS_TAXES_RATE:
-        *((double*)_vValue) = dTaxeRate;
+        *((double*)_pResult) = dTaxeRate;
         break;
     case E_MD_ATTR_USER_INFOS_COSTS:
-        *((uint16_t *)_vValue) = u16Costs;
+        *((uint16_t *)_pResult) = u16Costs;
         break;
     case E_MD_ATTR_USER_INFOS_MAX_AE:
-        *((uint32_t *)_vValue) = u32MaxAE;
+        *((uint32_t *)_pResult) = u32MaxAE;
         break;
     case E_MD_ATTR_USER_INFOS_TVA:
-        *((bool *)_vValue) = bIsTVA;
+        *((bool *)_pResult) = bIsTVA;
         break;
     case E_MD_ATTR_USER_INFOS_FOLDER_PATH:
     default:
-        _bResult = false;
         break;
     }
-
-    return _bResult;
 }
 
-QString MD_User_Infos::getFolderPath(void)
+void MD_User_Infos::_getQString(uint16_t _u16Index, QString * _qsResult)
 {
-    return sFolderPath;
+    switch(_u16Index)
+    {
+    case E_MD_ATTR_USER_INFOS_FOLDER_PATH:
+        _qsResult = &sFolderPath;
+        break;
+    default:
+        break;
+    }
+}
+
+void MD_User_Infos::_factoryReset(uint16_t _u16Index)
+{
+    switch (_u16Index)
+    {
+    case E_MD_ATTR_USER_INFOS_TJM:
+        u16TJM = DEFAULT_TJM;
+        break;
+    case E_MD_ATTR_USER_INFOS_URSAFF:
+        dUrsaff = DEFAULT_URSAFF;
+        break;
+    case E_MD_ATTR_USER_INFOS_VL:
+        dVl = DEFAULT_VL;
+        break;
+    case E_MD_ATTR_USER_INFOS_TAXES_RATE:
+        dTaxeRate = DEFAULT_TAXES;
+        break;
+    case E_MD_ATTR_USER_INFOS_COSTS:
+        u16Costs = DEFAULT_COSTS;
+        break;
+    case E_MD_ATTR_USER_INFOS_MAX_AE:
+        u32MaxAE = DEFAULT_MAX_AE;
+        break;
+    case E_MD_ATTR_USER_INFOS_TVA:
+        bIsTVA = DEFAULT_TVA;
+        break;
+    case E_MD_ATTR_USER_INFOS_FOLDER_PATH:
+        sFolderPath = QDir::homePath();
+        break;
+    default:
+        break;
+    }
+}
+
+void MD_User_Infos::setInfos(void)
+{
+    // Set every bits to false
+    for(uint8_t _u8I = 0; _u8I < u8Size; _u8I++)
+    {
+        uInfos[_u8I].u8AttrInfos = 0;
+    }
+
+    uInfos[E_MD_ATTR_USER_INFOS_TJM - u16Offset].bit.type = E_MD_TYPE_UINT16;
+    uInfos[E_MD_ATTR_USER_INFOS_URSAFF - u16Offset].bit.type = E_MD_TYPE_DOUBLE;
+    uInfos[E_MD_ATTR_USER_INFOS_VL - u16Offset].bit.type = E_MD_TYPE_DOUBLE;
+    uInfos[E_MD_ATTR_USER_INFOS_TAXES_RATE - u16Offset].bit.type = E_MD_TYPE_DOUBLE;
+    uInfos[E_MD_ATTR_USER_INFOS_COSTS - u16Offset].bit.type = E_MD_TYPE_UINT16;
+    uInfos[E_MD_ATTR_USER_INFOS_MAX_AE - u16Offset].bit.type = E_MD_TYPE_UINT32;
+    uInfos[E_MD_ATTR_USER_INFOS_TVA - u16Offset].bit.type = E_MD_TYPE_BOOL;
+    uInfos[E_MD_ATTR_USER_INFOS_FOLDER_PATH - u16Offset].bit.type = E_MD_TYPE_QSTRING;
 }

@@ -26,15 +26,15 @@ Controller_Activities::~Controller_Activities()
 
 }
 
-void Controller_Activities::init(Ui::MainWindow * _pUI)
+void Controller_Activities::init(Ui::MainWindow * _pUI, MD_User_Infos * _poMdUserInfos, MD_Bill * _poMdBill)
 {
     QStringList _qslChoices = {TEXT_END_OF_NEXT_MONTH, TEXT_DATE_CHOICE};
 
     pUI = _pUI;
+    poMDUserInfos = _poMdUserInfos;
+    poMDBill = _poMdBill;
 
     oDrvSQL.init();
-    oMD_User_Infos.init();
-    oMD_Bill.init();
 
     // Init combobox text for months
     for(uint8_t _u8I = 1; _u8I <= NB_MONTH_IN_YEAR; _u8I++)
@@ -51,7 +51,7 @@ void Controller_Activities::init(Ui::MainWindow * _pUI)
     pUI->yearActicity_comboBox->setCurrentIndex(1);
 
     /* ---------------- TVA init ------------------------- */
-    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_TJM, &sUserBillData.bIsTVA);
+    poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_TJM, &sUserBillData.bIsTVA);
 
     // According to the value saved, set a state on the checkbox
     if(sUserBillData.bIsTVA)
@@ -71,7 +71,7 @@ void Controller_Activities::init(Ui::MainWindow * _pUI)
     pUI->date_BillTermEdit->setDate(QDate::currentDate());
 
     // Get the old value saved
-    MD_Bill::getValue(E_MD_ATTR_BILL_TERM_CHOICE, &u8BillTerm);
+    poMDBill->getValue(E_MD_ATTR_BILL_TERM_CHOICE, &u8BillTerm);
     pUI->BillTermChoice_comboBox->setCurrentIndex(u8BillTerm);
 
     if(u8BillTerm == BILL_TERM_MONTH)
@@ -148,7 +148,7 @@ void Controller_Activities::generateExcel(void)
     else
     { // If it exists, propose the user to open the excel file
         // Update the path
-        sFolderPath = MD_User_Infos::getFolderPath();
+        poMDUserInfos->getQString(E_MD_ATTR_USER_INFOS_FOLDER_PATH, &sFolderPath);
         sFilePathExcel = sFolderPath + "/" + "Freelance_Overview.xlsx";
 
         // Open the excel file
@@ -233,7 +233,7 @@ void Controller_Activities::updateTVA(bool _bValue)
 {
     sUserBillData.bIsTVA = _bValue;
     // Save the new value
-    MD_User_Infos::setValue(E_MD_ATTR_USER_INFOS_TVA, sUserBillData.bIsTVA);
+    poMDUserInfos->setValue(E_MD_ATTR_USER_INFOS_TVA, sUserBillData.bIsTVA);
 }
 
 void Controller_Activities::updateBillTerm(uint8_t _u8Index)
@@ -256,7 +256,7 @@ void Controller_Activities::updateBillTerm(uint8_t _u8Index)
     if(bStarted)
     {
         setBillTermDate(false);
-        MD_Bill::setValue(E_MD_ATTR_BILL_TERM_CHOICE, u8BillTerm);
+        poMDBill->setValue(E_MD_ATTR_BILL_TERM_CHOICE, u8BillTerm);
     }
 }
 
@@ -270,12 +270,12 @@ bool Controller_Activities::verifyData(void)
     getTableData();
 
     // Load all datas to set it in database
-    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_TJM, &sUserBillData.u16TJM);
-    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_URSAFF, &sUserBillData.dUrsaff);
-    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_VL, &sUserBillData.dVl);
-    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_TAXES_RATE, &sUserBillData.dTaxeRate);
-    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_COSTS, &sUserBillData.u16Costs);
-    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_MAX_AE, &sUserBillData.u32MaxAE);
+    poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_TJM, &sUserBillData.u16TJM);
+    poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_URSAFF, &sUserBillData.dUrsaff);
+    poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_VL, &sUserBillData.dVl);
+    poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_TAXES_RATE, &sUserBillData.dTaxeRate);
+    poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_COSTS, &sUserBillData.u16Costs);
+    poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_MAX_AE, &sUserBillData.u32MaxAE);
 
     // Calculate the total of money for a month
     sUserBillData.u32TotalMonth = sUserBillData.u16TJM * sUserBillData.dWorkDays;
@@ -430,7 +430,7 @@ void Controller_Activities::checkTVA(void)
         }
 
         // Save the new value
-        MD_User_Infos::setValue(E_MD_ATTR_USER_INFOS_TVA, sUserBillData.bIsTVA);
+        poMDUserInfos->setValue(E_MD_ATTR_USER_INFOS_TVA, sUserBillData.bIsTVA);
     }
 }
 

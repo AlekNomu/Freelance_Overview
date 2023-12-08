@@ -4,6 +4,7 @@
 /****** Includes *******/
 #include <QString>
 #include "ui_mainwindow.h"
+#include "mgt_modeldata.hpp"
 
 /****** Defines *******/
 
@@ -24,7 +25,7 @@ public:
      * @brief Init the display for tabView for date
      * @param[in] ui : UI pointer of the mainwindow
      */
-    void init(Ui::MainWindow * _pUI);
+    void init(Ui::MainWindow * _pUI, MD_User_Infos * _poMdUserInfos, MD_Bill * _poMdBill);
     /**
      * @brief Action from UI to display about popup
      */
@@ -56,6 +57,8 @@ private:
 
     /***** Private variables ******/
     Ui::MainWindow * pUI;
+    MD_User_Infos * poMDUserInfos; /**< pointer to user infos MD */
+    MD_Bill * poMDBill; /**< pointer to user infos MD */
     QString sFolderPath; /**< Folder path to set for output files */
 };
 

@@ -5,6 +5,7 @@
 #include "controller_activities.h"
 #include "controller_billing.h"
 #include "controller_menubar.h"
+#include "mgt_modeldata.hpp"
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -48,11 +49,15 @@ private slots:
     void editTaxRate(void);
 
 private:
+    /**< Methods */
+    void initModelDatas(void);
     /********** private variables **************/
     Ui::MainWindow *ui;
 
     Controller_Activities oCtrlActivities;
     Controller_Billing oCtrlBilling;
     Controller_MenuBar oCtrlMenuBar;
+    MD_User_Infos oMDUserInfos;
+    MD_Bill oMDBill;
 };
 #endif // MAINWINDOW_H

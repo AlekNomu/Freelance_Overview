@@ -4,7 +4,7 @@
 #include "common.h"
 #include <QSettings>
 #include <QVariant>
-#include "md_user_infos.h"
+#include "mgt_modeldata.hpp"
 
 #define OVERVIEW_SHEET (0)
 #define OFFSET_ROW_EXCEL_2 (2)
@@ -128,7 +128,7 @@ bool Driver_Excel::convert(void)
     _pExcel->selectSheet(OVERVIEW_SHEET);
 
     // Create the path for the output file
-    sOutputFolderPath = MD_User_Infos::getFolderPath();
+    GET_MD_QSTRING(MODELDATA_USER_INFOS, E_MD_ATTR_USER_INFOS_FOLDER_PATH, &sOutputFolderPath);
     QString sFilePath = sOutputFolderPath + "/" + "Freelance_Overview.xlsx";
     _pExcel->saveAs(sFilePath);
     _bResult = true;

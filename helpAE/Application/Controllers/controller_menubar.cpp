@@ -5,8 +5,6 @@
 #include <QLineEdit>
 #include "driver_sql.h"
 #include "text_utils.h"
-#include "md_user_infos.h"
-#include "md_bill.h"
 
 /****** Defines *******/
 #define MIN_BILL_TERM (0)
@@ -26,9 +24,11 @@ Controller_MenuBar::~Controller_MenuBar()
 
 }
 
-void Controller_MenuBar::init(Ui::MainWindow * _pUI)
+void Controller_MenuBar::init(Ui::MainWindow * _pUI, MD_User_Infos * _poMdUserInfos, MD_Bill * _poMdBill)
 {
     pUI = _pUI;
+    poMDUserInfos = _poMdUserInfos;
+    poMDBill = _poMdBill;
 }
 
 void Controller_MenuBar::displayAbout(void)
@@ -65,7 +65,7 @@ void Controller_MenuBar::UserDirectorySelection(void)
         {
             sFolderPath = _sFolderPath;
             QMessageBox::information(this, TEXT_FOLDER_SELECTED, TEXT_PATH_SELECTED + sFolderPath);
-            MD_User_Infos::setValue(E_MD_ATTR_USER_INFOS_FOLDER_PATH, _sFolderPath);
+            poMDUserInfos->setValue(E_MD_ATTR_USER_INFOS_FOLDER_PATH, _sFolderPath);
         }
     }
 }
@@ -122,15 +122,15 @@ void Controller_MenuBar::setUserInformation(void)
     connect(cancelButton, &QPushButton::clicked, &popup, &QDialog::reject);
 
     /* -------------- LOAD ALL VALUES ---------------------- */
-    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_TJM, &_u16TJM);
-    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_URSAFF, &_dUrsaff);
+    poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_TJM, &_u16TJM);
+    poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_URSAFF, &_dUrsaff);
     _dUrsaff *= 100;
-    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_VL, &_dVl);
+    poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_VL, &_dVl);
     _dVl *= 100;
-    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_TAXES_RATE, &_dTaxes);
+    poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_TAXES_RATE, &_dTaxes);
     _dTaxes *= 100;
-    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_COSTS, &_u16Costs);
-    MD_User_Infos::getValue(E_MD_ATTR_USER_INFOS_MAX_AE, &_u32MaxAE);
+    poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_COSTS, &_u16Costs);
+    poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_MAX_AE, &_u32MaxAE);
     /* -------------- END LOAD ALL VALUES ---------------------- */
 
     lineEditTJM->setText(QString::number(_u16TJM));
@@ -151,12 +151,12 @@ void Controller_MenuBar::setUserInformation(void)
         _u32MaxAE = lineEditMaxAE->text().toInt();
 
         // Save all the values
-        MD_User_Infos::setValue(E_MD_ATTR_USER_INFOS_TJM, _u16TJM);
-        MD_User_Infos::setValue(E_MD_ATTR_USER_INFOS_URSAFF, _dUrsaff);
-        MD_User_Infos::setValue(E_MD_ATTR_USER_INFOS_VL, _dVl);
-        MD_User_Infos::setValue(E_MD_ATTR_USER_INFOS_TAXES_RATE, _dTaxes);
-        MD_User_Infos::setValue(E_MD_ATTR_USER_INFOS_COSTS, _u16Costs);
-        MD_User_Infos::setValue(E_MD_ATTR_USER_INFOS_MAX_AE, _u32MaxAE);
+        poMDUserInfos->setValue(E_MD_ATTR_USER_INFOS_TJM, _u16TJM);
+        poMDUserInfos->setValue(E_MD_ATTR_USER_INFOS_URSAFF, _dUrsaff);
+        poMDUserInfos->setValue(E_MD_ATTR_USER_INFOS_VL, _dVl);
+        poMDUserInfos->setValue(E_MD_ATTR_USER_INFOS_TAXES_RATE, _dTaxes);
+        poMDUserInfos->setValue(E_MD_ATTR_USER_INFOS_COSTS, _u16Costs);
+        poMDUserInfos->setValue(E_MD_ATTR_USER_INFOS_MAX_AE, _u32MaxAE);
     }
 }
 
@@ -186,7 +186,7 @@ void Controller_MenuBar::editBillName(void)
     _qvLayout->addLayout(_qhButtonLayout);
 
     // Get the old value saved
-    MD_Bill::getValue(E_MD_ATTR_BILL_NAME, &_u8BillChoice);
+    poMDBill->getValue(E_MD_ATTR_BILL_NAME, &_u8BillChoice);
 
     // Set the correct index
     _qBillComboBox->setCurrentIndex(_u8BillChoice);
@@ -195,7 +195,7 @@ void Controller_MenuBar::editBillName(void)
     QObject::connect(_qSaveButton, &QPushButton::released, [&]()
     {
         // Save the choice
-        MD_Bill::setValue(E_MD_ATTR_BILL_NAME, (uint8_t)_qBillComboBox->currentIndex());
+        poMDBill->setValue(E_MD_ATTR_BILL_NAME, (uint8_t)_qBillComboBox->currentIndex());
         popup.close();
     });
 

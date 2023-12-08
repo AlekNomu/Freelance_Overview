@@ -6,9 +6,8 @@
 #include <QString>
 #include "driver_excel.h"
 #include "driver_sql.h"
-#include "md_user_infos.h"
-#include "md_bill.h"
 #include "ui_mainwindow.h"
+#include "mgt_modeldata.hpp"
 
 /****** Defines *******/
 
@@ -29,7 +28,7 @@ public:
      * @brief Init the display for tabView for date
      * @param[in] ui : UI pointer of the mainwindow
      */
-    void init(Ui::MainWindow * _pUI);
+    void init(Ui::MainWindow * _pUI, MD_User_Infos * _poMdUserInfos, MD_Bill * _poMdBill);
     /**
      * @brief Action from UI to generate excel file
      */
@@ -106,8 +105,8 @@ private:
 
     Driver_Excel oDrvExcel; /**< Excel driver object */
     Driver_SQL oDrvSQL; /**< SQL driver object */
-    MD_User_Infos oMD_User_Infos; /**< User information MD object */
-    MD_Bill oMD_Bill; /**< Bill modeldata object  */
+    MD_User_Infos * poMDUserInfos; /**< pointer to user infos MD */
+    MD_Bill * poMDBill; /**< pointer to user infos MD */
     sBillData sUserBillData; /**< All user data to make a bill */
 
     QString sFolderPath; // Folder path for output file

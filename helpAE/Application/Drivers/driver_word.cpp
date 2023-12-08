@@ -3,8 +3,7 @@
 #include <QStandardPaths>
 #include <QCoreApplication>
 #include <QLocale>
-#include "md_user_infos.h"
-#include "md_bill.h"
+#include "mgt_modeldata.hpp"
 
 #define PYTHON "python"
 #define VARIABLE1_TO_SET "VAR1"
@@ -35,7 +34,7 @@ uint8_t Driver_Word::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _u1
     double _dTVAPrice = _u16TotalPrice * 0.2;
 
     // Update folder path
-    *_sOutputPath = MD_User_Infos::getFolderPath();
+    GET_MD_QSTRING(MODELDATA_USER_INFOS, E_MD_ATTR_USER_INFOS_FOLDER_PATH, _sOutputPath);
 
 #ifndef QT_DEBUG
     // Take the good file according to TVA status
@@ -69,7 +68,7 @@ uint8_t Driver_Word::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _u1
     QString _sCmdPath = QStandardPaths::findExecutable("cmd");
     QStringList _asArguments;
 
-    MD_Bill::getValue(E_MD_ATTR_BILL_NAME, &_u8BillChoice);
+    GET_MD(MODELDATA_BILL, E_MD_ATTR_BILL_NAME, &_u8BillChoice);
 
     // According to the user choice, set the bill name
     if(_u8BillChoice == BILL_NAME_MONTH_YEAR)
@@ -78,12 +77,12 @@ uint8_t Driver_Word::convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _u1
     }
     else
     {
-        MD_Bill::getValue(E_MD_ATTR_BILL_NUMBER, &_u32BillNumber);
+        GET_MD(MODELDATA_BILL, E_MD_ATTR_BILL_NUMBER, &_u32BillNumber);
 
         _sFileNameBilling = QString::number(_u32BillNumber);
         _u32BillNumber++;
 
-        MD_Bill::setValue(E_MD_ATTR_BILL_NUMBER, _u32BillNumber);
+        SET_MD(MODELDATA_BILL, E_MD_ATTR_BILL_NUMBER, _u32BillNumber);
     }
 
     _sDestinationFilePath = sOutputFolderPath + "\\" + "Facture_" + _sFileNameBilling + ".docx";

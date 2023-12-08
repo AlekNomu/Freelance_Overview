@@ -51,14 +51,34 @@ MainWindow::MainWindow(QWidget *parent)
     dark_palette.setColor(QPalette::Disabled, QPalette::Light, QColor(53, 53, 53));
     QApplication::setPalette(dark_palette);
 
-    oCtrlActivities.init(ui);
+    initModelDatas();
+
+    oCtrlActivities.init(ui, &oMDUserInfos, &oMDBill);
     oCtrlBilling.init(ui);
-    oCtrlMenuBar.init(ui);
+    oCtrlMenuBar.init(ui, &oMDUserInfos, &oMDBill);
 }
 
 MainWindow::~MainWindow()
 {
     delete ui;
+}
+
+void MainWindow::initModelDatas(void)
+{
+    oMDUserInfos.init();
+    oMDBill.init();
+
+    Mgt_ModelData::poModelData[MODELDATA_USER_INFOS] = &oMDUserInfos;
+    Mgt_ModelData::poModelData[MODELDATA_BILL] = &oMDBill;
+
+    // No protection needed because we are mono thread
+    for(uint8_t _u8I = 0; _u8I < MODELDATA_NB; _u8I++)
+    {
+        if(Mgt_ModelData::poModelData[_u8I] != NULL)
+        {
+            Mgt_ModelData::poModelData[_u8I]->disableProtection();
+        }
+    }
 }
 
 void MainWindow::on_generate_Excel_button_released()

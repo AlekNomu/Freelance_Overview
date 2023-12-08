@@ -1,15 +1,20 @@
 #include "md_bill.h"
 #include <QSettings>
 
-uint8_t MD_Bill::u8BillTermChoice;
-uint8_t MD_Bill::u8BillName;
-uint32_t MD_Bill::u32BillNumber;
-
 MD_Bill::MD_Bill()
 {
-    u8BillTermChoice = BILL_TERM_MONTH;
-    u8BillName = BILL_NAME_MONTH_YEAR;
-    u32BillNumber = DEFAULT_BILL_NUMBER;
+    puAttrInfos = uInfos;
+    u16Offset = MD_BILL_OFFSET;
+    u8Size = E_MD_ATTR_BILL_NB - MD_BILL_OFFSET;
+
+    setInfos();
+
+    for(uint16_t _u16I = u16Offset; _u16I < (u16Offset + u8Size) ; _u16I++)
+    {
+        _factoryReset(_u16I);
+    }
+
+    init();
 }
 
 MD_Bill::~MD_Bill()
@@ -41,12 +46,12 @@ void MD_Bill::init(void)
     }
 }
 
-bool MD_Bill::setValue(uint16_t _u16Attr, const QVariant& _vValue)
+void MD_Bill::_setValue(uint16_t _u16Index, const QVariant& _vValue)
 {
     bool _bResult = true;
     QSettings settings("Alek's", "helpAE");
 
-    switch(_u16Attr)
+    switch(_u16Index)
     {
     case E_MD_ATTR_BILL_TERM_CHOICE:
         u8BillTermChoice = _vValue.value<uint8_t>();
@@ -65,16 +70,12 @@ bool MD_Bill::setValue(uint16_t _u16Attr, const QVariant& _vValue)
     // Save the attribute only if it exists
     if(_bResult)
     {
-        settings.setValue(QString::number(_u16Attr), _vValue);
+        settings.setValue(QString::number(_u16Index), _vValue);
     }
-
-    return _bResult;
 }
 
-bool MD_Bill::getValue(uint16_t _u16Attr, void * _vValue)
+void MD_Bill::_getValue(uint16_t _u16Attr, void * _vValue)
 {
-    bool _bResult = true;
-
     switch(_u16Attr)
     {
     case E_MD_ATTR_BILL_TERM_CHOICE:
@@ -87,9 +88,46 @@ bool MD_Bill::getValue(uint16_t _u16Attr, void * _vValue)
         *((uint32_t*)_vValue) = u32BillNumber;
         break;
     default:
-        _bResult = false;
         break;
     }
+}
 
-    return _bResult;
+void MD_Bill::_getQString(uint16_t _u16Index, QString * _qsResult)
+{
+    switch(_u16Index)
+    {
+    default:
+        break;
+    }
+}
+
+void MD_Bill::_factoryReset(uint16_t _u16Index)
+{
+    switch (_u16Index)
+    {
+    case E_MD_ATTR_BILL_TERM_CHOICE:
+        u8BillTermChoice = BILL_TERM_MONTH;
+        break;
+    case E_MD_ATTR_BILL_NAME:
+        u8BillName = BILL_NAME_MONTH_YEAR;
+        break;
+    case E_MD_ATTR_BILL_NUMBER:
+        u32BillNumber = DEFAULT_BILL_NUMBER;
+        break;
+    default:
+        break;
+    }
+}
+
+void MD_Bill::setInfos(void)
+{
+    // Set every bits to false
+    for(uint8_t _u8I = 0; _u8I < u8Size; _u8I++)
+    {
+        uInfos[_u8I].u8AttrInfos = 0;
+    }
+
+    uInfos[E_MD_ATTR_BILL_TERM_CHOICE - u16Offset].bit.type = E_MD_TYPE_UINT8;
+    uInfos[E_MD_ATTR_BILL_NAME - u16Offset].bit.type = E_MD_TYPE_UINT8;
+    uInfos[E_MD_ATTR_BILL_NUMBER - u16Offset].bit.type = E_MD_TYPE_UINT32;
 }
