@@ -98,6 +98,7 @@ void Controller_Billing::generateBill(void)
     if(_u8ErrorConvert == E_ERROR_FILE_EXIST)
     {
         QMessageBox::critical(this, TEXT_ERROR, TEXT_FILE_EXIST);
+        return;
     }
 
     ManageProgressBar();

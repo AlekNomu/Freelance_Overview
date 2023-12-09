@@ -168,7 +168,7 @@ void Controller_MenuBar::setUserInformation(void)
             _bCorrectDatas = false;
         }
 
-        if(_u32MaxAE < DEFAULT_MAX_AE)
+        if(_u32MaxAE < MIN_MAX_AE)
         {
             _bCorrectDatas = false;
         }

@@ -98,9 +98,6 @@ void Controller_Activities::init(Ui::MainWindow * _pUI, MD_User_Infos * _poMdUse
 
 void Controller_Activities::addBilling(void)
 {
-    // Checks if tva needs to be activated
-    checkTVA();
-
     updateMonthGap();
 
     if(verifyData())
@@ -279,6 +276,9 @@ bool Controller_Activities::verifyData(void)
 
     // Calculate the total of money for a month
     sUserBillData.u32TotalMonth = sUserBillData.u16TJM * sUserBillData.dWorkDays;
+
+    // Checks if tva needs to be activated
+    checkTVA();
 
     // Check the year
     if(sUserBillData.u16Year <= MIN_YEAR)

@@ -20,6 +20,7 @@
 #define MAX_URSAFF (100)
 #define MAX_VL (100)
 #define MAX_TAXE_RATE (100)
+#define MIN_MAX_AE (6000)
 /****** Enum *******/
 typedef enum
 {
