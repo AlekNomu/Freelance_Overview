@@ -437,7 +437,7 @@
      </item>
     </layout>
    </widget>
-   <widget class="QWidget" name="">
+   <widget class="QWidget" name="layoutWidget">
     <property name="geometry">
      <rect>
       <x>482</x>
@@ -509,7 +509,11 @@
           </widget>
          </item>
          <item>
-          <widget class="QLineEdit" name="billName_lineEdit"/>
+          <widget class="QLineEdit" name="billName_lineEdit">
+           <property name="maxLength">
+            <number>100</number>
+           </property>
+          </widget>
          </item>
         </layout>
        </item>
@@ -524,7 +528,7 @@
      </item>
     </layout>
    </widget>
-   <widget class="QWidget" name="">
+   <widget class="QWidget" name="layoutWidget">
     <property name="geometry">
      <rect>
       <x>480</x>

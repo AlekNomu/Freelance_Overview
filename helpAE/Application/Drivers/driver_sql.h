@@ -23,7 +23,7 @@ typedef struct
     double dUrsaff; /**< Taxes for small companies */
     double dVl; /**< "Versement libératoire" for taxes */
     double dTaxeRate; /**< Taxes percentage */
-    double u16Costs; /**< All costs for a month */
+    double dCosts; /**< All costs for a month */
     uint32_t u32MaxAE; /**< Max small company money for a year */
     uint8_t u8MonthGap; /**< The number of month gapped to receive the money from the bill */
     QString sBillTerm; /**< Bill term date in QString format dd/MM/yyyy */

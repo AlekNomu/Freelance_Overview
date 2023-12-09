@@ -51,7 +51,7 @@ void Controller_Activities::init(Ui::MainWindow * _pUI, MD_User_Infos * _poMdUse
     pUI->yearActicity_comboBox->setCurrentIndex(1);
 
     /* ---------------- TVA init ------------------------- */
-    poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_TJM, &sUserBillData.bIsTVA);
+    poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_TVA, &sUserBillData.bIsTVA);
 
     // According to the value saved, set a state on the checkbox
     if(sUserBillData.bIsTVA)
@@ -274,7 +274,7 @@ bool Controller_Activities::verifyData(void)
     poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_URSAFF, &sUserBillData.dUrsaff);
     poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_VL, &sUserBillData.dVl);
     poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_TAXES_RATE, &sUserBillData.dTaxeRate);
-    poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_COSTS, &sUserBillData.u16Costs);
+    poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_COSTS, &sUserBillData.dCosts);
     poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_MAX_AE, &sUserBillData.u32MaxAE);
 
     // Calculate the total of money for a month

@@ -55,7 +55,7 @@ void MD_User_Infos::init(void)
     if (settings.contains(QString::number(E_MD_ATTR_USER_INFOS_COSTS)))
     {
         _vValue = settings.value(QString::number(E_MD_ATTR_USER_INFOS_COSTS), DEFAULT_COSTS);
-        u16Costs = _vValue.value<uint16_t>();
+        dCosts = _vValue.value<double>();
     }
 
     if (settings.contains(QString::number(E_MD_ATTR_USER_INFOS_MAX_AE)))
@@ -106,7 +106,7 @@ void MD_User_Infos::_setValue(uint16_t _u16Index, const QVariant& _vValue)
         dTaxeRate = _vValue.value<double>();
         break;
     case E_MD_ATTR_USER_INFOS_COSTS:
-        u16Costs = _vValue.value<uint16_t>();
+        dCosts = _vValue.value<double>();
         break;
     case E_MD_ATTR_USER_INFOS_MAX_AE:
         u32MaxAE = _vValue.value<uint32_t>();
@@ -146,7 +146,7 @@ void MD_User_Infos::_getValue(uint16_t _u16Index, void * _pResult)
         *((double*)_pResult) = dTaxeRate;
         break;
     case E_MD_ATTR_USER_INFOS_COSTS:
-        *((uint16_t *)_pResult) = u16Costs;
+        *((double *)_pResult) = dCosts;
         break;
     case E_MD_ATTR_USER_INFOS_MAX_AE:
         *((uint32_t *)_pResult) = u32MaxAE;
@@ -189,7 +189,7 @@ void MD_User_Infos::_factoryReset(uint16_t _u16Index)
         dTaxeRate = DEFAULT_TAXES;
         break;
     case E_MD_ATTR_USER_INFOS_COSTS:
-        u16Costs = DEFAULT_COSTS;
+        dCosts = DEFAULT_COSTS;
         break;
     case E_MD_ATTR_USER_INFOS_MAX_AE:
         u32MaxAE = DEFAULT_MAX_AE;
@@ -217,7 +217,7 @@ void MD_User_Infos::setInfos(void)
     uInfos[E_MD_ATTR_USER_INFOS_URSAFF - u16Offset].bit.type = E_MD_TYPE_DOUBLE;
     uInfos[E_MD_ATTR_USER_INFOS_VL - u16Offset].bit.type = E_MD_TYPE_DOUBLE;
     uInfos[E_MD_ATTR_USER_INFOS_TAXES_RATE - u16Offset].bit.type = E_MD_TYPE_DOUBLE;
-    uInfos[E_MD_ATTR_USER_INFOS_COSTS - u16Offset].bit.type = E_MD_TYPE_UINT16;
+    uInfos[E_MD_ATTR_USER_INFOS_COSTS - u16Offset].bit.type = E_MD_TYPE_DOUBLE;
     uInfos[E_MD_ATTR_USER_INFOS_MAX_AE - u16Offset].bit.type = E_MD_TYPE_UINT32;
     uInfos[E_MD_ATTR_USER_INFOS_TVA - u16Offset].bit.type = E_MD_TYPE_BOOL;
     uInfos[E_MD_ATTR_USER_INFOS_FOLDER_PATH - u16Offset].bit.type = E_MD_TYPE_QSTRING;

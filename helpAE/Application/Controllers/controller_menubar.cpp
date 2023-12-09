@@ -5,6 +5,7 @@
 #include <QLineEdit>
 #include "driver_sql.h"
 #include "text_utils.h"
+#include <QMessageBox>
 
 /****** Defines *******/
 #define MIN_BILL_TERM (0)
@@ -92,8 +93,9 @@ void Controller_MenuBar::setUserInformation(void)
     double _dUrsaff = DEFAULT_URSAFF;
     double _dVl = DEFAULT_VL;
     double _dTaxes = DEFAULT_TAXES;
-    uint16_t _u16Costs = DEFAULT_COSTS;
+    double _dCosts = DEFAULT_COSTS;
     uint32_t _u32MaxAE = DEFAULT_MAX_AE;
+    bool _bCorrectDatas = true;
 
     // Set the layout for all label & line edits
     layout->addRow(labelTJM, lineEditTJM);
@@ -129,7 +131,7 @@ void Controller_MenuBar::setUserInformation(void)
     _dVl *= 100;
     poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_TAXES_RATE, &_dTaxes);
     _dTaxes *= 100;
-    poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_COSTS, &_u16Costs);
+    poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_COSTS, &_dCosts);
     poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_MAX_AE, &_u32MaxAE);
     /* -------------- END LOAD ALL VALUES ---------------------- */
 
@@ -137,7 +139,7 @@ void Controller_MenuBar::setUserInformation(void)
     lineEditURSAFF->setText(QString::number(_dUrsaff));
     lineEditVL->setText(QString::number(_dVl));
     lineEditTaxes->setText(QString::number(_dTaxes));
-    lineEditCosts->setText(QString::number(_u16Costs));
+    lineEditCosts->setText(QString::number(_dCosts));
     lineEditMaxAE->setText(QString::number(_u32MaxAE));
 
     // User has accepted the popup to save the data
@@ -147,15 +149,43 @@ void Controller_MenuBar::setUserInformation(void)
         _dUrsaff = lineEditURSAFF->text().toDouble() / 100;
         _dVl = lineEditVL->text().toDouble() / 100;
         _dTaxes = lineEditTaxes->text().toDouble() / 100;
-        _u16Costs = lineEditCosts->text().toInt();
+        _dCosts = lineEditCosts->text().toInt();
         _u32MaxAE = lineEditMaxAE->text().toInt();
+
+        // Set security on data
+        if((_dUrsaff * 100) < MIN_URSAFF || (_dUrsaff * 100) > MAX_URSAFF)
+        {
+            _bCorrectDatas = false;
+        }
+
+        if((_dVl * 100) < MIN_VL || (_dVl * 100) > MAX_VL)
+        {
+            _bCorrectDatas = false;
+        }
+
+        if((_dTaxes * 100) < MIN_TAXE_RATE || (_dTaxes * 100) > MAX_TAXE_RATE)
+        {
+            _bCorrectDatas = false;
+        }
+
+        if(_u32MaxAE < DEFAULT_MAX_AE)
+        {
+            _bCorrectDatas = false;
+        }
+
+        // Popup if it is incorrect
+        if(!_bCorrectDatas)
+        {
+            QMessageBox::warning(this, TEXT_WRONG_DATA, TEXT_WRONG_DATA_LONG);
+            return;
+        }
 
         // Save all the values
         poMDUserInfos->setValue(E_MD_ATTR_USER_INFOS_TJM, _u16TJM);
         poMDUserInfos->setValue(E_MD_ATTR_USER_INFOS_URSAFF, _dUrsaff);
         poMDUserInfos->setValue(E_MD_ATTR_USER_INFOS_VL, _dVl);
         poMDUserInfos->setValue(E_MD_ATTR_USER_INFOS_TAXES_RATE, _dTaxes);
-        poMDUserInfos->setValue(E_MD_ATTR_USER_INFOS_COSTS, _u16Costs);
+        poMDUserInfos->setValue(E_MD_ATTR_USER_INFOS_COSTS, _dCosts);
         poMDUserInfos->setValue(E_MD_ATTR_USER_INFOS_MAX_AE, _u32MaxAE);
     }
 }

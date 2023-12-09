@@ -246,8 +246,8 @@ void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
         // Get the data for the current month
         sUserBillData = poDriverSQL->getBillFromGivenDate(_u16Year, _u8Month);
 
-        _dNetVl = sUserBillData.u32TotalMonth - (sUserBillData.u32TotalMonth * (sUserBillData.dUrsaff + sUserBillData.dVl)) - sUserBillData.u16Costs;
-        _dNetNormal = sUserBillData.u32TotalMonth - (sUserBillData.u32TotalMonth * (sUserBillData.dUrsaff + sUserBillData.dTaxeRate)) - sUserBillData.u16Costs;
+        _dNetVl = sUserBillData.u32TotalMonth - (sUserBillData.u32TotalMonth * (sUserBillData.dUrsaff + sUserBillData.dVl)) - sUserBillData.dCosts;
+        _dNetNormal = sUserBillData.u32TotalMonth - (sUserBillData.u32TotalMonth * (sUserBillData.dUrsaff + sUserBillData.dTaxeRate)) - sUserBillData.dCosts;
 
         // Merge the cells to print the current month
         QXlsx::CellRange range(u16Row, u16Col, u16Row, (u16Col + OFFSET_ROW_EXCEL_4));
@@ -340,7 +340,7 @@ uint8_t Driver_Excel::setArrayYear(uint16_t _u16Year)
             }
 
             _dData[E_ARRAY_TAXES] += _sUserBillData.u32TotalMonth * _sUserBillData.dTaxeRate;
-            _dData[E_ARRAY_COST] += _sUserBillData.u16Costs;
+            _dData[E_ARRAY_COST] += _sUserBillData.dCosts;
         }
 
         _dData[E_ARRAY_TOTAL] += _dData[E_ARRAY_URSAFF] + _dData[E_ARRAY_TVA] + _dData[E_ARRAY_TAXES] + _dData[E_ARRAY_COST];
@@ -424,7 +424,7 @@ void Driver_Excel::setArrayQuarter(uint16_t _u16Year, uint8_t _u8MonthsNb)
             }
 
             _dData[E_ARRAY_TAXES] += _sUserBillData.u32TotalMonth * _sUserBillData.dTaxeRate;
-            _dData[E_ARRAY_COST] += _sUserBillData.u16Costs;
+            _dData[E_ARRAY_COST] += _sUserBillData.dCosts;
         }
 
         _dData[E_ARRAY_TOTAL] += _dData[E_ARRAY_URSAFF] + _dData[E_ARRAY_TVA] + _dData[E_ARRAY_TAXES] + _dData[E_ARRAY_COST];

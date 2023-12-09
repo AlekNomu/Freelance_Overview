@@ -14,6 +14,12 @@
 #define DEFAULT_COSTS (50)
 #define DEFAULT_MAX_AE (77700)
 #define DEFAULT_TVA (false)
+#define MIN_URSAFF (0)
+#define MIN_VL (0)
+#define MIN_TAXE_RATE (0)
+#define MAX_URSAFF (100)
+#define MAX_VL (100)
+#define MAX_TAXE_RATE (100)
 /****** Enum *******/
 typedef enum
 {
@@ -70,7 +76,7 @@ private:
     double dUrsaff; /**< Ursaff tax rate */
     double dVl; /**< Your rate of final taxes */
     double dTaxeRate; /**< Your rate of taxes */
-    uint16_t u16Costs; /**< Costs of your company for a month */
+    double dCosts; /**< Costs of your company for a month */
     uint32_t u32MaxAE; /**< Maximum money you can earn */
     bool bIsTVA; /**< True if the TVA is activated */
     QString sFolderPath; /**< Folder path for billing or overview files */

@@ -126,7 +126,7 @@ bool Driver_SQL::addBill(sBillData _sBillData)
     query.bindValue(":ursaff", _sBillData.dUrsaff);
     query.bindValue(":vl", _sBillData.dVl);
     query.bindValue(":taxes", _sBillData.dTaxeRate);
-    query.bindValue(":costs", _sBillData.u16Costs);
+    query.bindValue(":costs", _sBillData.dCosts);
     query.bindValue(":maxae", _sBillData.u32MaxAE);
     query.bindValue(":monthgap", _sBillData.u8MonthGap);
     query.bindValue(":billterm", _sBillData.sBillTerm);
@@ -202,7 +202,7 @@ sBillData Driver_SQL::getBillFromGivenDate(uint16_t _u16Year, uint8_t _u8Month)
         _sResult.dUrsaff = _qQuery.value("URSAFF").toDouble();
         _sResult.dVl = _qQuery.value("VersementLib").toDouble();
         _sResult.dTaxeRate = _qQuery.value("Taxes").toDouble();
-        _sResult.u16Costs = _qQuery.value("Costs").toUInt();
+        _sResult.dCosts = _qQuery.value("Costs").toDouble();
         _sResult.u32MaxAE = _qQuery.value("MaxAE").toUInt();
         _sResult.u8MonthGap = _qQuery.value("MonthGap").toUInt();
         _sResult.sBillTerm = _qQuery.value("BillTerm").toString();
@@ -259,7 +259,7 @@ bool Driver_SQL::getBillsFromGivenDateAndGap(uint16_t _u16Year, uint8_t _u8Month
         _sUserBillData.dUrsaff = _qQuery.value("URSAFF").toDouble();
         _sUserBillData.dVl = _qQuery.value("VersementLib").toDouble();
         _sUserBillData.dTaxeRate = _qQuery.value("Taxes").toDouble();
-        _sUserBillData.u16Costs = _qQuery.value("Costs").toUInt();
+        _sUserBillData.dCosts = _qQuery.value("Costs").toDouble();
         _sUserBillData.u32MaxAE = _qQuery.value("MaxAE").toUInt();
         _sUserBillData.u8MonthGap = _qQuery.value("MonthGap").toUInt();
         _sUserBillData.sBillTerm = _qQuery.value("BillTerm").toString();
