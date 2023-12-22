@@ -92,7 +92,7 @@ void Controller_Billing::generateBill(void)
     }
 
     // Use the data from the DB
-    _u8ErrorConvert = oDrvWord.convert(sUserBillData.u16TJM, sUserBillData.dWorkDays, sUserBillData.u32TotalMonth, sUserBillData.bIsTVA, sUserBillData.sBillTerm, &_sOutputFilePath);
+    _u8ErrorConvert = oDrvWord.convert(sUserBillData, &_sOutputFilePath);
 
     // Catch the potential error
     if(_u8ErrorConvert == E_ERROR_FILE_EXIST)

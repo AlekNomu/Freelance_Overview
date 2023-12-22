@@ -7,6 +7,7 @@
 #include <QtWidgets/QCalendarWidget>
 #include <QFile>
 #include <QProcess>
+#include "driver_sql.h"
 
 /****** Defines *******/
 #define FILE_TYPE_DOCX "docx"
@@ -32,15 +33,11 @@ public:
     /****** Public functions *******/
     /*
      * @brief Convert the user data into Word billing and then into PDF
-     * @param[in] _u16TJM : TJM for the month asked
-     * @param[in] _u8WorkDays : Worked days for the month asked
-     * @param[in] _u8WorkDays : Total price for the month asked
-     * @param[in] _bTVA : true if tva is present
-     * @param[in] _sBillTermDate : Date of the bill term
+     * @param[in] sUserBillData : refer to @sBillData
      * @param[in] _sOutputPath : Output PDF file path
      * return E_ERROR_DATA : status of the fonction
     */
-    uint8_t convert(uint16_t _u16TJM, uint8_t _u8WorkDays, uint16_t _u16TotalPrice, bool _bTVA, QString _sBillTermDate, QString * _sOutputPath);
+    uint8_t convert(sBillData sUserBillData, QString * _sOutputPath);
     /**
      * @brief Wait the process of python file to be finished
      * @return return error see @E_ERROR_DATA
