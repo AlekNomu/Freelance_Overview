@@ -32,7 +32,7 @@
 #define TEXT_EUROS "€"
 #define TEXT_MORNING "Matin"
 #define TEXT_AFTERNOON "Après-midi"
-#define TEXT_OVERVIEW "Overview"
+#define TEXT_OVERVIEW "Overview "
 #define TEXT_CA "C.A."
 #define TEXT_VL "Versement Libératoire"
 #define TEXT_MEAN "Moyenne"

@@ -48,7 +48,6 @@ bool Driver_Excel::convert(void)
     bool _bResult = false;
     QSet<uint16_t> _qSetYears;
     QSet<uint8_t> _qSetMonths;
-    uint16_t _u16CurrentYear = QDate::currentDate().year();
 
     // Reinit var.
     u16Col = 1;
@@ -70,12 +69,12 @@ bool Driver_Excel::convert(void)
         return _bResult;
     }
 
-    // Create the overview sheet for current year
-    setOverviewSheet(_u16CurrentYear);
-
     // Check all years
     for(uint16_t _u16Year : _qListYears)
     {
+        // Create the overview sheet for all distincts year
+        setOverviewSheet(_u16Year);
+
         // Write the data in the new sheet
         _pExcel->addSheet(QString::number(_u16Year));
         _pExcel->selectSheet(QString::number(_u16Year));
@@ -209,8 +208,8 @@ void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
     uint8_t _u8MonthsNb = 0;
 
     // Create the excel sheet
-    _pExcel->addSheet(TEXT_OVERVIEW);
-    _pExcel->selectSheet(TEXT_OVERVIEW);
+    _pExcel->addSheet(TEXT_OVERVIEW + QString::number(_u16Year));
+    _pExcel->selectSheet(TEXT_OVERVIEW + QString::number(_u16Year));
 
     // Set the array for all months and quarters
     _u8MonthsNb = setArrayYear(_u16Year);
