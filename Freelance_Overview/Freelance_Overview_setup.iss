@@ -31,8 +31,9 @@ Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "F:\Code\helpAESetup\Freelance_Overview.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "F:\Code\helpAESetup\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Folder created by `cmake --build --preset deploy` (path relative to this script)
+Source: "..\build\release\deploy\Freelance_Overview.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\build\release\deploy\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 
 [Icons]

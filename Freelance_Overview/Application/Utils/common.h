@@ -2,7 +2,7 @@
 #define COMMON_H
 
 /************ Includes ************/
-#include <Qstring>
+#include <QString>
 
 /************ Defines ************/
 #define NB_DAYS_IN_WEEK (7)

@@ -36,32 +36,20 @@ uint8_t Driver_Word::convert(sBillData sUserBillData, QString * _sOutputPath)
     // Update folder path
     GET_MD_QSTRING(MODELDATA_USER_INFOS, E_MD_ATTR_USER_INFOS_FOLDER_PATH, &sOutputFolderPath);
 
-#ifndef QT_DEBUG
+    // Templates and script are copied next to the executable (by the build and by the installer)
+    const QDir _qAppDir(QCoreApplication::applicationDirPath());
+
     // Take the good file according to TVA status
     if(sUserBillData.bIsTVA)
     {
-        _sSourceFilePath = QDir::current().absolutePath() + "\\" + "billing_tva_template.docx";
+        _sSourceFilePath = QDir::toNativeSeparators(_qAppDir.filePath("billing_tva_template.docx"));
     }
     else
     {
-        _sSourceFilePath = QDir::current().absolutePath() + "\\" + "billing_template.docx";
+        _sSourceFilePath = QDir::toNativeSeparators(_qAppDir.filePath("billing_template.docx"));
     }
 
-    QString _sPythonScript = QDir::current().absolutePath() + "\\" + "convertWord.py";
-    _sSourceFilePath.replace("/", "\\");
-    _sPythonScript.replace("/", "\\");
-#else
-    // Take the good file according to TVA status
-    if(_bTVA)
-    {
-        _sSourceFilePath = "F:/Code/helpAE_APP/helpAE/Externals/billing_tva_template.docx";
-    }
-    else
-    {
-        _sSourceFilePath = "F:/Code/helpAE_APP/helpAE/Externals/billing_template.docx";
-    }
-    QString _sPythonScript = "F:/Code/helpAE_APP/helpAE/Externals/convertWord.py";
-#endif
+    QString _sPythonScript = QDir::toNativeSeparators(_qAppDir.filePath("convertWord.py"));
     QString _sFileNameBilling;
     QString _sDestinationFilePath;
     _sDestinationFilePath.replace("/", "\\");

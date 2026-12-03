@@ -18,7 +18,7 @@ MainWindow::MainWindow(QWidget *parent)
     this->setMinimumHeight(this->height());
     ui->menubar->setMinimumWidth(this->width());
     this->setWindowTitle(TEXT_APP_TITLE);
-    this->setWindowIcon(QIcon(":/icons/img/help_AE_icon.ico"));
+    this->setWindowIcon(QIcon(":/icons/img/freelance_overview.ico"));
 
     // Add signals for the about and how to use slot
     connect(ui->actionAbout, SIGNAL(triggered()), this, SLOT(about()));
