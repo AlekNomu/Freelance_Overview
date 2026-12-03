@@ -36,5 +36,13 @@
     { "name": "debug", "displayName": "Debug", "configurePreset": "debug" },
     { "name": "release", "displayName": "Release", "configurePreset": "release" },
     { "name": "deploy", "displayName": "Release + deploy folder", "configurePreset": "release", "targets": ["deploy"] }
+  ],
+  "testPresets": [
+    {
+      "name": "debug",
+      "displayName": "Unit tests (Debug)",
+      "configurePreset": "debug",
+      "output": { "outputOnFailure": true }
+    }
   ]
 }

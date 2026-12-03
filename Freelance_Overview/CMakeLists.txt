@@ -139,3 +139,10 @@ if(WIN32)
     )
 endif()
 
+# ---------------------------------------------------------------- Unit tests
+option(FREELANCE_BUILD_TESTS "Build the GoogleTest unit tests" ON)
+
+if(FREELANCE_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()

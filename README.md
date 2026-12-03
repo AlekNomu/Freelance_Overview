@@ -215,6 +215,10 @@ C:\Qt\Tools\CMake_64\bin\cmake.exe --preset release
 C:\Qt\Tools\CMake_64\bin\cmake.exe --build --preset release
 ```
 
+### Running the tests
+
+- **VS Code:** open the *Testing* panel: CMake Tools lists every test, and you can run or debug them from there.
+
 ### Package and build the installer
 
 1. Create the deploy folder: the executable, the Qt runtime (via `windeployqt`) and the files from `Freelance_Overview/Externals/`:
