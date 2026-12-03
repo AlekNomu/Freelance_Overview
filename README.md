@@ -108,7 +108,7 @@ The window has two panels.
 
 ### Step 2: Install Freelance Overview
 
-1. Get the installer, **`Freelance_Overview_Setup.exe`**: download it from the repository's *Releases* page, or [build it yourself](#building-from-source).
+1. Get the installer, **`Freelance_Overview_Setup.exe`**: download it from the repository's [*Releases*](https://github.com/AlekNomu/Freelance_Overview/releases/latest) page, or [build it yourself](#building-from-source).
 2. Run it and follow the wizard (English or French). By default the app goes into `C:\Program Files\Freelance Overview`.
 3. Optionally tick *Create a desktop shortcut*.
 
@@ -230,3 +230,11 @@ C:\Qt\Tools\CMake_64\bin\cmake.exe --build --preset release
    The result is in `build/release/deploy/`.
 2. Open `Freelance_Overview/Freelance_Overview_setup.iss` in [Inno Setup 6](https://jrsoftware.org/isinfo.php). Its `[Files]` section already points at `build/release/deploy/`.
 3. Compile the script. The installer `Freelance_Overview_Setup.exe` is written to `Freelance_Overview/Output/`.
+
+### Continuous integration and releases
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) builds the app and runs the unit tests on every push and pull request.
+Pull requests and pushes to `main` also build the installer and a portable zip, available in the run's *Artifacts*.
+
+Each push to `main` publishes a release `v<VERSION>` with `Freelance_Overview_Setup.exe` and `Freelance_Overview_portable.zip`, `VERSION` being the one in `project()` of `Freelance_Overview/CMakeLists.txt`.
+Bump it before merging to `main`: if the release already exists, nothing new is published.
