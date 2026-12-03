@@ -31,16 +31,16 @@ public:
     ~Driver_Word();
 
     /****** Public functions *******/
-    /*
-     * @brief Convert the user data into Word billing and then into PDF
-     * @param[in] sUserBillData : refer to @sBillData
-     * @param[in] _sOutputPath : Output PDF file path
-     * return E_ERROR_DATA : status of the fonction
-    */
+    /**
+     * @brief Start the generation of the Word invoice and its PDF (Python script)
+     * @param[in] sUserBillData : Month to invoice
+     * @param[out] _sOutputPath : Path of the generated .docx
+     * @return Status, see @E_ERROR_DATA
+     */
     uint8_t convert(sBillData sUserBillData, QString * _sOutputPath);
     /**
-     * @brief Wait the process of python file to be finished
-     * @return return error see @E_ERROR_DATA
+     * @brief Wait for the Python script to finish
+     * @return Status, see @E_ERROR_DATA
      */
     uint8_t waitForFinished(void);
 private:

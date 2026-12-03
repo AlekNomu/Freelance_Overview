@@ -45,32 +45,35 @@ public:
     ~MD_User_Infos();
 
     /**
-     * @brief Initialisation of the modeldata
+     * @brief Load the saved user information
      */
     void init(void);
     /**
-     * @brief Get all bill datas (URSAFF, VL, costs etc..) to save it
-     * @details It is used later for bill pdf
-     * @param _u16Attr : Index of the attribute
-     * @param _vValue : Value of the attribute to save
-    */
+     * @brief Save a user information
+     * @param _u16Index : Attribute to save, see @E_MD_ATTR_USER_INFOS
+     * @param _vValue : Value to save
+     */
     virtual void _setValue(uint16_t _u16Index, const QVariant& _vValue);
     /**
-     * @brief Get all user datas saved
-     * @details It is used later for Excel + calculation
-     * @param _u16Attr : Index of the attribute
-     * @param _vValue : Value of the attribute to load
-    */
+     * @brief Read a user information
+     * @param _u16Index : Attribute to read, see @E_MD_ATTR_USER_INFOS
+     * @param _pResult : Receives the value, must point to the attribute's type
+     */
     virtual void _getValue(uint16_t _u16Index, void * _pResult);
     /**
-     * @brief Get the value of QString
-     * @details Do this methode for QString because we can't return QString in void *
-     * @param _u16Attr : Index of the attribute
-     * @param _qsResult : Value of the attribute to load
-    */
+     * @brief Read a text user information (QString cannot go through void *)
+     * @param _u16Index : Attribute to read, see @E_MD_ATTR_USER_INFOS
+     * @param _qsResult : Receives the value
+     */
     virtual void _getQString(uint16_t _u16Index, QString * _qsResult);
-
+    /**
+     * @brief Reset a user information to its default value
+     * @param _u16Index : Attribute to reset, see @E_MD_ATTR_USER_INFOS
+     */
     virtual void _factoryReset(uint16_t _u16Index);
+    /**
+     * @brief Describe the type of every attribute
+     */
     virtual void setInfos(void);
 private:
     /* Attributes */

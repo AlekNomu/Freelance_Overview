@@ -40,108 +40,106 @@ public:
 
     /****** Public functions *******/
     /**
-     * @brief Init the driver and the database
+     * @brief Create the database if needed and open it
      */
     void init(void);
     /**
-     * @brief Add a bill and its information into the database
-     * @param[in] _sBillData : data struct for bill
-     * @return true if added correctly
+     * @brief Save a month of activity, replacing the month if it is already saved
+     * @param[in] _sBillData : Month to save
+     * @return True if saved
      */
     bool addBill(sBillData _sBillData);
     /**
-     * @brief Delete a bill added in database
-     * @param[in] _u16Year : Year selected
-     * @param[in] _u8Month : Month selected
-     * @return true if deleted
+     * @brief Delete a saved month
+     * @param[in] _u16Year : Year of the month
+     * @param[in] _u8Month : Month (1 to 12)
+     * @return True if the query succeeded
      */
     bool deleteBill(uint16_t _u16Year, uint8_t _u8Month);
     /**
-     * @brief Get the user information from a given date to edit a bill or excel file
-     * @param[in] _u16Year : Year asked
-     * @param[in] _u8Month : Month asked
-     * @param[in] _qListData : List of sBillData
-     * @return true if OK
+     * @brief Get the months paid in a given month, using their payment term
+     * @param[in] _u16Year : Payment year
+     * @param[in] _u8Month : Payment month (1 to 12)
+     * @param[out] _qListData : Months paid
+     * @return True if at least one month with revenue is paid
      */
     static bool getBillsFromGivenDateAndGap(uint16_t _u16Year, uint8_t _u8Month, QList<sBillData>& _qListData);
     /**
-     * @brief Get the user information from a given date to edit a bill or excel file
-     * @param[in] _u16Year : Year asked
-     * @param[in] _u8Month : Month asked
-     * @return refer to @sBillData
+     * @brief Get a saved month
+     * @param[in] _u16Year : Year of the month
+     * @param[in] _u8Month : Month (1 to 12)
+     * @return The saved month, with every field at 0 if it is not saved
      */
     static sBillData getBillFromGivenDate(uint16_t _u16Year, uint8_t _u8Month);
     /**
-     * @brief Get all the unique years in the database
-     * @return A set of all the unique years in database
+     * @brief Get the years that have at least one saved month
+     * @return Years found
      */
     QSet<uint16_t> getUniqueYears(void);
     /**
-     * @brief Get all the unique months in a year in the database
-     * @return A set of all the unique months in a year in database
+     * @brief Get the saved months of a year
+     * @param[in] _u16Year : Year
+     * @return Months found (1 to 12)
      */
     QSet<uint8_t> getMonthsForYear(uint16_t _u16Year);
     /**
-     * @brief Get the total CA
-     * @param[in] _u16Year : Selected year
-     * @return The total CA for the given year
+     * @brief Get the revenue of a year, by month of work
+     * @param[in] _u16Year : Year
+     * @return Revenue (€)
      */
     uint32_t getTotalCAForYear(uint16_t _u16Year);
     /**
-     * @brief Get the total CA without one month
-     * @param[in] _u16Year : Selected year
-     * @param[in] _u8Month : Month to leave out
-     * @return The total CA for the given year without this month
+     * @brief Get the revenue of a year without one month, used when that month is saved again
+     * @param[in] _u16Year : Year
+     * @param[in] _u8Month : Month to leave out (1 to 12)
+     * @return Revenue (€)
      */
     uint32_t getTotalCAForYearExceptMonth(uint16_t _u16Year, uint8_t _u8Month);
     /**
-     * @brief Get the maximum taxe rate for a given year
-     * @details Static to be asked by menubar controller
-     * @param[in] _u16Year : Selected year
-     * @return Average taxe rate for the year
+     * @brief Get the highest income tax rate saved in a year
+     * @param[in] _u16Year : Year
+     * @return Tax rate (0.195 for 19.5 %)
      */
     static double getMaxTaxeRateForYear(uint16_t _u16Year);
     /**
-     * @brief setTaxeRateForAllMonthsInYear
-     * @param[in] _u16Year : Selected year
-     * @param[in] _dTaxeRate : New taxe rate to update
+     * @brief Set the income tax rate of every saved month of a year
+     * @param[in] _u16Year : Year
+     * @param[in] _dTaxeRate : New tax rate
      */
     static void setTaxeRateForAllMonthsInYear(uint16_t _u16Year, double _dTaxeRate);
     /**
-     * @brief Get the sum of money earned for a year + monthgap
-     * @details Static because it is used by the excel file
-     * @param _u16Year : Year selected
-     * @return Money earned or 0 if error
+     * @brief Get the revenue paid in a year, using the payment terms
+     * @param[in] _u16Year : Payment year
+     * @return Revenue (€), 0 on error
      */
     static uint32_t getTotalMonthByYearAndGap(uint16_t _u16Year);
     /**
-     * @brief Get the sum of days worked for a year + monthgap
-     * @details Static because it is used by the excel file
-     * @param _u16Year : Year selected
-     * @return Sum of days worked or 0 if error
+     * @brief Get the days worked for the months paid in a year, using the payment terms
+     * @param[in] _u16Year : Payment year
+     * @return Days worked (half days kept), 0 on error
      */
     static double getTotalDaysByYearAndGap(uint16_t _u16Year);
     /**
-     * @brief Gives the status of database
-     * @return true if opened
+     * @brief Tell if the database is open
+     * @return True if open
      */
     bool isOpened(void);
 
 private:
     /****** Private functions *******/
     /**
-     * @brief Create the database file and the table for notebooks
-     * @return true if created
+     * @brief Create the database file and the Billing table if they do not exist
+     * @return True if created
      */
     bool createDatabase(void);
     /**
-     * @brief Open the database with QSQLITE
-     * @return true if opened
+     * @brief Open the SQLite database
+     * @return True if open
      */
     bool openDatabase(void);
     /**
      * @brief Close the database
-     * @warning not used, according to sqlite only open the database once
+     * @warning Not used: SQLite keeps the database open for the whole session
      */
     void closeDatabase(void);
 
