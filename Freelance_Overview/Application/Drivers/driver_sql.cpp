@@ -8,12 +8,12 @@ Driver_SQL::Driver_SQL()
 {
     isDatabaseOpened = false;
     QString sFilePath = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
-    QDir helpAEDirectory(sFilePath);
+    QDir appDataDirectory(sFilePath);
 
     // Create the directory if not created
-    if (!helpAEDirectory.exists())
+    if (!appDataDirectory.exists())
     {
-        helpAEDirectory.mkpath(sFilePath);
+        appDataDirectory.mkpath(sFilePath);
     }
 
     sDatabaseFilePath = sFilePath + "/" + "database.db";

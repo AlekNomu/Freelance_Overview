@@ -1,0 +1,11 @@
+# CMake build output (presets write to build/<preset>)
+/build/
+
+# Installer output (Inno Setup)
+/Freelance_Overview/Output/
+
+# Machine-specific CMake presets
+CMakeUserPresets.json
+
+# aqtinstall log
+aqtinstall.log

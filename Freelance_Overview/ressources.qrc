@@ -1,6 +1,6 @@
 <RCC>
     <qresource prefix="/icons">
-        <file>img/help_AE_icon.ico</file>
+        <file>img/freelance_overview.ico</file>
     </qresource>
     <qresource prefix="/template">
         <file>Externals/billing_template.docx</file>

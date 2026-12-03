@@ -173,32 +173,56 @@ Edit them in Word to add your name, address, SIRET, bank details and so on. Then
 
 ## Building from source
 
+The project builds with **CMake** and is set up for **Visual Studio Code**.
+
 ### Prerequisites
 
-- [Qt 6.5](https://www.qt.io/download-qt-installer) with the **MinGW 64-bit** kit and the **Qt SQL** module
-- Qt Creator (installed with Qt)
-- Optional: [Inno Setup 6](https://jrsoftware.org/isinfo.php) to build the installer
+Install Qt and its tools with [aqtinstall](https://github.com/miurahr/aqtinstall) (no Qt account needed):
 
-### Build
+```powershell
+pip install aqtinstall
+aqt install-qt  windows desktop 6.8.3 win64_mingw -O C:\Qt
+aqt install-tool windows desktop tools_mingw1310 qt.tools.win64_mingw1310 -O C:\Qt
+aqt install-tool windows desktop tools_cmake qt.tools.cmake -O C:\Qt
+aqt install-tool windows desktop tools_ninja qt.tools.ninja -O C:\Qt
+```
 
-1. Clone the repository:
+This gives you Qt 6.8.3, the matching MinGW 13.1 compiler and debugger, CMake and Ninja, all under `C:\Qt`.
+The Excel library [QXlsx](https://github.com/QtExcel/QXlsx) is bundled in `Freelance_Overview/third_party/qtxlsx`.
+
+> Qt somewhere else? Create `Freelance_Overview/CMakeUserPresets.json` with presets that inherit from `debug` / `release` and override the `QT_DIR` and `QT_TOOLS_DIR` environment variables. The file is ignored by git.
+
+### Build and run in VS Code
+
+1. Clone the repository and open its root folder in VS Code:
 
    ```bash
    git clone https://github.com/AlekNomu/Freelance_Overview.git
+   code Freelance_Overview
    ```
 
-2. Open `helpAE/helpAE.pro` in Qt Creator.
-3. Select the *Desktop Qt 6.5.x MinGW 64-bit* kit, choose the **Release** configuration and build.
+2. Install the recommended extensions when prompted: *C/C++*, *CMake Tools* and the *Qt Extension Pack*.
+3. Pick the **Debug (Qt MinGW)** configure preset in the CMake Tools status bar.
+4. Press **F7** to build and **F5** to run under the debugger.
+
+The build goes to `build/<preset>/`. The Word templates and `convertWord.py` are copied next to the executable, so invoice generation also works from a development build.
+
+### Build from the command line
+
+```powershell
+cd Freelance_Overview
+C:\Qt\Tools\CMake_64\bin\cmake.exe --preset release
+C:\Qt\Tools\CMake_64\bin\cmake.exe --build --preset release
+```
 
 ### Package and build the installer
 
-1. Collect the Qt runtime next to the executable:
+1. Create the deploy folder: the executable, the Qt runtime (via `windeployqt`) and the files from `Freelance_Overview/Externals/`:
 
    ```powershell
-   windeployqt --release path\to\Freelance_Overview.exe
+   C:\Qt\Tools\CMake_64\bin\cmake.exe --build --preset deploy
    ```
 
-2. Copy these files from `helpAE/Externals/` into the same folder:
-   `billing_template.docx`, `billing_tva_template.docx`, `convertWord.py`, `requirements.txt`, `python-req.bat`.
-3. Open `helpAE/helpAE_app_setup.iss` in Inno Setup and change the `Source:` paths in the `[Files]` section to point at that folder.
-4. Compile the script. The installer `Freelance_Overview_Setup.exe` is written to `helpAE/Output/`.
+   The result is in `build/release/deploy/`.
+2. Open `Freelance_Overview/Freelance_Overview_setup.iss` in [Inno Setup 6](https://jrsoftware.org/isinfo.php). Its `[Files]` section already points at `build/release/deploy/`.
+3. Compile the script. The installer `Freelance_Overview_Setup.exe` is written to `Freelance_Overview/Output/`.
