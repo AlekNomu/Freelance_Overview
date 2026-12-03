@@ -1,4 +1,5 @@
 #include "billing_calc.h"
+#include <cmath>
 
 namespace BillingCalc
 {
@@ -17,7 +18,7 @@ MonthCharges & MonthCharges::operator+=(const MonthCharges & _other)
 
 uint32_t monthRevenue(uint16_t _u16Tjm, double _dWorkDays)
 {
-    return static_cast<uint32_t>(_u16Tjm * _dWorkDays);
+    return static_cast<uint32_t>(std::lround(_u16Tjm * _dWorkDays));
 }
 
 MonthCharges monthCharges(uint32_t _u32Revenue, double _dUrssafRate, double _dTaxRate, double _dCosts, bool _bIsTva)
