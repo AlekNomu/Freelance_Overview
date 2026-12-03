@@ -22,6 +22,28 @@ qt_standard_project_setup()
 # ---------------------------------------------------------------- QXlsx (bundled)
 add_subdirectory(third_party/qtxlsx/QXlsx EXCLUDE_FROM_ALL)
 
+# ---------------------------------------------------------------- Core (no UI)
+# Billing calculations and the SQLite driver: shared by the app and the unit tests.
+add_library(freelance_core STATIC
+    Application/Core/billing_calc.cpp
+    Application/Core/billing_calc.h
+    Application/Drivers/driver_sql.cpp
+    Application/Drivers/driver_sql.h
+    Application/Utils/common.h
+    Application/Utils/sql_queries.h
+)
+
+target_include_directories(freelance_core PUBLIC
+    Application/Core
+    Application/Drivers
+    Application/Utils
+)
+
+target_link_libraries(freelance_core PUBLIC
+    Qt6::Core
+    Qt6::Sql
+)
+
 # ---------------------------------------------------------------- Application
 set(APP_SOURCES
     Application/Controllers/controller_activities.cpp
@@ -32,8 +54,6 @@ set(APP_SOURCES
     Application/Controllers/controller_menubar.h
     Application/Drivers/driver_excel.cpp
     Application/Drivers/driver_excel.h
-    Application/Drivers/driver_sql.cpp
-    Application/Drivers/driver_sql.h
     Application/Drivers/driver_word.cpp
     Application/Drivers/driver_word.h
     Application/Inc/mainwindow.h
@@ -47,15 +67,12 @@ set(APP_SOURCES
     Application/Objects/absmodeldata.hpp
     Application/Src/main.cpp
     Application/Src/mainwindow.cpp
-    Application/Utils/common.h
-    Application/Utils/sql_queries.h
     Application/Utils/text_utils.h
     mainwindow.ui
     ressources.qrc
 )
 
 qt_add_executable(Freelance_Overview WIN32 ${APP_SOURCES})
-
 
 target_include_directories(Freelance_Overview PRIVATE
     Application/Controllers
@@ -69,6 +86,7 @@ target_include_directories(Freelance_Overview PRIVATE
 )
 
 target_link_libraries(Freelance_Overview PRIVATE
+    freelance_core
     Qt6::Core
     Qt6::Gui
     Qt6::Widgets
@@ -120,3 +138,4 @@ if(WIN32)
         VERBATIM
     )
 endif()
+

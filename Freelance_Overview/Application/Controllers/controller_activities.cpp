@@ -5,12 +5,9 @@
 #include "common.h"
 #include <QStandardItemModel>
 #include <QDesktopServices>
+#include "billing_calc.h"
 
 /****** Defines *******/
-#define MIN_YEAR (2020)
-#define MAX_DAYS_IN_MONTH (31)
-#define MIN_DAYS_IN_MONTH (1)
-#define MAX_TJM (2000)
 #define MORNING_COLUMN (1)
 #define AFTERNOON_COLUMN (2)
 #define DEFAULT_DELTA_DAYS (45)
@@ -275,41 +272,13 @@ bool Controller_Activities::verifyData(void)
     poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_MAX_AE, &sUserBillData.u32MaxAE);
 
     // Calculate the total of money for a month
-    sUserBillData.u32TotalMonth = sUserBillData.u16TJM * sUserBillData.dWorkDays;
+    sUserBillData.u32TotalMonth = BillingCalc::monthRevenue(sUserBillData.u16TJM, sUserBillData.dWorkDays);
 
     // Checks if tva needs to be activated
     checkTVA();
 
-    // Check the year
-    if(sUserBillData.u16Year <= MIN_YEAR)
-    {
-        _bResult = false;
-    }
-    else if(sUserBillData.u16Year > (QDate::currentDate().year() + YEAR_TO_SHOW))
-    {
-        _bResult = false;
-    }
-
-    // Check the month
-    if(sUserBillData.u8Month > NB_MONTH_IN_YEAR)
-    {
-        _bResult = false;
-    }
-
-    // Check number of work days
-    if(sUserBillData.dWorkDays > MAX_DAYS_IN_MONTH)
-    {
-        _bResult = false;
-    }
-    else if(sUserBillData.dWorkDays <= MIN_DAYS_IN_MONTH)
-    {
-        _bResult = false;
-    }
-
-    if(sUserBillData.u16TJM > MAX_TJM)
-    {
-        _bResult = false;
-    }
+    _bResult = BillingCalc::isValidActivity(sUserBillData.u16Year, sUserBillData.u8Month, sUserBillData.dWorkDays,
+                                            sUserBillData.u16TJM, QDate::currentDate().year());
 
     return _bResult;
 }
@@ -393,16 +362,11 @@ void Controller_Activities::checkTVA(void)
 {
     bool _bResult = false;
 
-    // Check if the CA is above 39k1€ to activate TVA in database
-    if((oDrvSQL.getTotalCAForYear(sUserBillData.u16Year) + sUserBillData.u32TotalMonth) >= CA_MAX_BEFORE_TVA && !sUserBillData.bIsTVA)
-    {
-        _bResult = true;
-    }
-    // If your C.A. of last year was above 36800 -> you need to enable the TVA.
-    else if(oDrvSQL.getTotalCAForYear(sUserBillData.u16Year - 1) >= CA_MAX_TVA_YEAR_N1 && !sUserBillData.bIsTVA)
-    {
-        _bResult = true;
-    }
+    // VAT thresholds: revenue of this year with this month, and revenue of last year
+    _bResult = BillingCalc::shouldSuggestTva(oDrvSQL.getTotalCAForYear(sUserBillData.u16Year),
+                                             sUserBillData.u32TotalMonth,
+                                             oDrvSQL.getTotalCAForYear(sUserBillData.u16Year - 1),
+                                             sUserBillData.bIsTVA);
 
     // Set a popup to ask the user to enable TVA
     if(_bResult)
@@ -436,34 +400,21 @@ void Controller_Activities::checkTVA(void)
 
 void Controller_Activities::updateMonthGap(void)
 {
-    QDate _qDate;
-    uint8_t _u8Day = 1;
-
     // User choice is end of next month
     if(u8BillTerm == BILL_TERM_MONTH)
     {
-        _qDate.setDate(sUserBillData.u16Year, sUserBillData.u8Month, _u8Day);
-        _qDate = _qDate.addMonths(1);
-        _u8Day = _qDate.daysInMonth();
-        _qDate.setDate(_qDate.year(), _qDate.month(), _u8Day);
+        const BillingCalc::BillTerm _sTerm = BillingCalc::endOfNextMonthTerm(sUserBillData.u16Year, sUserBillData.u8Month);
 
-        sUserBillData.u8MonthGap = 1;
-        sUserBillData.sBillTerm = _qDate.toString("dd/MM/yyyy");
+        sUserBillData.u8MonthGap = _sTerm.monthGap;
+        sUserBillData.sBillTerm = _sTerm.dueDate.toString("dd/MM/yyyy");
     }
     else
     {
         // Get the date in string format
-        _qDate = pUI->date_BillTermEdit->date();
-        sUserBillData.sBillTerm = pUI->date_BillTermEdit->date().toString("dd/MM/yyyy");
+        const QDate _qDate = pUI->date_BillTermEdit->date();
 
-        if(_qDate.month() < sUserBillData.u8Month)
-        {
-            sUserBillData.u8MonthGap = (_qDate.month() + NB_MONTH_IN_YEAR) - sUserBillData.u8Month;
-        }
-        else
-        {
-            sUserBillData.u8MonthGap = _qDate.month() - sUserBillData.u8Month;
-        }
+        sUserBillData.sBillTerm = _qDate.toString("dd/MM/yyyy");
+        sUserBillData.u8MonthGap = BillingCalc::monthGap(sUserBillData.u8Month, _qDate);
     }
 }
 

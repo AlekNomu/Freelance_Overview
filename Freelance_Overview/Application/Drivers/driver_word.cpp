@@ -4,6 +4,7 @@
 #include <QCoreApplication>
 #include <QLocale>
 #include "mgt_modeldata.hpp"
+#include "billing_calc.h"
 
 #define PYTHON "python"
 #define VARIABLE1_TO_SET "VAR1"
@@ -30,8 +31,9 @@ uint8_t Driver_Word::convert(sBillData sUserBillData, QString * _sOutputPath)
     uint8_t _u8BillChoice = 0;
     uint32_t _u32BillNumber = 0;
     QString _sSourceFilePath;
-    double _dTotalPriceTva = sUserBillData.u32TotalMonth * 1.2;
-    double _dTVAPrice = sUserBillData.u32TotalMonth * 0.2;
+    const BillingCalc::VatAmounts _sVat = BillingCalc::vatOn(sUserBillData.u32TotalMonth);
+    double _dTotalPriceTva = _sVat.totalWithVat;
+    double _dTVAPrice = _sVat.vat;
 
     // Update folder path
     GET_MD_QSTRING(MODELDATA_USER_INFOS, E_MD_ATTR_USER_INFOS_FOLDER_PATH, &sOutputFolderPath);

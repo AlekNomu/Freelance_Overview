@@ -5,15 +5,14 @@
 #include <QSettings>
 #include <QVariant>
 #include "mgt_modeldata.hpp"
+#include "billing_calc.h"
 
 #define OVERVIEW_SHEET (0)
 #define OFFSET_ROW_EXCEL_2 (2)
 #define OFFSET_ROW_EXCEL_4 (4)
 #define OFFSET_ROW_ARRAY_QUARTER (6)
 #define OFFSET_COL_ARRAY (7)
-#define MAX_DAYS_IN_MONTH  (31)
 #define MINIMUM_DAY_WARNING (30)
-#define TVA_PERCENT (0.2)
 #define EXCEL_TEXT_DEFAULT       (getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_DEFAULT))
 #define EXCEL_TEXT_BOLD          (getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN))
 #define EXCEL_TEXT_NORMAL        (getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN))
@@ -24,6 +23,36 @@
 #define DATA_IN_EUROS(data) (QString::number(data) + " €")
 
 using namespace QXlsx;
+
+/**
+ * @brief Copy charges into the array layout used by writeInFile
+ */
+static void chargesToArray(const BillingCalc::MonthCharges & _sCharges, double _dData[E_ARRAY_NB])
+{
+    _dData[E_ARRAY_EARNED_MONTH] = _sCharges.revenue;
+    _dData[E_ARRAY_URSAFF] = _sCharges.urssaf;
+    _dData[E_ARRAY_TVA] = _sCharges.tva;
+    _dData[E_ARRAY_TAXES] = _sCharges.taxes;
+    _dData[E_ARRAY_COST] = _sCharges.costs;
+    _dData[E_ARRAY_TOTAL] = _sCharges.total;
+    _dData[E_ARRAY_REST] = _sCharges.net;
+}
+
+/**
+ * @brief Charges of all the bills paid in the same month
+ */
+static BillingCalc::MonthCharges chargesOfBills(const QList<sBillData> & _qListData)
+{
+    BillingCalc::MonthCharges _sCharges;
+
+    for (const sBillData & _sUserBillData : _qListData)
+    {
+        _sCharges += BillingCalc::monthCharges(_sUserBillData.u32TotalMonth, _sUserBillData.dUrsaff,
+                                               _sUserBillData.dTaxeRate, _sUserBillData.dCosts, _sUserBillData.bIsTVA);
+    }
+
+    return _sCharges;
+}
 
 Driver_Excel::Driver_Excel()
 {
@@ -245,8 +274,8 @@ void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
         // Get the data for the current month
         sUserBillData = poDriverSQL->getBillFromGivenDate(_u16Year, _u8Month);
 
-        _dNetVl = sUserBillData.u32TotalMonth - (sUserBillData.u32TotalMonth * (sUserBillData.dUrsaff + sUserBillData.dVl)) - sUserBillData.dCosts;
-        _dNetNormal = sUserBillData.u32TotalMonth - (sUserBillData.u32TotalMonth * (sUserBillData.dUrsaff + sUserBillData.dTaxeRate)) - sUserBillData.dCosts;
+        _dNetVl = BillingCalc::netIncome(sUserBillData.u32TotalMonth, sUserBillData.dUrsaff, sUserBillData.dVl, sUserBillData.dCosts);
+        _dNetNormal = BillingCalc::netIncome(sUserBillData.u32TotalMonth, sUserBillData.dUrsaff, sUserBillData.dTaxeRate, sUserBillData.dCosts);
 
         // Merge the cells to print the current month
         QXlsx::CellRange range(u16Row, u16Col, u16Row, (u16Col + OFFSET_ROW_EXCEL_4));
@@ -322,28 +351,7 @@ uint8_t Driver_Excel::setArrayYear(uint16_t _u16Year)
             continue;
         }
 
-        // For all notebooks found, write their data into the file
-        for (sBillData & _sUserBillData : _qListData)
-        {
-            _dData[E_ARRAY_EARNED_MONTH] += _sUserBillData.u32TotalMonth;
-            _dData[E_ARRAY_URSAFF] += _sUserBillData.u32TotalMonth * _sUserBillData.dUrsaff;
-
-            // Add TVA only if activated
-            if(_sUserBillData.bIsTVA)
-            {
-                _dData[E_ARRAY_TVA] += _sUserBillData.u32TotalMonth * TVA_PERCENT;
-            }
-            else
-            {
-                _dData[E_ARRAY_TVA] += 0;
-            }
-
-            _dData[E_ARRAY_TAXES] += _sUserBillData.u32TotalMonth * _sUserBillData.dTaxeRate;
-            _dData[E_ARRAY_COST] += _sUserBillData.dCosts;
-        }
-
-        _dData[E_ARRAY_TOTAL] += _dData[E_ARRAY_URSAFF] + _dData[E_ARRAY_TVA] + _dData[E_ARRAY_TAXES] + _dData[E_ARRAY_COST];
-        _dData[E_ARRAY_REST] += _dData[E_ARRAY_EARNED_MONTH] + _dData[E_ARRAY_TVA] - _dData[E_ARRAY_TOTAL];
+        chargesToArray(chargesOfBills(_qListData), _dData);
 
         // Write the data into excel
         writeInFile(asMonth[(_u8Month - 1)], _dData, EXCEL_TEXT_NORMAL);
@@ -406,28 +414,7 @@ void Driver_Excel::setArrayQuarter(uint16_t _u16Year, uint8_t _u8MonthsNb)
             continue;
         }
 
-        // For all notebooks found, write their data into the file
-        for (sBillData & _sUserBillData : _qListData)
-        {
-            _dData[E_ARRAY_EARNED_MONTH] += _sUserBillData.u32TotalMonth;
-            _dData[E_ARRAY_URSAFF] += _sUserBillData.u32TotalMonth * _sUserBillData.dUrsaff;
-
-            // Add TVA only if activated
-            if(_sUserBillData.bIsTVA)
-            {
-                _dData[E_ARRAY_TVA] += _sUserBillData.u32TotalMonth * TVA_PERCENT;
-            }
-            else
-            {
-                _dData[E_ARRAY_TVA] += 0;
-            }
-
-            _dData[E_ARRAY_TAXES] += _sUserBillData.u32TotalMonth * _sUserBillData.dTaxeRate;
-            _dData[E_ARRAY_COST] += _sUserBillData.dCosts;
-        }
-
-        _dData[E_ARRAY_TOTAL] += _dData[E_ARRAY_URSAFF] + _dData[E_ARRAY_TVA] + _dData[E_ARRAY_TAXES] + _dData[E_ARRAY_COST];
-        _dData[E_ARRAY_REST] += _dData[E_ARRAY_EARNED_MONTH] + _dData[E_ARRAY_TVA] - _dData[E_ARRAY_TOTAL];
+        chargesToArray(chargesOfBills(_qListData), _dData);
 
         // Check every quarter data
         if((_u8Quarter == 1 && _u8Month > 3) || (_u8Quarter == 2 && _u8Month > 6) || (_u8Quarter == 3 && _u8Month > 9))
