@@ -14,7 +14,6 @@
 #define YEAR_TO_SHOW (16)
 #define MIN_YEAR (2020)
 #define MAX_DAYS_IN_MONTH (31)
-#define MIN_DAYS_IN_MONTH (1)
 
 #define CA_MAX_BEFORE_TVA (39100)
 #define CA_MAX_TVA_YEAR_N1 (36800)

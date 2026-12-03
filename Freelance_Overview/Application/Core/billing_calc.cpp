@@ -150,7 +150,7 @@ bool isValidActivity(uint16_t _u16Year, uint8_t _u8Month, double _dWorkDays, uin
     {
         _bResult = false;
     }
-    else if(_dWorkDays <= MIN_DAYS_IN_MONTH)
+    else if(_dWorkDays <= 0)
     {
         _bResult = false;
     }
