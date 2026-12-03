@@ -19,6 +19,7 @@ add_executable(freelance_tests
     test_average.cpp
     test_bill_term.cpp
     test_billing_database.cpp
+    test_cap.cpp
     test_invoice_vat.cpp
     test_month_charges.cpp
     test_month_revenue.cpp

@@ -103,6 +103,15 @@ std::array<MonthCharges, NB_QUARTERS_IN_YEAR> sumByQuarter(const std::array<Mont
 MonthCharges averagePerMonth(const MonthCharges & _sTotal, uint8_t _u8MonthCount);
 
 /**
+ * @brief Days that can still be worked this year before reaching the revenue cap
+ * @param _u32MaxAE : Yearly revenue cap (€)
+ * @param _u16Tjm : Daily rate (€)
+ * @param _dDaysWorkedInYear : Days already worked this year
+ * @return Days left, negative when the cap is exceeded
+ */
+double remainingDaysBeforeCap(uint32_t _u32MaxAE, uint16_t _u16Tjm, double _dDaysWorkedInYear);
+
+/**
  * @brief Tell if the app must suggest enabling VAT
  * @param _u32CaOtherMonthsThisYear : Revenue already saved this year, without the month being saved (€)
  * @param _u32CaThisMonth : Revenue of the month being saved (€)

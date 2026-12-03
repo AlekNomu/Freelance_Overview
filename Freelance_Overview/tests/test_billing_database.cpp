@@ -73,3 +73,12 @@ TEST_F(BillingDatabase, JanuaryPaymentsIncludeDecemberWork)
     EXPECT_EQ(paidInJanuary.first().u16Year, 2026);
     EXPECT_EQ(paidInJanuary.first().u8Month, 12);
 }
+
+// Half days are kept in the number of days worked in the year: 20 + 19.5 = 39.5.
+TEST_F(BillingDatabase, HalfDaysAreKeptInTheYearlyTotal)
+{
+    database->addBill(month(2026, 10, 20));   // paid in November 2026
+    database->addBill(month(2026, 11, 19.5)); // paid in December 2026
+
+    EXPECT_DOUBLE_EQ(Driver_SQL::getTotalDaysByYearAndGap(2026), 39.5);
+}

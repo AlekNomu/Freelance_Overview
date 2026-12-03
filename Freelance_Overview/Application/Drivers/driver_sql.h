@@ -113,7 +113,7 @@ public:
      * @param _u16Year : Year selected
      * @return Sum of days worked or 0 if error
      */
-    static uint32_t getTotalDaysByYearAndGap(uint16_t _u16Year);
+    static double getTotalDaysByYearAndGap(uint16_t _u16Year);
     /**
      * @brief Gives the status of database
      * @return true if opened

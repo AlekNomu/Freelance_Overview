@@ -447,9 +447,9 @@ uint32_t Driver_SQL::getTotalMonthByYearAndGap(uint16_t _u16Year)
     return _u32TotalMonthSum;
 }
 
-uint32_t Driver_SQL::getTotalDaysByYearAndGap(uint16_t _u16Year)
+double Driver_SQL::getTotalDaysByYearAndGap(uint16_t _u16Year)
 {
-    uint32_t _u32TotalDaysSum = 0;
+    double _dTotalDaysSum = 0;
     QSqlQuery _qQuery;
 
     // Prepare the query to ask months
@@ -462,14 +462,14 @@ uint32_t Driver_SQL::getTotalDaysByYearAndGap(uint16_t _u16Year)
 #ifdef QT_DEBUG
         qDebug() << "Query execution error:" << _qQuery.lastError().text();
 #endif
-        return _u32TotalDaysSum;
+        return _dTotalDaysSum;
     }
 
     // While there are months in this year in the database, continue
     while (_qQuery.next())
     {
-        _u32TotalDaysSum = _qQuery.value(0).toDouble();
+        _dTotalDaysSum = _qQuery.value(0).toDouble();
     }
 
-    return _u32TotalDaysSum;
+    return _dTotalDaysSum;
 }

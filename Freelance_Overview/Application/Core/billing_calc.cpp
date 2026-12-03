@@ -74,6 +74,17 @@ MonthCharges averagePerMonth(const MonthCharges & _sTotal, uint8_t _u8MonthCount
     return _sMean;
 }
 
+double remainingDaysBeforeCap(uint32_t _u32MaxAE, uint16_t _u16Tjm, double _dDaysWorkedInYear)
+{
+    if(_u16Tjm == 0)
+    {
+        return 0;
+    }
+
+    // Whole days allowed by the cap, minus the days already worked (negative when exceeded)
+    return static_cast<double>(_u32MaxAE / _u16Tjm) - _dDaysWorkedInYear;
+}
+
 bool shouldSuggestTva(uint32_t _u32CaOtherMonthsThisYear, uint32_t _u32CaThisMonth, uint32_t _u32CaPreviousYear, bool _bTvaEnabled)
 {
     if(_bTvaEnabled)

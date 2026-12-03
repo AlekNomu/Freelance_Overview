@@ -230,7 +230,8 @@ void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
 {
     QSet<uint8_t> _qSetMonths;
     QStringList _qslTitles;
-    uint32_t _dTotalDaysYear = 0;
+    double _dTotalDaysYear = 0;
+    double _dRemainingDays = 0;
     uint32_t _dTotalMonthYear = 0;
     double _dNetVl = 0;
     double _dNetNormal = 0;
@@ -303,14 +304,15 @@ void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
 
     // Write the number of days remaining for the year before you exceed
     _pExcel->write(u16Row, u16Col, TEXT_DAYS_BEFORE_OVER, EXCEL_TEXT_BOLD);
+    _dRemainingDays = BillingCalc::remainingDaysBeforeCap(sUserBillData.u32MaxAE, sUserBillData.u16TJM, _dTotalDaysYear);
     // Write it in red if <= MINIMUM_DAY_WARNING
-    if(((sUserBillData.u32MaxAE / sUserBillData.u16TJM) - _dTotalDaysYear) <= MINIMUM_DAY_WARNING)
+    if(_dRemainingDays <= MINIMUM_DAY_WARNING)
     {
-        _pExcel->write(u16Row, (u16Col + 1), ((sUserBillData.u32MaxAE / sUserBillData.u16TJM) - _dTotalDaysYear), getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_RED, E_CELL_BORDER_ALL_THIN));
+        _pExcel->write(u16Row, (u16Col + 1), _dRemainingDays, getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_RED, E_CELL_BORDER_ALL_THIN));
     }
     else
     {
-        _pExcel->write(u16Row, (u16Col + 1), ((sUserBillData.u32MaxAE / sUserBillData.u16TJM) - _dTotalDaysYear), EXCEL_TEXT_NORMAL);
+        _pExcel->write(u16Row, (u16Col + 1), _dRemainingDays, EXCEL_TEXT_NORMAL);
     }
 
     u16Row++;
