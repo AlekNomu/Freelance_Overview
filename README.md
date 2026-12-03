@@ -18,9 +18,7 @@ Log the days you worked each month, and the app takes care of the paperwork:
 - [Installation](#installation)
 - [First-time setup](#first-time-setup)
 - [Customising the invoice template](#customising-the-invoice-template)
-- [Where your data is stored](#where-your-data-is-stored)
 - [Building from source](#building-from-source)
-- [Project structure](#project-structure)
 
 ---
 
@@ -186,7 +184,7 @@ Edit them in Word to add your name, address, SIRET, bank details and so on. Then
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/AlekNomu/helpAE.git
+   git clone https://github.com/AlekNomu/Freelance_Overview.git
    ```
 
 2. Open `helpAE/helpAE.pro` in Qt Creator.
