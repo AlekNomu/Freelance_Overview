@@ -9,9 +9,9 @@
 #include <QProcess>
 #include "driver_sql.h"
 
-/****** Defines *******/
-#define FILE_TYPE_DOCX "docx"
-#define FILE_TYPE_PDF "pdf"
+/****** Constants *******/
+constexpr const char * FILE_TYPE_DOCX = "docx";
+constexpr const char * FILE_TYPE_PDF = "pdf";
 
 /****** Structs *******/
 typedef enum

@@ -7,13 +7,10 @@
 #include "text_utils.h"
 #include <QMessageBox>
 
-/****** Defines *******/
-#define MIN_BILL_TERM (0)
-#define MAX_BILL_TERM (90)
-#define YEARS_TO_SHOW (9)
-#define CURRENT_YEAR_INDEX (4)
-#define MIN_TAXE_RATE (0)
-#define MAX_TAXE_RATE (100)
+/****** Constants *******/
+constexpr uint8_t YEARS_TO_SHOW = 9;      /**< Years listed in the tax rate selector */
+constexpr uint8_t CURRENT_YEAR_INDEX = 4; /**< Index of the current year in that selector (4 previous years first) */
+constexpr double PERCENT = 100;           /**< Rates are saved as 0.213 and shown as 21.3 % */
 
 Controller_MenuBar::Controller_MenuBar()
 {
@@ -126,11 +123,11 @@ void Controller_MenuBar::setUserInformation(void)
     /* -------------- LOAD ALL VALUES ---------------------- */
     poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_TJM, &_u16TJM);
     poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_URSAFF, &_dUrsaff);
-    _dUrsaff *= 100;
+    _dUrsaff *= PERCENT;
     poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_VL, &_dVl);
-    _dVl *= 100;
+    _dVl *= PERCENT;
     poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_TAXES_RATE, &_dTaxes);
-    _dTaxes *= 100;
+    _dTaxes *= PERCENT;
     poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_COSTS, &_dCosts);
     poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_MAX_AE, &_u32MaxAE);
     /* -------------- END LOAD ALL VALUES ---------------------- */
@@ -146,24 +143,24 @@ void Controller_MenuBar::setUserInformation(void)
     if (popup.exec() == QDialog::Accepted)
     {
         _u16TJM = lineEditTJM->text().toInt();
-        _dUrsaff = lineEditURSAFF->text().toDouble() / 100;
-        _dVl = lineEditVL->text().toDouble() / 100;
-        _dTaxes = lineEditTaxes->text().toDouble() / 100;
+        _dUrsaff = lineEditURSAFF->text().toDouble() / PERCENT;
+        _dVl = lineEditVL->text().toDouble() / PERCENT;
+        _dTaxes = lineEditTaxes->text().toDouble() / PERCENT;
         _dCosts = lineEditCosts->text().toInt();
         _u32MaxAE = lineEditMaxAE->text().toInt();
 
         // Set security on data
-        if((_dUrsaff * 100) < MIN_URSAFF || (_dUrsaff * 100) > MAX_URSAFF)
+        if((_dUrsaff * PERCENT) < MIN_URSAFF || (_dUrsaff * PERCENT) > MAX_URSAFF)
         {
             _bCorrectDatas = false;
         }
 
-        if((_dVl * 100) < MIN_VL || (_dVl * 100) > MAX_VL)
+        if((_dVl * PERCENT) < MIN_VL || (_dVl * PERCENT) > MAX_VL)
         {
             _bCorrectDatas = false;
         }
 
-        if((_dTaxes * 100) < MIN_TAXE_RATE || (_dTaxes * 100) > MAX_TAXE_RATE)
+        if((_dTaxes * PERCENT) < MIN_TAXE_RATE || (_dTaxes * PERCENT) > MAX_TAXE_RATE)
         {
             _bCorrectDatas = false;
         }
@@ -289,7 +286,7 @@ void Controller_MenuBar::editTaxRate(void)
 
     // Set the correct index
     _qTaxeComboBox->setCurrentIndex(CURRENT_YEAR_INDEX);
-    _dTaxeRate = Driver_SQL::getMaxTaxeRateForYear(_qTaxeComboBox->currentText().toInt()) * 100;
+    _dTaxeRate = Driver_SQL::getMaxTaxeRateForYear(_qTaxeComboBox->currentText().toInt()) * PERCENT;
     _qLineEditTaxeRate->setText(QString::number(_dTaxeRate));
 
     // User has accepted the popup to save the data
@@ -302,7 +299,7 @@ void Controller_MenuBar::editTaxRate(void)
         else
         {
             // Save the new value in database for all months
-            _dTaxeRate = _qLineEditTaxeRate->text().toDouble() / 100;
+            _dTaxeRate = _qLineEditTaxeRate->text().toDouble() / PERCENT;
             Driver_SQL::setTaxeRateForAllMonthsInYear(_qTaxeComboBox->currentText().toInt(), _dTaxeRate);
             popup.close();
         }

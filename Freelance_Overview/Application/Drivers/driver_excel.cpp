@@ -7,20 +7,41 @@
 #include "mgt_modeldata.hpp"
 #include "billing_calc.h"
 
-#define OVERVIEW_SHEET (0)
-#define OFFSET_ROW_EXCEL_2 (2)
-#define OFFSET_ROW_EXCEL_4 (4)
-#define OFFSET_ROW_ARRAY_QUARTER (6)
-#define OFFSET_COL_ARRAY (7)
-#define MINIMUM_DAY_WARNING (30)
-#define EXCEL_TEXT_DEFAULT       (getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_DEFAULT))
-#define EXCEL_TEXT_BOLD          (getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN))
-#define EXCEL_TEXT_NORMAL        (getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN))
-#define EXCEL_TEXT_NORMAL_GREEN  (getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GREEN, E_CELL_BORDER_ALL_THIN))
-#define EXCEL_TEXT_NORMAL_GRAY   (getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GRAY, E_CELL_BORDER_ALL_THIN))
-#define EXCEL_TEXT_BOLD_22       (getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_DEFAULT, E_CELL_FONT_SIZE_BIG))
-#define FONT_SIZE_22 (22)
-#define DATA_IN_EUROS(data) (QString::number(data) + " €")
+/****** Constants *******/
+constexpr int OVERVIEW_SHEET = 0;                 /**< Sheet selected when the file is opened */
+constexpr uint16_t FIRST_ROW = 1;                 /**< Excel rows start at 1 */
+constexpr uint16_t FIRST_COL = 1;                 /**< Excel columns start at 1 */
+constexpr uint16_t FIRST_ROW_ARRAY = 2;           /**< Row of the yearly array titles */
+constexpr uint16_t OFFSET_ROW_EXCEL_2 = 2;        /**< Rows skipped after a month title or a month block */
+constexpr uint16_t OFFSET_ROW_EXCEL_4 = 4;        /**< Rows used by the days table of a month */
+constexpr uint16_t OFFSET_ROW_ARRAY_QUARTER = 6;  /**< Rows between the yearly array and the quarter array */
+constexpr uint16_t OFFSET_COL_ARRAY = 7;          /**< Column of the yearly and quarter arrays */
+constexpr uint16_t MORNING_ROW_OFFSET = 1;        /**< Morning row, under the days row */
+constexpr uint16_t AFTERNOON_ROW_OFFSET = 2;      /**< Afternoon row, under the morning row */
+constexpr double MINIMUM_DAY_WARNING = 30;        /**< Days left before the cap shown in red */
+constexpr double TITLE_FONT_SIZE = 22;
+
+/**
+ * @brief Columns of a month in the overview sheet
+ */
+enum E_OVERVIEW_COL : uint16_t
+{
+    E_OVERVIEW_COL_DAYS = 0,
+    E_OVERVIEW_COL_CA,
+    E_OVERVIEW_COL_NET_VL,
+    E_OVERVIEW_COL_NET_TAXES,
+    E_OVERVIEW_COL_BILL_TERM
+};
+
+/**
+ * @brief Format an amount in euros
+ * @param _dAmount : Amount
+ * @return Text such as "1234.5 €"
+ */
+static QString dataInEuros(double _dAmount)
+{
+    return QString::number(_dAmount) + " €";
+}
 
 using namespace QXlsx;
 
@@ -58,8 +79,8 @@ Driver_Excel::Driver_Excel()
 {
     sOutputFolderPath = NULL;
 
-    u16Row = 1;
-    u16Col = 1;
+    u16Row = FIRST_ROW;
+    u16Col = FIRST_COL;
 }
 
 Driver_Excel::~Driver_Excel()
@@ -79,8 +100,8 @@ bool Driver_Excel::convert(void)
     QSet<uint8_t> _qSetMonths;
 
     // Reinit var.
-    u16Col = 1;
-    u16Row = 1;
+    u16Col = FIRST_COL;
+    u16Row = FIRST_ROW;
     memset(&sUserBillData, 0, sizeof(sUserBillData));
 
     _pExcel = new QXlsx::Document();
@@ -126,13 +147,13 @@ bool Driver_Excel::convert(void)
             // Get the data for the current month
             sUserBillData = poDriverSQL->getBillFromGivenDate(_u16Year, _u8Month);
 
-            _pExcel->write(u16Row, u16Col, asMonth[(sUserBillData.u8Month - 1)], EXCEL_TEXT_BOLD_22);
+            _pExcel->write(u16Row, u16Col, asMonth[(sUserBillData.u8Month - 1)], formatTitle());
             u16Row += OFFSET_ROW_EXCEL_2;
 
             writeDaysWorked(sUserBillData.u16Year, sUserBillData.u8Month, sUserBillData.dDaysListMorning, sUserBillData.dDaysListAfternoon);
             writeInFile(KEY_JOURTRAVAILLES, QString::number(sUserBillData.dWorkDays) + " " + TEXT_DAYS);
-            writeInFile(KEY_TJM, DATA_IN_EUROS(sUserBillData.u16TJM));
-            writeInFile(TEXT_TOTAL, DATA_IN_EUROS(sUserBillData.u32TotalMonth));
+            writeInFile(KEY_TJM, dataInEuros(sUserBillData.u16TJM));
+            writeInFile(TEXT_TOTAL, dataInEuros(sUserBillData.u32TotalMonth));
             writeInFile(TEXT_BILL_TERM, sUserBillData.sBillTerm);
 
             // After every month set a thick top border to be easier to read
@@ -148,8 +169,8 @@ bool Driver_Excel::convert(void)
 
         // At the end, resize all the columns to be easier to read
         _pExcel->autosizeColumnWidth();
-        u16Row = 1;
-        u16Col = 1;
+        u16Row = FIRST_ROW;
+        u16Col = FIRST_COL;
     }
 
     // Select the OVERVIEW_SHEET for the users
@@ -170,8 +191,8 @@ bool Driver_Excel::convert(void)
 void Driver_Excel::writeDaysWorked(uint16_t _u16Year, uint8_t _u8Month, uint64_t _u64DaysWorkedMorning, uint64_t _u64DaysWorkedAfternoon)
 {
     // Write the morning and afternoon for the future list
-    _pExcel->write((u16Row + 1), u16Col, TEXT_MORNING, EXCEL_TEXT_NORMAL);
-    _pExcel->write((u16Row + 2), u16Col, TEXT_AFTERNOON, EXCEL_TEXT_NORMAL);
+    _pExcel->write((u16Row + MORNING_ROW_OFFSET), u16Col, TEXT_MORNING, formatNormal());
+    _pExcel->write((u16Row + AFTERNOON_ROW_OFFSET), u16Col, TEXT_AFTERNOON, formatNormal());
 
     /******** Write every days worked into schedule *******/
     QDate _qDate(_u16Year, _u8Month, FIRST_DAY_IN_MONTH);
@@ -190,8 +211,8 @@ void Driver_Excel::writeDaysWorked(uint16_t _u16Year, uint8_t _u8Month, uint64_t
         _pExcel->write(u16Row, (u16Col + _u8Day), _sDayWeek, getCellFormat(E_CELL_FORMAT_ITALIC, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN));
 
         // For every day, set the border to thin
-        _pExcel->write(u16Row + 1, (u16Col + _u8Day), "", EXCEL_TEXT_NORMAL);
-        _pExcel->write(u16Row + 2, (u16Col + _u8Day), "", EXCEL_TEXT_NORMAL);
+        _pExcel->write(u16Row + MORNING_ROW_OFFSET, (u16Col + _u8Day), "", formatNormal());
+        _pExcel->write(u16Row + AFTERNOON_ROW_OFFSET, (u16Col + _u8Day), "", formatNormal());
 
         // Only for the week (not saturday and sunday)
         if(_u8DayOfWeek < WEEK_END_DAY)
@@ -200,24 +221,24 @@ void Driver_Excel::writeDaysWorked(uint16_t _u16Year, uint8_t _u8Month, uint64_t
             if((_u64DaysWorkedMorning >> (_u8Day - 1)) & 0x01)
             {
                 // If yes, write green into the excel under the corresponding day
-                _pExcel->write(u16Row + 1, (u16Col + _u8Day), "", EXCEL_TEXT_NORMAL_GREEN);
+                _pExcel->write(u16Row + MORNING_ROW_OFFSET, (u16Col + _u8Day), "", formatGreen());
             }
             else
             {
                 // If not, write red into the excel under the corresponding day
-                _pExcel->write(u16Row + 1, (u16Col + _u8Day), "", EXCEL_TEXT_NORMAL_GRAY);
+                _pExcel->write(u16Row + MORNING_ROW_OFFSET, (u16Col + _u8Day), "", formatGray());
             }
 
             // We check in the days list if this day was worked (set -1 because days starts at 1 and not 0)
             if((_u64DaysWorkedAfternoon >> (_u8Day - 1)) & 0x01)
             {
                 // If yes, write green into the excel under the corresponding day
-                _pExcel->write(u16Row + 2, (u16Col + _u8Day), "", EXCEL_TEXT_NORMAL_GREEN);
+                _pExcel->write(u16Row + AFTERNOON_ROW_OFFSET, (u16Col + _u8Day), "", formatGreen());
             }
             else
             {
                 // If yes, write red into the excel under the corresponding day
-                _pExcel->write(u16Row + 2, (u16Col + _u8Day), "", EXCEL_TEXT_NORMAL_GRAY);
+                _pExcel->write(u16Row + AFTERNOON_ROW_OFFSET, (u16Col + _u8Day), "", formatGray());
             }
         }
     }
@@ -246,16 +267,16 @@ void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
     setArrayQuarter(_u16Year, _u8MonthsNb);
 
     // Merge the cells to print the year
-    QXlsx::CellRange range(u16Row, u16Col, u16Row, (u16Col + OFFSET_ROW_EXCEL_4));
+    QXlsx::CellRange range(u16Row, u16Col, u16Row, (u16Col + E_OVERVIEW_COL_BILL_TERM));
     _pExcel->mergeCells(range);
-    _pExcel->write(u16Row, u16Col, _u16Year, EXCEL_TEXT_BOLD_22);
+    _pExcel->write(u16Row, u16Col, _u16Year, formatTitle());
 
     // Increment row 1 time for the next datas
     u16Row++;
 
     // Write the basic datas for the future array
     _qslTitles = {TEXT_DAYS, TEXT_CA, TEXT_NET_WAGE_VL, TEXT_NET_WAGE, TEXT_BILL_TERM};
-    writeInFile(_qslTitles, EXCEL_TEXT_BOLD);
+    writeInFile(_qslTitles, formatBold());
 
     _qSetMonths = poDriverSQL->getMonthsForYear(_u16Year);
     // Sort the months
@@ -279,16 +300,16 @@ void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
         _dNetNormal = BillingCalc::netIncome(sUserBillData.u32TotalMonth, sUserBillData.dUrsaff, sUserBillData.dTaxeRate, sUserBillData.dCosts);
 
         // Merge the cells to print the current month
-        QXlsx::CellRange range(u16Row, u16Col, u16Row, (u16Col + OFFSET_ROW_EXCEL_4));
+        QXlsx::CellRange range(u16Row, u16Col, u16Row, (u16Col + E_OVERVIEW_COL_BILL_TERM));
         _pExcel->mergeCells(range);
-        _pExcel->write(u16Row, u16Col, asMonth[(sUserBillData.u8Month - 1)], EXCEL_TEXT_BOLD);
+        _pExcel->write(u16Row, u16Col, asMonth[(sUserBillData.u8Month - 1)], formatBold());
         u16Row++;
 
-        _pExcel->write(u16Row, u16Col, sUserBillData.dWorkDays, EXCEL_TEXT_NORMAL);
-        _pExcel->write(u16Row, (u16Col + 1), DATA_IN_EUROS(sUserBillData.u32TotalMonth), EXCEL_TEXT_NORMAL_GREEN);
-        _pExcel->write(u16Row, (u16Col + 2), DATA_IN_EUROS(_dNetVl), EXCEL_TEXT_NORMAL);
-        _pExcel->write(u16Row, (u16Col + 3), DATA_IN_EUROS(_dNetNormal), EXCEL_TEXT_NORMAL_GRAY);
-        _pExcel->write(u16Row, (u16Col + 4), sUserBillData.sBillTerm, EXCEL_TEXT_NORMAL);
+        _pExcel->write(u16Row, (u16Col + E_OVERVIEW_COL_DAYS), sUserBillData.dWorkDays, formatNormal());
+        _pExcel->write(u16Row, (u16Col + E_OVERVIEW_COL_CA), dataInEuros(sUserBillData.u32TotalMonth), formatGreen());
+        _pExcel->write(u16Row, (u16Col + E_OVERVIEW_COL_NET_VL), dataInEuros(_dNetVl), formatNormal());
+        _pExcel->write(u16Row, (u16Col + E_OVERVIEW_COL_NET_TAXES), dataInEuros(_dNetNormal), formatGray());
+        _pExcel->write(u16Row, (u16Col + E_OVERVIEW_COL_BILL_TERM), sUserBillData.sBillTerm, formatNormal());
         u16Row++;
     }
 
@@ -298,12 +319,12 @@ void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
     _dTotalDaysYear = Driver_SQL::getTotalDaysByYearAndGap(_u16Year);
     _dTotalMonthYear = Driver_SQL::getTotalMonthByYearAndGap(_u16Year);
 
-    _pExcel->write(u16Row, u16Col, TEXT_DAYS_TOTAL_IN + QString::number(_u16Year), EXCEL_TEXT_BOLD);
-    _pExcel->write(u16Row, (u16Col + 1), _dTotalDaysYear, EXCEL_TEXT_NORMAL);
+    _pExcel->write(u16Row, u16Col, TEXT_DAYS_TOTAL_IN + QString::number(_u16Year), formatBold());
+    _pExcel->write(u16Row, (u16Col + 1), _dTotalDaysYear, formatNormal());
     u16Row++;
 
     // Write the number of days remaining for the year before you exceed
-    _pExcel->write(u16Row, u16Col, TEXT_DAYS_BEFORE_OVER, EXCEL_TEXT_BOLD);
+    _pExcel->write(u16Row, u16Col, TEXT_DAYS_BEFORE_OVER, formatBold());
     _dRemainingDays = BillingCalc::remainingDaysBeforeCap(sUserBillData.u32MaxAE, sUserBillData.u16TJM, _dTotalDaysYear);
     // Write it in red if <= MINIMUM_DAY_WARNING
     if(_dRemainingDays <= MINIMUM_DAY_WARNING)
@@ -312,19 +333,19 @@ void Driver_Excel::setOverviewSheet(uint16_t _u16Year)
     }
     else
     {
-        _pExcel->write(u16Row, (u16Col + 1), _dRemainingDays, EXCEL_TEXT_NORMAL);
+        _pExcel->write(u16Row, (u16Col + 1), _dRemainingDays, formatNormal());
     }
 
     u16Row++;
 
-    _pExcel->write(u16Row, u16Col, TEXT_TOTAL_CA + QString::number(_u16Year), EXCEL_TEXT_BOLD);
-    _pExcel->write(u16Row, (u16Col + 1), DATA_IN_EUROS(_dTotalMonthYear), EXCEL_TEXT_NORMAL);
+    _pExcel->write(u16Row, u16Col, TEXT_TOTAL_CA + QString::number(_u16Year), formatBold());
+    _pExcel->write(u16Row, (u16Col + 1), dataInEuros(_dTotalMonthYear), formatNormal());
     u16Row++;
 
     // At the end, resize all the columns to be easier to read
     _pExcel->autosizeColumnWidth();
-    u16Row = 1;
-    u16Col = 1;
+    u16Row = FIRST_ROW;
+    u16Col = FIRST_COL;
 }
 
 uint8_t Driver_Excel::setArrayYear(uint16_t _u16Year)
@@ -337,12 +358,12 @@ uint8_t Driver_Excel::setArrayYear(uint16_t _u16Year)
     uint8_t _u8MonthsNb = 0;
 
     // To not overwrite data in future moments
-    u16Row = 2;
+    u16Row = FIRST_ROW_ARRAY;
     u16Col = OFFSET_COL_ARRAY;
 
     // Write the basic datas for the future array
     _qslTitles = {"", TEXT_CA, TEXT_URSAFF, TEXT_TVA, TEXT_TAXES, TEXT_COSTS, KEY_TOTAL, TEXT_NET_WAGE};
-    writeInFile(_qslTitles, EXCEL_TEXT_DEFAULT);
+    writeInFile(_qslTitles, formatDefault());
 
     // Check all months
     for(uint8_t _u8Month = 1; _u8Month <= NB_MONTH_IN_YEAR; _u8Month++)
@@ -357,7 +378,7 @@ uint8_t Driver_Excel::setArrayYear(uint16_t _u16Year)
         // Write the data of all the bills paid this month into excel
         _sMonth = chargesOfBills(_qListData);
         chargesToArray(_sMonth, _dData);
-        writeInFile(asMonth[(_u8Month - 1)], _dData, EXCEL_TEXT_NORMAL);
+        writeInFile(asMonth[(_u8Month - 1)], _dData, formatNormal());
 
         // Store the data for the total
         _sTotal += _sMonth;
@@ -369,14 +390,14 @@ uint8_t Driver_Excel::setArrayYear(uint16_t _u16Year)
 
     // Write the total and mean data at the end of the table
     chargesToArray(_sTotal, _dData);
-    writeInFile(TEXT_TOTAL, _dData, EXCEL_TEXT_BOLD);
+    writeInFile(TEXT_TOTAL, _dData, formatBold());
 
     chargesToArray(BillingCalc::averagePerMonth(_sTotal, _u8MonthsNb), _dData);
-    writeInFile(TEXT_MEAN, _dData, EXCEL_TEXT_NORMAL);
+    writeInFile(TEXT_MEAN, _dData, formatNormal());
 
     // Reset for next uses
-    u16Row = 1;
-    u16Col = 1;
+    u16Row = FIRST_ROW;
+    u16Col = FIRST_COL;
 
     return _u8MonthsNb;
 }
@@ -395,7 +416,7 @@ void Driver_Excel::setArrayQuarter(uint16_t _u16Year, uint8_t _u8MonthsNb)
 
     // Write the basic datas for the future array
     _qslTitles = {"", TEXT_CA, TEXT_URSAFF, TEXT_TVA, TEXT_TAXES, TEXT_COSTS, KEY_TOTAL, TEXT_NET_WAGE};
-    writeInFile(_qslTitles, EXCEL_TEXT_DEFAULT);
+    writeInFile(_qslTitles, formatDefault());
 
     // Check all months
     for(uint8_t _u8Month = 1; _u8Month <= NB_MONTH_IN_YEAR; _u8Month++)
@@ -417,21 +438,21 @@ void Driver_Excel::setArrayQuarter(uint16_t _u16Year, uint8_t _u8MonthsNb)
     for(uint8_t _u8Quarter = 0; _u8Quarter < _aQuarters.size(); _u8Quarter++)
     {
         chargesToArray(_aQuarters[_u8Quarter], _dData);
-        writeInFile(TEXT_QUARTER + QString::number(_u8Quarter + 1), _dData, EXCEL_TEXT_NORMAL);
+        writeInFile(TEXT_QUARTER + QString::number(_u8Quarter + 1), _dData, formatNormal());
     }
 
     chargesToArray(_sTotal, _dData);
-    writeInFile(TEXT_TOTAL, _dData, EXCEL_TEXT_BOLD);
+    writeInFile(TEXT_TOTAL, _dData, formatBold());
 
     // Reset for next uses
-    u16Row = 1;
-    u16Col = 1;
+    u16Row = FIRST_ROW;
+    u16Col = FIRST_COL;
 }
 
 void Driver_Excel::writeInFile(QString _sData, QVariant _pvData)
 {
-    _pExcel->write(u16Row, u16Col, _sData, EXCEL_TEXT_BOLD);
-    _pExcel->write(u16Row, (u16Col + 1), _pvData, EXCEL_TEXT_BOLD);
+    _pExcel->write(u16Row, u16Col, _sData, formatBold());
+    _pExcel->write(u16Row, (u16Col + 1), _pvData, formatBold());
 
     // Increment the row for the next call
     u16Row++;
@@ -448,7 +469,7 @@ void Driver_Excel::writeInFile(const QStringList& _qslData, QXlsx::Format _fFirs
     // Write the remaining data
     for (uint8_t _u8I = 1; _u8I < _qslData.size(); _u8I++)
     {
-        _pExcel->write(u16Row, (u16Col + _u8I), _qslData[_u8I], EXCEL_TEXT_BOLD);
+        _pExcel->write(u16Row, (u16Col + _u8I), _qslData[_u8I], formatBold());
     }
 
     // Increment the row for the next call
@@ -457,15 +478,45 @@ void Driver_Excel::writeInFile(const QStringList& _qslData, QXlsx::Format _fFirs
 
 void Driver_Excel::writeInFile(QString _sData, double _dData[E_ARRAY_NB], QXlsx::Format _fDataFormat)
 {
-    _pExcel->write(u16Row, u16Col, _sData, EXCEL_TEXT_BOLD);
+    _pExcel->write(u16Row, u16Col, _sData, formatBold());
 
     for(uint8_t _u8I = 0; _u8I < E_ARRAY_NB; _u8I++)
     {
-        _pExcel->write(u16Row, (u16Col + _u8I + 1), DATA_IN_EUROS(_dData[_u8I]), _fDataFormat);
+        _pExcel->write(u16Row, (u16Col + _u8I + 1), dataInEuros(_dData[_u8I]), _fDataFormat);
     }
 
     // Increment the row for the next call
     u16Row++;
+}
+
+QXlsx::Format Driver_Excel::formatDefault(void)
+{
+    return getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_DEFAULT);
+}
+
+QXlsx::Format Driver_Excel::formatBold(void)
+{
+    return getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN);
+}
+
+QXlsx::Format Driver_Excel::formatNormal(void)
+{
+    return getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_ALL_THIN);
+}
+
+QXlsx::Format Driver_Excel::formatGreen(void)
+{
+    return getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GREEN, E_CELL_BORDER_ALL_THIN);
+}
+
+QXlsx::Format Driver_Excel::formatGray(void)
+{
+    return getCellFormat(E_CELL_FORMAT_DEFAULT, E_CELL_COLOR_GRAY, E_CELL_BORDER_ALL_THIN);
+}
+
+QXlsx::Format Driver_Excel::formatTitle(void)
+{
+    return getCellFormat(E_CELL_FORMAT_BOLD, E_CELL_COLOR_DEFAULT, E_CELL_BORDER_DEFAULT, E_CELL_FONT_SIZE_BIG);
 }
 
 QXlsx::Format Driver_Excel::getCellFormat(uint8_t _u8CellFormat, uint8_t _u8CellColor, uint8_t _u8CellBorder, uint8_t _u8CellFontSize)
@@ -531,7 +582,7 @@ QXlsx::Format Driver_Excel::getCellFormat(uint8_t _u8CellFormat, uint8_t _u8Cell
     switch(_u8CellFontSize)
     {
     case E_CELL_FONT_SIZE_BIG:
-        cellFormat.setFontSize(FONT_SIZE_22);
+        cellFormat.setFontSize(TITLE_FONT_SIZE);
         break;
     case E_CELL_FONT_SIZE_DEFAULT:
     default:

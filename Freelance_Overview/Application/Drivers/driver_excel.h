@@ -10,9 +10,6 @@
 // QXlsx
 #include "xlsxdocument.h"
 #include "xlsxformat.h"
-/****** Defines *******/
-
-
 /****** Structs *******/
 typedef enum
 {
@@ -132,6 +129,36 @@ private:
      * @return return the format of the cell
     */
     QXlsx::Format getCellFormat(uint8_t _u8CellFormat = E_CELL_FORMAT_DEFAULT, uint8_t _u8CellColor = E_CELL_COLOR_DEFAULT, uint8_t _u8CellBorder = E_CELL_BORDER_DEFAULT, uint8_t _u8CellFontSize = E_CELL_FONT_SIZE_DEFAULT);
+    /**
+     * @brief Format for plain text without border
+     * @return Cell format
+     */
+    QXlsx::Format formatDefault(void);
+    /**
+     * @brief Format for bold text with thin borders
+     * @return Cell format
+     */
+    QXlsx::Format formatBold(void);
+    /**
+     * @brief Format for plain text with thin borders
+     * @return Cell format
+     */
+    QXlsx::Format formatNormal(void);
+    /**
+     * @brief Format for a green cell with thin borders (worked, revenue)
+     * @return Cell format
+     */
+    QXlsx::Format formatGreen(void);
+    /**
+     * @brief Format for a gray cell with thin borders (not worked)
+     * @return Cell format
+     */
+    QXlsx::Format formatGray(void);
+    /**
+     * @brief Format for a big bold title
+     * @return Cell format
+     */
+    QXlsx::Format formatTitle(void);
 
     /***** Private variables ******/
     QXlsx::Document * _pExcel; /**< Excel document for QT */

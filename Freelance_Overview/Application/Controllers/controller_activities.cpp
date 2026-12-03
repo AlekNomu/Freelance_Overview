@@ -7,10 +7,14 @@
 #include <QDesktopServices>
 #include "billing_calc.h"
 
-/****** Defines *******/
-#define MORNING_COLUMN (1)
-#define AFTERNOON_COLUMN (2)
-#define DEFAULT_DELTA_DAYS (45)
+/****** Constants *******/
+constexpr int DAY_COLUMN = 0;             /**< Days table: day name */
+constexpr int MORNING_COLUMN = 1;         /**< Days table: morning */
+constexpr int AFTERNOON_COLUMN = 2;       /**< Days table: afternoon */
+constexpr int NB_TABLE_COLUMNS = 3;
+constexpr double HALF_DAY = 0.5;          /**< One selected cell of the days table */
+constexpr int DEFAULT_DELTA_DAYS = 45;    /**< Default due date: 45 days after the end of the month */
+constexpr int PREVIOUS_YEARS_SHOWN = 1;   /**< The year selector starts one year before the current year */
 
 Controller_Activities::Controller_Activities()
 {
@@ -42,10 +46,11 @@ void Controller_Activities::init(Ui::MainWindow * _pUI, MD_User_Infos * _poMdUse
     // Init combobox text for years
     for(uint8_t _u8I = 0; _u8I < YEAR_TO_SHOW; _u8I++)
     {
-        pUI->yearActicity_comboBox->addItem(QString::number(QDate::currentDate().year() - 1 + _u8I));
+        pUI->yearActicity_comboBox->addItem(QString::number(QDate::currentDate().year() - PREVIOUS_YEARS_SHOWN + _u8I));
     }
 
-    pUI->yearActicity_comboBox->setCurrentIndex(1);
+    // Select the current year
+    pUI->yearActicity_comboBox->setCurrentIndex(PREVIOUS_YEARS_SHOWN);
 
     /* ---------------- TVA init ------------------------- */
     poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_TVA, &sUserBillData.bIsTVA);
@@ -233,8 +238,8 @@ void Controller_Activities::selectWorkableDays(void)
         // If the day is between monday and friday, select it
         if(dayOfWeek < WEEK_END_DAY)
         {
-            pUI->tableView->setCurrentIndex(pUI->tableView->model()->index((_u8Day - 1), 1));
-            pUI->tableView->setCurrentIndex(pUI->tableView->model()->index((_u8Day - 1), 2));
+            pUI->tableView->setCurrentIndex(pUI->tableView->model()->index((_u8Day - 1), MORNING_COLUMN));
+            pUI->tableView->setCurrentIndex(pUI->tableView->model()->index((_u8Day - 1), AFTERNOON_COLUMN));
         }
     }
 }
@@ -305,7 +310,7 @@ void Controller_Activities::setTableView(uint16_t _u16Year, uint8_t _u8Month)
     QDate _qDate(_u16Year, _u8Month, FIRST_DAY_IN_MONTH);
     uint8_t _u8DaysInMonth = _qDate.daysInMonth();
 
-    _qModel->setColumnCount(3);
+    _qModel->setColumnCount(NB_TABLE_COLUMNS);
     pUI->tableView->setModel(_qModel);
 
     // For every days in the month
@@ -328,9 +333,9 @@ void Controller_Activities::setTableView(uint16_t _u16Year, uint8_t _u8Month)
         _qItem1->setFlags(_qItem1->flags() & ~Qt::ItemIsSelectable);
 
         // Set each item to its corresponding row and column using setItem()
-        _qModel->setItem(_u8Day - FIRST_DAY_IN_MONTH, 0, _qItem1); // column 0
-        _qModel->setItem(_u8Day - FIRST_DAY_IN_MONTH, 1, _qItem2); // column 1
-        _qModel->setItem(_u8Day - FIRST_DAY_IN_MONTH, 2, _qItem3); // column 2
+        _qModel->setItem(_u8Day - FIRST_DAY_IN_MONTH, DAY_COLUMN, _qItem1);
+        _qModel->setItem(_u8Day - FIRST_DAY_IN_MONTH, MORNING_COLUMN, _qItem2);
+        _qModel->setItem(_u8Day - FIRST_DAY_IN_MONTH, AFTERNOON_COLUMN, _qItem3);
     }
 
     // Resize columns to fit the contents
@@ -358,14 +363,14 @@ void Controller_Activities::getTableData(void)
         {
             _u64DaysListMorning |= 1 << (_qIndex.row());
             // Add half day for every iteration
-            sUserBillData.dWorkDays += 0.5;
+            sUserBillData.dWorkDays += HALF_DAY;
         }
         // For the afternoon column, check the days selected
         else if (_qIndex.column() == AFTERNOON_COLUMN)
         {
             _u64DaysListAfternoon |= 1 << (_qIndex.row());
             // Add half day for every iteration
-            sUserBillData.dWorkDays += 0.5;
+            sUserBillData.dWorkDays += HALF_DAY;
         }
     }
 
@@ -460,7 +465,7 @@ void Controller_Activities::setBillTermDate(bool _bStart)
     }
 
     // Set maximum date
-    _qDateRange = _qDateRange.addMonths(3);
+    _qDateRange = _qDateRange.addMonths(MAX_BILL_TERM_MONTHS);
     pUI->date_BillTermEdit->setMaximumDate(_qDateRange);
 
     // Set the default date displayed for the user

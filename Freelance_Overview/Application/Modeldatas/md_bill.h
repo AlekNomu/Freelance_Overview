@@ -5,13 +5,13 @@
 #include <QString>
 #include "absmodeldata.hpp"
 
-/****** Defines *******/
-#define MD_BILL_OFFSET (0x20)
-#define BILL_TERM_MONTH (0)
-#define BILL_TERM_DATE_CHOICE (1)
-#define BILL_NAME_MONTH_YEAR (0)
-#define BILL_NAME_NUMBER (1)
-#define DEFAULT_BILL_NUMBER (1)
+/****** Constants *******/
+constexpr uint16_t MD_BILL_OFFSET = 0x20;      /**< First attribute index, after the user information ones */
+constexpr uint8_t BILL_TERM_MONTH = 0;         /**< Payment term: end of next month */
+constexpr uint8_t BILL_TERM_DATE_CHOICE = 1;   /**< Payment term: date chosen by the user */
+constexpr uint8_t BILL_NAME_MONTH_YEAR = 0;    /**< Invoice named after its month and year */
+constexpr uint8_t BILL_NAME_NUMBER = 1;        /**< Invoice named with an incremented number */
+constexpr uint32_t DEFAULT_BILL_NUMBER = 1;    /**< First invoice number */
 /****** Enum *******/
 typedef enum
 {

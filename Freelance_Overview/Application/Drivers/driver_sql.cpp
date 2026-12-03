@@ -232,8 +232,8 @@ bool Driver_SQL::getBillsFromGivenDateAndGap(uint16_t _u16Year, uint8_t _u8Month
 
     memset(&_sUserBillData, 0, sizeof(_sUserBillData));
 
-    // Prepare the query to ask months
-    if(_u8Month < 4)
+    // Months paid early in the year can come from the work of the previous year
+    if(_u8Month <= MAX_BILL_TERM_MONTHS)
     {
         _qQuery.prepare(QUERY_GET_BILL_FROM_DATE_LAST_AND_GAP);
         _qQuery.bindValue(":year", _u16Year);
@@ -464,6 +464,7 @@ uint32_t Driver_SQL::getTotalMonthByYearAndGap(uint16_t _u16Year)
     _qQuery.prepare(QUERY_TOTALMONTH_YEAR_GAP);
     _qQuery.bindValue(":year", _u16Year);
     _qQuery.bindValue(":previousYear", (_u16Year - 1));
+    _qQuery.bindValue(":monthsInYear", NB_MONTH_IN_YEAR);
 
     if (!_qQuery.exec())
     {
@@ -491,6 +492,7 @@ double Driver_SQL::getTotalDaysByYearAndGap(uint16_t _u16Year)
     _qQuery.prepare(QUERY_TOTALDAYS_YEAR_GAP);
     _qQuery.bindValue(":year", _u16Year);
     _qQuery.bindValue(":previousYear", (_u16Year - 1));
+    _qQuery.bindValue(":monthsInYear", NB_MONTH_IN_YEAR);
 
     if (!_qQuery.exec())
     {

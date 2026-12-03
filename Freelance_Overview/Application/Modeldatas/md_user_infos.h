@@ -5,22 +5,23 @@
 #include <QString>
 #include "absmodeldata.hpp"
 
-/****** Defines *******/
-#define MD_USER_INFOS_OFFSET (0)
-#define DEFAULT_TJM (400)
-#define DEFAULT_URSAFF (0.213)
-#define DEFAULT_VL (0.022)
-#define DEFAULT_TAXES (0.195)
-#define DEFAULT_COSTS (50)
-#define DEFAULT_MAX_AE (83600)
-#define DEFAULT_TVA (false)
-#define MIN_URSAFF (0)
-#define MIN_VL (0)
-#define MIN_TAXE_RATE (0)
-#define MAX_URSAFF (100)
-#define MAX_VL (100)
-#define MAX_TAXE_RATE (100)
-#define MIN_MAX_AE (6000)
+/****** Constants *******/
+constexpr uint16_t MD_USER_INFOS_OFFSET = 0;
+constexpr uint16_t DEFAULT_TJM = 400;        /**< Daily rate (€) */
+constexpr double DEFAULT_URSAFF = 0.213;     /**< URSSAF rate */
+constexpr double DEFAULT_VL = 0.022;         /**< "Versement libératoire" rate */
+constexpr double DEFAULT_TAXES = 0.195;      /**< Standard income tax rate */
+constexpr double DEFAULT_COSTS = 50;         /**< Monthly costs (€) */
+constexpr uint32_t DEFAULT_MAX_AE = 83600;   /**< 2026 micro-entreprise revenue cap for services (€) */
+constexpr bool DEFAULT_TVA = false;
+constexpr double MIN_URSAFF = 0;             /**< Minimum URSSAF rate (%) */
+constexpr double MIN_VL = 0;                 /**< Minimum "versement libératoire" rate (%) */
+constexpr double MIN_TAXE_RATE = 0;          /**< Minimum income tax rate (%) */
+constexpr double MAX_URSAFF = 100;           /**< Maximum URSSAF rate (%) */
+constexpr double MAX_VL = 100;               /**< Maximum "versement libératoire" rate (%) */
+constexpr double MAX_TAXE_RATE = 100;        /**< Maximum income tax rate (%) */
+constexpr uint32_t MIN_MAX_AE = 6000;        /**< Lowest revenue cap accepted (€) */
+
 /****** Enum *******/
 typedef enum
 {
