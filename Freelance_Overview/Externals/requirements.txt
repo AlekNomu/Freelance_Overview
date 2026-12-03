@@ -1,0 +1,4 @@
+docx2pdf
+datetime
+python-docx
+python-dateutil

@@ -1,0 +1,14 @@
+# All JSON files (CMake presets excepted)
+*.json
+!CMakePresets.json
+
+# C++ objects and libs
+*.slo
+*.lo
+*.o
+*.a
+*.la
+*.lai
+*.so
+*.dll
+*.dylib

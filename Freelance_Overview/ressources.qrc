@@ -1,0 +1,12 @@
+<RCC>
+    <qresource prefix="/icons">
+        <file>img/freelance_overview.ico</file>
+    </qresource>
+    <qresource prefix="/template">
+        <file>Externals/billing_template.docx</file>
+        <file>Externals/billing_tva_template.docx</file>
+    </qresource>
+    <qresource prefix="/pyfiles">
+        <file>Externals/convertWord.py</file>
+    </qresource>
+</RCC>

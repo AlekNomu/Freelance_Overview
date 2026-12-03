@@ -1,0 +1,48 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 21, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "qt-mingw-base",
+      "hidden": true,
+      "description": "Qt 6.8.3 + MinGW 13.1 installed with aqtinstall in C:/Qt. Override the paths in a CMakeUserPresets.json if Qt lives elsewhere.",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/../build/${presetName}",
+      "environment": {
+        "QT_DIR": "C:/Qt/6.8.3/mingw_64",
+        "QT_TOOLS_DIR": "C:/Qt/Tools",
+        "PATH": "$env{QT_TOOLS_DIR}/mingw1310_64/bin;$env{QT_TOOLS_DIR}/Ninja;$env{QT_DIR}/bin;$penv{PATH}"
+      },
+      "cacheVariables": {
+        "CMAKE_PREFIX_PATH": "$env{QT_DIR}",
+        "CMAKE_CXX_COMPILER": "$env{QT_TOOLS_DIR}/mingw1310_64/bin/g++.exe",
+        "CMAKE_MAKE_PROGRAM": "$env{QT_TOOLS_DIR}/Ninja/ninja.exe"
+      }
+    },
+    {
+      "name": "debug",
+      "displayName": "Debug (Qt MinGW)",
+      "inherits": "qt-mingw-base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "release",
+      "displayName": "Release (Qt MinGW)",
+      "inherits": "qt-mingw-base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "debug", "displayName": "Debug", "configurePreset": "debug" },
+    { "name": "release", "displayName": "Release", "configurePreset": "release" },
+    { "name": "deploy", "displayName": "Release + deploy folder", "configurePreset": "release", "targets": ["deploy"] }
+  ],
+  "testPresets": [
+    {
+      "name": "debug",
+      "displayName": "Unit tests (Debug)",
+      "configurePreset": "debug",
+      "output": { "outputOnFailure": true }
+    }
+  ]
+}
