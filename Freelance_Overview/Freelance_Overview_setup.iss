@@ -2,7 +2,10 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "Freelance Overview"
-#define MyAppVersion "3.0"
+; The CI passes the version of CMakeLists.txt with /DMyAppVersion=x.y
+#ifndef MyAppVersion
+  #define MyAppVersion "3.0"
+#endif
 #define MyAppPublisher "Nomu's Production"
 #define MyAppExeName "Freelance_Overview.exe"
 
