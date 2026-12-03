@@ -4,7 +4,7 @@
 #define MyAppName "Freelance Overview"
 ; The CI passes the version of CMakeLists.txt with /DMyAppVersion=x.y
 #ifndef MyAppVersion
-  #define MyAppVersion "3.0"
+  #define MyAppVersion "3.1"
 #endif
 #define MyAppPublisher "Nomu's Production"
 #define MyAppExeName "Freelance_Overview.exe"

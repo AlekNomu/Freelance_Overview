@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(FreelanceOverview
-    VERSION 3.0
+    VERSION 3.1
     DESCRIPTION "Time tracking, invoices and income overview for French auto-entrepreneurs"
     LANGUAGES CXX
 )
