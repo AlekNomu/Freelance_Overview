@@ -15,8 +15,8 @@
 #define MIN_YEAR (2020)
 #define MAX_DAYS_IN_MONTH (31)
 
-#define CA_MAX_BEFORE_TVA (39100)
-#define CA_MAX_TVA_YEAR_N1 (36800)
+#define CA_MAX_BEFORE_TVA (41250)
+#define CA_MAX_TVA_YEAR_N1 (37500)
 
 /************ Const datas ************/
 const QString asMonth[12] = {"Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"};

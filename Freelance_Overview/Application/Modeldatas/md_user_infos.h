@@ -12,7 +12,7 @@
 #define DEFAULT_VL (0.022)
 #define DEFAULT_TAXES (0.195)
 #define DEFAULT_COSTS (50)
-#define DEFAULT_MAX_AE (77700)
+#define DEFAULT_MAX_AE (83600)
 #define DEFAULT_TVA (false)
 #define MIN_URSAFF (0)
 #define MIN_VL (0)
