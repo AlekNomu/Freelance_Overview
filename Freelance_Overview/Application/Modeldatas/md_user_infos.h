@@ -5,22 +5,23 @@
 #include <QString>
 #include "absmodeldata.hpp"
 
-/****** Defines *******/
-#define MD_USER_INFOS_OFFSET (0)
-#define DEFAULT_TJM (400)
-#define DEFAULT_URSAFF (0.213)
-#define DEFAULT_VL (0.022)
-#define DEFAULT_TAXES (0.195)
-#define DEFAULT_COSTS (50)
-#define DEFAULT_MAX_AE (77700)
-#define DEFAULT_TVA (false)
-#define MIN_URSAFF (0)
-#define MIN_VL (0)
-#define MIN_TAXE_RATE (0)
-#define MAX_URSAFF (100)
-#define MAX_VL (100)
-#define MAX_TAXE_RATE (100)
-#define MIN_MAX_AE (6000)
+/****** Constants *******/
+constexpr uint16_t MD_USER_INFOS_OFFSET = 0;
+constexpr uint16_t DEFAULT_TJM = 400;        /**< Daily rate (€) */
+constexpr double DEFAULT_URSAFF = 0.213;     /**< URSSAF rate */
+constexpr double DEFAULT_VL = 0.022;         /**< "Versement libératoire" rate */
+constexpr double DEFAULT_TAXES = 0.195;      /**< Standard income tax rate */
+constexpr double DEFAULT_COSTS = 50;         /**< Monthly costs (€) */
+constexpr uint32_t DEFAULT_MAX_AE = 83600;   /**< 2026 micro-entreprise revenue cap for services (€) */
+constexpr bool DEFAULT_TVA = false;
+constexpr double MIN_URSAFF = 0;             /**< Minimum URSSAF rate (%) */
+constexpr double MIN_VL = 0;                 /**< Minimum "versement libératoire" rate (%) */
+constexpr double MIN_TAXE_RATE = 0;          /**< Minimum income tax rate (%) */
+constexpr double MAX_URSAFF = 100;           /**< Maximum URSSAF rate (%) */
+constexpr double MAX_VL = 100;               /**< Maximum "versement libératoire" rate (%) */
+constexpr double MAX_TAXE_RATE = 100;        /**< Maximum income tax rate (%) */
+constexpr uint32_t MIN_MAX_AE = 6000;        /**< Lowest revenue cap accepted (€) */
+
 /****** Enum *******/
 typedef enum
 {
@@ -44,32 +45,35 @@ public:
     ~MD_User_Infos();
 
     /**
-     * @brief Initialisation of the modeldata
+     * @brief Load the saved user information
      */
     void init(void);
     /**
-     * @brief Get all bill datas (URSAFF, VL, costs etc..) to save it
-     * @details It is used later for bill pdf
-     * @param _u16Attr : Index of the attribute
-     * @param _vValue : Value of the attribute to save
-    */
+     * @brief Save a user information
+     * @param _u16Index : Attribute to save, see @E_MD_ATTR_USER_INFOS
+     * @param _vValue : Value to save
+     */
     virtual void _setValue(uint16_t _u16Index, const QVariant& _vValue);
     /**
-     * @brief Get all user datas saved
-     * @details It is used later for Excel + calculation
-     * @param _u16Attr : Index of the attribute
-     * @param _vValue : Value of the attribute to load
-    */
+     * @brief Read a user information
+     * @param _u16Index : Attribute to read, see @E_MD_ATTR_USER_INFOS
+     * @param _pResult : Receives the value, must point to the attribute's type
+     */
     virtual void _getValue(uint16_t _u16Index, void * _pResult);
     /**
-     * @brief Get the value of QString
-     * @details Do this methode for QString because we can't return QString in void *
-     * @param _u16Attr : Index of the attribute
-     * @param _qsResult : Value of the attribute to load
-    */
+     * @brief Read a text user information (QString cannot go through void *)
+     * @param _u16Index : Attribute to read, see @E_MD_ATTR_USER_INFOS
+     * @param _qsResult : Receives the value
+     */
     virtual void _getQString(uint16_t _u16Index, QString * _qsResult);
-
+    /**
+     * @brief Reset a user information to its default value
+     * @param _u16Index : Attribute to reset, see @E_MD_ATTR_USER_INFOS
+     */
     virtual void _factoryReset(uint16_t _u16Index);
+    /**
+     * @brief Describe the type of every attribute
+     */
     virtual void setInfos(void);
 private:
     /* Attributes */

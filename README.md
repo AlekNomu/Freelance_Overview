@@ -138,7 +138,7 @@ You're ready. Start **Freelance Overview** from the Start menu.
    | *Versement Libératoire* | Flat-rate income-tax option (%)       | 2.2     |
    | *Impôts*                | Standard income-tax rate (%)          | 19.5    |
    | *Frais*                 | Monthly costs (€)                     | 50      |
-   | *Max C.A.*              | Yearly revenue cap for the status (€) | 77,700  |
+   | *Max C.A.*              | Yearly revenue cap for the status (€) | 83,600  |
 
    These are only defaults. Check the current rates for your own activity on [urssaf.fr](https://www.urssaf.fr/) and [impots.gouv.fr](https://www.impots.gouv.fr/).
    When you save a month, the rates in force at that moment are stored with it, so changing them later doesn't rewrite past months.
@@ -214,6 +214,10 @@ cd Freelance_Overview
 C:\Qt\Tools\CMake_64\bin\cmake.exe --preset release
 C:\Qt\Tools\CMake_64\bin\cmake.exe --build --preset release
 ```
+
+### Running the tests
+
+- **VS Code:** open the *Testing* panel: CMake Tools lists every test, and you can run or debug them from there.
 
 ### Package and build the installer
 

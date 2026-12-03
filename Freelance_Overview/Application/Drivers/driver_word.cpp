@@ -4,15 +4,19 @@
 #include <QCoreApplication>
 #include <QLocale>
 #include "mgt_modeldata.hpp"
+#include "billing_calc.h"
 
-#define PYTHON "python"
-#define VARIABLE1_TO_SET "VAR1"
-#define VARIABLE2_TO_SET "VAR2"
-#define VARIABLE3_TO_SET "VAR3"
-#define VARIABLE4_TO_SET "VAR4"
-#define VARIABLE5_TO_SET "VAR5"
-#define VARIABLE6_TO_SET "VAR6"
-#define VARIABLE7_TO_SET "VAR7"
+/****** Constants *******/
+constexpr const char * PYTHON = "python";
+// Placeholders replaced in the Word template
+constexpr const char * VARIABLE1_TO_SET = "VAR1";
+constexpr const char * VARIABLE2_TO_SET = "VAR2";
+constexpr const char * VARIABLE3_TO_SET = "VAR3";
+constexpr const char * VARIABLE4_TO_SET = "VAR4";
+constexpr const char * VARIABLE5_TO_SET = "VAR5";
+constexpr const char * VARIABLE6_TO_SET = "VAR6";
+constexpr const char * VARIABLE7_TO_SET = "VAR7";
+constexpr int WAIT_FOREVER = -1; /**< QProcess::waitForFinished() without timeout */
 
 Driver_Word::Driver_Word()
 {
@@ -30,8 +34,9 @@ uint8_t Driver_Word::convert(sBillData sUserBillData, QString * _sOutputPath)
     uint8_t _u8BillChoice = 0;
     uint32_t _u32BillNumber = 0;
     QString _sSourceFilePath;
-    double _dTotalPriceTva = sUserBillData.u32TotalMonth * 1.2;
-    double _dTVAPrice = sUserBillData.u32TotalMonth * 0.2;
+    const BillingCalc::VatAmounts _sVat = BillingCalc::vatOn(sUserBillData.u32TotalMonth);
+    double _dTotalPriceTva = _sVat.totalWithVat;
+    double _dTVAPrice = _sVat.vat;
 
     // Update folder path
     GET_MD_QSTRING(MODELDATA_USER_INFOS, E_MD_ATTR_USER_INFOS_FOLDER_PATH, &sOutputFolderPath);
@@ -126,7 +131,7 @@ uint8_t Driver_Word::waitForFinished(void)
         else
         {
             // Wait the end of the python script
-            vProcess.waitForFinished(-1);
+            vProcess.waitForFinished(WAIT_FOREVER);
         }
     }
 

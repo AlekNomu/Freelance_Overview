@@ -25,78 +25,80 @@ public:
 
     /****** Public functions *******/
     /**
-     * @brief Init the display for tabView for date
-     * @param[in] ui : UI pointer of the mainwindow
+     * @brief Fill the selectors and the days table, and open the database
+     * @param[in] _pUI : Main window UI
+     * @param[in] _poMdUserInfos : User information (rates, output folder)
+     * @param[in] _poMdBill : Invoice settings
      */
     void init(Ui::MainWindow * _pUI, MD_User_Infos * _poMdUserInfos, MD_Bill * _poMdBill);
     /**
-     * @brief Action from UI to generate excel file
+     * @brief Create the Excel file and open it
      */
     void generateExcel(void);
     /**
-     * @brief Action from UI to add billing
+     * @brief Save the selected month, after confirmation if it is already saved
      */
     void addBilling(void);
     /**
-     * @brief Action from UI to delete a bill
+     * @brief Delete the selected month, after confirmation
      */
     void deleteBilling(void);
     /**
-     * @brief Action from UI to clear the selection of days
+     * @brief Unselect every day of the table
      */
     void clearDaysSelection(void);
     /**
-     * @brief Action from UI to update the year on activities
+     * @brief Apply the year chosen in the year selector
      */
     void updateYear(void);
     /**
-     * @brief Action from UI to update the month on activities
+     * @brief Apply the month chosen in the month selector
+     * @param[in] _u8Index : Index in the selector (0 for January)
      */
     void updateMonth(uint8_t _u8Index);
     /**
-     * @brief Action from UI to select all the workable days in the selection
+     * @brief Select every morning and afternoon from Monday to Friday
      */
     void selectWorkableDays(void);
     /**
-     * @brief Action from UI to update the TVA (true or false)
+     * @brief Enable or disable VAT, and save the choice
+     * @param[in] _bValue : True to enable VAT
      */
     void updateTVA(bool _bValue);
     /**
-     * @brief Action from UI to update your bill term
+     * @brief Apply the payment term chosen in the selector
+     * @param[in] _u8Index : BILL_TERM_MONTH (end of next month) or BILL_TERM_DATE_CHOICE (chosen date)
      */
     void updateBillTerm(uint8_t _u8Index);
 
 private:
     /****** Private functions *******/
     /**
-     * @brief Verify if the data given by the user are correct
-     * @details It takes @strDataJson data to verify
-    */
+     * @brief Read the selected days and the user rates, compute the revenue and check the month
+     * @return True if the month can be saved
+     */
     bool verifyData(void);
     /**
-     * @brief Set all the days for the current month selected
-     * @details Fill the listView with elements like : "Monday 1"
-     * @param[in] _u16Year : Year to select
-     * @param[in] _u8Month : Month to select
-    */
+     * @brief Fill the days table with every day of a month
+     * @param[in] _u16Year : Year
+     * @param[in] _u8Month : Month (1 to 12)
+     */
     void setTableView(uint16_t _u16Year, uint8_t _u8Month);
     /**
-     * @brief Get all the data from the tableView
-     * @details It get the data and fill the struct to apply later
-    */
+     * @brief Read the selected half days into the month data
+     */
     void getTableData(void);
     /**
-     * @brief This function checks if TVA needs to be activated
+     * @brief Ask the user to enable VAT if a VAT threshold is reached
      */
     void checkTVA(void);
     /**
-     * @brief Set the month gap according to the user choice on the UI
+     * @brief Compute the due date and the month gap from the chosen payment term
      */
     void updateMonthGap(void);
     /**
-     * @brief Set the bill term date
-     * @details This function provides securities on the min/max date the user can set
-     * @param _bStart : True if app startup
+     * @brief Set the allowed range and the default value of the due date picker
+     * @param[in] _bStart : True at startup (range starts today), false after a month change
      */
     void setBillTermDate(bool _bStart);
 

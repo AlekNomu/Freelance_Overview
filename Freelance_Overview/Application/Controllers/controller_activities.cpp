@@ -5,15 +5,16 @@
 #include "common.h"
 #include <QStandardItemModel>
 #include <QDesktopServices>
+#include "billing_calc.h"
 
-/****** Defines *******/
-#define MIN_YEAR (2020)
-#define MAX_DAYS_IN_MONTH (31)
-#define MIN_DAYS_IN_MONTH (1)
-#define MAX_TJM (2000)
-#define MORNING_COLUMN (1)
-#define AFTERNOON_COLUMN (2)
-#define DEFAULT_DELTA_DAYS (45)
+/****** Constants *******/
+constexpr int DAY_COLUMN = 0;             /**< Days table: day name */
+constexpr int MORNING_COLUMN = 1;         /**< Days table: morning */
+constexpr int AFTERNOON_COLUMN = 2;       /**< Days table: afternoon */
+constexpr int NB_TABLE_COLUMNS = 3;
+constexpr double HALF_DAY = 0.5;          /**< One selected cell of the days table */
+constexpr int DEFAULT_DELTA_DAYS = 45;    /**< Default due date: 45 days after the end of the month */
+constexpr int PREVIOUS_YEARS_SHOWN = 1;   /**< The year selector starts one year before the current year */
 
 Controller_Activities::Controller_Activities()
 {
@@ -45,10 +46,11 @@ void Controller_Activities::init(Ui::MainWindow * _pUI, MD_User_Infos * _poMdUse
     // Init combobox text for years
     for(uint8_t _u8I = 0; _u8I < YEAR_TO_SHOW; _u8I++)
     {
-        pUI->yearActicity_comboBox->addItem(QString::number(QDate::currentDate().year() - 1 + _u8I));
+        pUI->yearActicity_comboBox->addItem(QString::number(QDate::currentDate().year() - PREVIOUS_YEARS_SHOWN + _u8I));
     }
 
-    pUI->yearActicity_comboBox->setCurrentIndex(1);
+    // Select the current year
+    pUI->yearActicity_comboBox->setCurrentIndex(PREVIOUS_YEARS_SHOWN);
 
     /* ---------------- TVA init ------------------------- */
     poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_TVA, &sUserBillData.bIsTVA);
@@ -98,6 +100,22 @@ void Controller_Activities::init(Ui::MainWindow * _pUI, MD_User_Infos * _poMdUse
 
 void Controller_Activities::addBilling(void)
 {
+    // The month is already saved: ask before replacing it
+    if(Driver_SQL::getBillFromGivenDate(sUserBillData.u16Year, sUserBillData.u8Month).u16Year != 0)
+    {
+        QMessageBox::StandardButton _qResult = QMessageBox::question(
+            nullptr,
+            TEXT_CONFIRM,
+            asMonth[(sUserBillData.u8Month - 1)] + " " + QString::number(sUserBillData.u16Year) + TEXT_MONTH_ALREADY_SAVED,
+            QMessageBox::Yes | QMessageBox::No
+            );
+
+        if(_qResult != QMessageBox::Yes)
+        {
+            return;
+        }
+    }
+
     updateMonthGap();
 
     if(verifyData())
@@ -220,8 +238,8 @@ void Controller_Activities::selectWorkableDays(void)
         // If the day is between monday and friday, select it
         if(dayOfWeek < WEEK_END_DAY)
         {
-            pUI->tableView->setCurrentIndex(pUI->tableView->model()->index((_u8Day - 1), 1));
-            pUI->tableView->setCurrentIndex(pUI->tableView->model()->index((_u8Day - 1), 2));
+            pUI->tableView->setCurrentIndex(pUI->tableView->model()->index((_u8Day - 1), MORNING_COLUMN));
+            pUI->tableView->setCurrentIndex(pUI->tableView->model()->index((_u8Day - 1), AFTERNOON_COLUMN));
         }
     }
 }
@@ -275,41 +293,13 @@ bool Controller_Activities::verifyData(void)
     poMDUserInfos->getValue(E_MD_ATTR_USER_INFOS_MAX_AE, &sUserBillData.u32MaxAE);
 
     // Calculate the total of money for a month
-    sUserBillData.u32TotalMonth = sUserBillData.u16TJM * sUserBillData.dWorkDays;
+    sUserBillData.u32TotalMonth = BillingCalc::monthRevenue(sUserBillData.u16TJM, sUserBillData.dWorkDays);
 
     // Checks if tva needs to be activated
     checkTVA();
 
-    // Check the year
-    if(sUserBillData.u16Year <= MIN_YEAR)
-    {
-        _bResult = false;
-    }
-    else if(sUserBillData.u16Year > (QDate::currentDate().year() + YEAR_TO_SHOW))
-    {
-        _bResult = false;
-    }
-
-    // Check the month
-    if(sUserBillData.u8Month > NB_MONTH_IN_YEAR)
-    {
-        _bResult = false;
-    }
-
-    // Check number of work days
-    if(sUserBillData.dWorkDays > MAX_DAYS_IN_MONTH)
-    {
-        _bResult = false;
-    }
-    else if(sUserBillData.dWorkDays <= MIN_DAYS_IN_MONTH)
-    {
-        _bResult = false;
-    }
-
-    if(sUserBillData.u16TJM > MAX_TJM)
-    {
-        _bResult = false;
-    }
+    _bResult = BillingCalc::isValidActivity(sUserBillData.u16Year, sUserBillData.u8Month, sUserBillData.dWorkDays,
+                                            sUserBillData.u16TJM, QDate::currentDate().year());
 
     return _bResult;
 }
@@ -320,7 +310,7 @@ void Controller_Activities::setTableView(uint16_t _u16Year, uint8_t _u8Month)
     QDate _qDate(_u16Year, _u8Month, FIRST_DAY_IN_MONTH);
     uint8_t _u8DaysInMonth = _qDate.daysInMonth();
 
-    _qModel->setColumnCount(3);
+    _qModel->setColumnCount(NB_TABLE_COLUMNS);
     pUI->tableView->setModel(_qModel);
 
     // For every days in the month
@@ -343,9 +333,9 @@ void Controller_Activities::setTableView(uint16_t _u16Year, uint8_t _u8Month)
         _qItem1->setFlags(_qItem1->flags() & ~Qt::ItemIsSelectable);
 
         // Set each item to its corresponding row and column using setItem()
-        _qModel->setItem(_u8Day - FIRST_DAY_IN_MONTH, 0, _qItem1); // column 0
-        _qModel->setItem(_u8Day - FIRST_DAY_IN_MONTH, 1, _qItem2); // column 1
-        _qModel->setItem(_u8Day - FIRST_DAY_IN_MONTH, 2, _qItem3); // column 2
+        _qModel->setItem(_u8Day - FIRST_DAY_IN_MONTH, DAY_COLUMN, _qItem1);
+        _qModel->setItem(_u8Day - FIRST_DAY_IN_MONTH, MORNING_COLUMN, _qItem2);
+        _qModel->setItem(_u8Day - FIRST_DAY_IN_MONTH, AFTERNOON_COLUMN, _qItem3);
     }
 
     // Resize columns to fit the contents
@@ -373,14 +363,14 @@ void Controller_Activities::getTableData(void)
         {
             _u64DaysListMorning |= 1 << (_qIndex.row());
             // Add half day for every iteration
-            sUserBillData.dWorkDays += 0.5;
+            sUserBillData.dWorkDays += HALF_DAY;
         }
         // For the afternoon column, check the days selected
         else if (_qIndex.column() == AFTERNOON_COLUMN)
         {
             _u64DaysListAfternoon |= 1 << (_qIndex.row());
             // Add half day for every iteration
-            sUserBillData.dWorkDays += 0.5;
+            sUserBillData.dWorkDays += HALF_DAY;
         }
     }
 
@@ -393,16 +383,11 @@ void Controller_Activities::checkTVA(void)
 {
     bool _bResult = false;
 
-    // Check if the CA is above 39k1€ to activate TVA in database
-    if((oDrvSQL.getTotalCAForYear(sUserBillData.u16Year) + sUserBillData.u32TotalMonth) >= CA_MAX_BEFORE_TVA && !sUserBillData.bIsTVA)
-    {
-        _bResult = true;
-    }
-    // If your C.A. of last year was above 36800 -> you need to enable the TVA.
-    else if(oDrvSQL.getTotalCAForYear(sUserBillData.u16Year - 1) >= CA_MAX_TVA_YEAR_N1 && !sUserBillData.bIsTVA)
-    {
-        _bResult = true;
-    }
+    // VAT thresholds: revenue of this year with this month, and revenue of last year
+    _bResult = BillingCalc::shouldSuggestTva(oDrvSQL.getTotalCAForYearExceptMonth(sUserBillData.u16Year, sUserBillData.u8Month),
+                                             sUserBillData.u32TotalMonth,
+                                             oDrvSQL.getTotalCAForYear(sUserBillData.u16Year - 1),
+                                             sUserBillData.bIsTVA);
 
     // Set a popup to ask the user to enable TVA
     if(_bResult)
@@ -436,34 +421,21 @@ void Controller_Activities::checkTVA(void)
 
 void Controller_Activities::updateMonthGap(void)
 {
-    QDate _qDate;
-    uint8_t _u8Day = 1;
-
     // User choice is end of next month
     if(u8BillTerm == BILL_TERM_MONTH)
     {
-        _qDate.setDate(sUserBillData.u16Year, sUserBillData.u8Month, _u8Day);
-        _qDate = _qDate.addMonths(1);
-        _u8Day = _qDate.daysInMonth();
-        _qDate.setDate(_qDate.year(), _qDate.month(), _u8Day);
+        const BillingCalc::BillTerm _sTerm = BillingCalc::endOfNextMonthTerm(sUserBillData.u16Year, sUserBillData.u8Month);
 
-        sUserBillData.u8MonthGap = 1;
-        sUserBillData.sBillTerm = _qDate.toString("dd/MM/yyyy");
+        sUserBillData.u8MonthGap = _sTerm.monthGap;
+        sUserBillData.sBillTerm = _sTerm.dueDate.toString("dd/MM/yyyy");
     }
     else
     {
         // Get the date in string format
-        _qDate = pUI->date_BillTermEdit->date();
-        sUserBillData.sBillTerm = pUI->date_BillTermEdit->date().toString("dd/MM/yyyy");
+        const QDate _qDate = pUI->date_BillTermEdit->date();
 
-        if(_qDate.month() < sUserBillData.u8Month)
-        {
-            sUserBillData.u8MonthGap = (_qDate.month() + NB_MONTH_IN_YEAR) - sUserBillData.u8Month;
-        }
-        else
-        {
-            sUserBillData.u8MonthGap = _qDate.month() - sUserBillData.u8Month;
-        }
+        sUserBillData.sBillTerm = _qDate.toString("dd/MM/yyyy");
+        sUserBillData.u8MonthGap = BillingCalc::monthGap(sUserBillData.u8Month, _qDate);
     }
 }
 
@@ -493,7 +465,7 @@ void Controller_Activities::setBillTermDate(bool _bStart)
     }
 
     // Set maximum date
-    _qDateRange = _qDateRange.addMonths(3);
+    _qDateRange = _qDateRange.addMonths(MAX_BILL_TERM_MONTHS);
     pUI->date_BillTermEdit->setMaximumDate(_qDateRange);
 
     // Set the default date displayed for the user

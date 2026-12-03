@@ -112,6 +112,15 @@ bool Driver_SQL::addBill(sBillData _sBillData)
     bool _bResult = false;
     QSqlQuery query(qDatabase);
 
+    // A month is saved only once: saving it again replaces the previous entry
+    qDatabase.transaction();
+
+    if (!deleteBill(_sBillData.u16Year, _sBillData.u8Month))
+    {
+        qDatabase.rollback();
+        return _bResult;
+    }
+
     // Prepare the query to add a notebook
     query.prepare(QUERY_ADD_BILL);
 
@@ -137,10 +146,11 @@ bool Driver_SQL::addBill(sBillData _sBillData)
 #ifdef QT_DEBUG
         qDebug() << "Query execution error:" << query.lastError().text();
 #endif
+        qDatabase.rollback();
         return _bResult;
     }
 
-    _bResult = true;
+    _bResult = qDatabase.commit();
     return _bResult;
 }
 
@@ -222,8 +232,8 @@ bool Driver_SQL::getBillsFromGivenDateAndGap(uint16_t _u16Year, uint8_t _u8Month
 
     memset(&_sUserBillData, 0, sizeof(_sUserBillData));
 
-    // Prepare the query to ask months
-    if(_u8Month < 4)
+    // Months paid early in the year can come from the work of the previous year
+    if(_u8Month <= MAX_BILL_TERM_MONTHS)
     {
         _qQuery.prepare(QUERY_GET_BILL_FROM_DATE_LAST_AND_GAP);
         _qQuery.bindValue(":year", _u16Year);
@@ -357,6 +367,31 @@ uint32_t Driver_SQL::getTotalCAForYear(uint16_t _u16Year)
     return _u32Result;
 }
 
+uint32_t Driver_SQL::getTotalCAForYearExceptMonth(uint16_t _u16Year, uint8_t _u8Month)
+{
+    uint32_t _u32Result = 0;
+    QSqlQuery _qQuery;
+
+    _qQuery.prepare(QUERY_TOTAL_CA_FOR_YEAR_EXCEPT_MONTH);
+    _qQuery.bindValue(":year", _u16Year);
+    _qQuery.bindValue(":month", _u8Month);
+
+    if (!_qQuery.exec())
+    {
+#ifdef QT_DEBUG
+        qDebug() << "Query execution error:" << _qQuery.lastError().text();
+#endif
+        return _u32Result;
+    }
+
+    if (_qQuery.next())
+    {
+        _u32Result = _qQuery.value(0).toUInt();
+    }
+
+    return _u32Result;
+}
+
 double Driver_SQL::getMaxTaxeRateForYear(uint16_t _u16Year)
 {
     double _dResult = 0.0;
@@ -429,6 +464,7 @@ uint32_t Driver_SQL::getTotalMonthByYearAndGap(uint16_t _u16Year)
     _qQuery.prepare(QUERY_TOTALMONTH_YEAR_GAP);
     _qQuery.bindValue(":year", _u16Year);
     _qQuery.bindValue(":previousYear", (_u16Year - 1));
+    _qQuery.bindValue(":monthsInYear", NB_MONTH_IN_YEAR);
 
     if (!_qQuery.exec())
     {
@@ -447,29 +483,30 @@ uint32_t Driver_SQL::getTotalMonthByYearAndGap(uint16_t _u16Year)
     return _u32TotalMonthSum;
 }
 
-uint32_t Driver_SQL::getTotalDaysByYearAndGap(uint16_t _u16Year)
+double Driver_SQL::getTotalDaysByYearAndGap(uint16_t _u16Year)
 {
-    uint32_t _u32TotalDaysSum = 0;
+    double _dTotalDaysSum = 0;
     QSqlQuery _qQuery;
 
     // Prepare the query to ask months
     _qQuery.prepare(QUERY_TOTALDAYS_YEAR_GAP);
     _qQuery.bindValue(":year", _u16Year);
     _qQuery.bindValue(":previousYear", (_u16Year - 1));
+    _qQuery.bindValue(":monthsInYear", NB_MONTH_IN_YEAR);
 
     if (!_qQuery.exec())
     {
 #ifdef QT_DEBUG
         qDebug() << "Query execution error:" << _qQuery.lastError().text();
 #endif
-        return _u32TotalDaysSum;
+        return _dTotalDaysSum;
     }
 
     // While there are months in this year in the database, continue
     while (_qQuery.next())
     {
-        _u32TotalDaysSum = _qQuery.value(0).toDouble();
+        _dTotalDaysSum = _qQuery.value(0).toDouble();
     }
 
-    return _u32TotalDaysSum;
+    return _dTotalDaysSum;
 }

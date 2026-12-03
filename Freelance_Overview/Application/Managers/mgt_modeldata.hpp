@@ -14,10 +14,7 @@
 #include "md_user_infos.h"
 #include "md_bill.h"
 
-/************* Defines **************/
-#define MD_MAX_ATTR_NB (MD_BILL_OFFSET + MD_OFFSET)
-#define MD_OFFSET (0x20)
-
+/************* Macros **************/
 #define SET_MD(model,index,value) Mgt_ModelData::getPtModelData(model,index)->setValue(index,value) // Mgt_ModelData::poModelData[model]->setValue(index,value)
 #define GET_MD(model,index,value) Mgt_ModelData::getPtModelData(model,index)->getValue(index,value)
 #define GET_MD_QSTRING(model,index,value) Mgt_ModelData::getPtModelData(model,index)->getQString(index,value)
