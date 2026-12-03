@@ -392,9 +392,8 @@ void Driver_Excel::setArrayQuarter(uint16_t _u16Year, uint8_t _u8MonthsNb)
     QList<sBillData> _qListData;
     QStringList _qslTitles;
     double _dData[E_ARRAY_NB] = { 0 };
-    double _dTotalData[E_ARRAY_NB] = { 0 };
-    double _dQuarterData[E_ARRAY_NB] = { 0 };
-    uint8_t _u8Quarter = 1;
+    std::array<BillingCalc::MonthCharges, NB_MONTH_IN_YEAR> _aByMonth{};
+    BillingCalc::MonthCharges _sTotal;
 
     // To not overwrite data in future moments
     u16Row = _u8MonthsNb + OFFSET_ROW_ARRAY_QUARTER;
@@ -408,51 +407,27 @@ void Driver_Excel::setArrayQuarter(uint16_t _u16Year, uint8_t _u8MonthsNb)
     for(uint8_t _u8Month = 1; _u8Month <= NB_MONTH_IN_YEAR; _u8Month++)
     {
         // Get the data for the current month
-        if(!poDriverSQL->getBillsFromGivenDateAndGap(_u16Year, _u8Month, _qListData))
+        if(poDriverSQL->getBillsFromGivenDateAndGap(_u16Year, _u8Month, _qListData))
         {
-            _qListData.clear();
-            continue;
-        }
-
-        chargesToArray(chargesOfBills(_qListData), _dData);
-
-        // Check every quarter data
-        if((_u8Quarter == 1 && _u8Month > 3) || (_u8Quarter == 2 && _u8Month > 6) || (_u8Quarter == 3 && _u8Month > 9))
-        {
-            writeInFile(TEXT_QUARTER + QString::number(_u8Quarter), _dQuarterData, EXCEL_TEXT_NORMAL);
-            memset(_dQuarterData, 0, sizeof(_dQuarterData));
-            _u8Quarter++;
-
-            // In case there is a missing quarter into the year
-            if((_u8Quarter == 2 && _u8Month > 6) || (_u8Quarter == 3 && _u8Month > 9))
-            {
-                writeInFile(TEXT_QUARTER + QString::number(_u8Quarter), _dQuarterData, EXCEL_TEXT_NORMAL);
-                _u8Quarter++;
-            }
-        }
-
-        // Set the data for next quarter and total to increment counter for multiples months
-        for(uint8_t _u8K = 0; _u8K < E_ARRAY_NB; _u8K++)
-        {
-            _dTotalData[_u8K] += _dData[_u8K];
-            _dQuarterData[_u8K] += _dData[_u8K];
+            _aByMonth[_u8Month - 1] = chargesOfBills(_qListData);
+            _sTotal += _aByMonth[_u8Month - 1];
         }
 
         // Reset values for the next occurences
         _qListData.clear();
-        memset(_dData, 0, sizeof(_dData));
     }
 
-    // Put this case, if month size is not 12
-    while(_u8Quarter <= 4)
+    // Write every quarter, then the total
+    const std::array<BillingCalc::MonthCharges, NB_QUARTERS_IN_YEAR> _aQuarters = BillingCalc::sumByQuarter(_aByMonth);
+
+    for(uint8_t _u8Quarter = 0; _u8Quarter < _aQuarters.size(); _u8Quarter++)
     {
-        writeInFile(TEXT_QUARTER + QString::number(_u8Quarter), _dQuarterData, EXCEL_TEXT_NORMAL);
-        memset(_dQuarterData, 0, sizeof(_dQuarterData));
-        _u8Quarter++;
+        chargesToArray(_aQuarters[_u8Quarter], _dData);
+        writeInFile(TEXT_QUARTER + QString::number(_u8Quarter + 1), _dData, EXCEL_TEXT_NORMAL);
     }
 
-    // Write the total and mean data at the end of the table
-    writeInFile(TEXT_TOTAL, _dTotalData, EXCEL_TEXT_BOLD);
+    chargesToArray(_sTotal, _dData);
+    writeInFile(TEXT_TOTAL, _dData, EXCEL_TEXT_BOLD);
 
     // Reset for next uses
     u16Row = 1;

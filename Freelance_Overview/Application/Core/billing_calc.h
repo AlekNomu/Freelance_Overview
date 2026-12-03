@@ -2,6 +2,7 @@
 #define BILLING_CALC_H
 
 /************ Includes ************/
+#include <array>
 #include <cstdint>
 #include <QDate>
 #include "common.h"
@@ -85,6 +86,13 @@ MonthCharges monthCharges(uint32_t _u32Revenue, double _dUrssafRate, double _dTa
  * @return Net income (€)
  */
 double netIncome(uint32_t _u32Revenue, double _dUrssafRate, double _dIncomeTaxRate, double _dCosts);
+
+/**
+ * @brief Sum the months of a year into quarters
+ * @param _aByPaymentMonth : Charges by payment month, January first
+ * @return Charges by quarter, first quarter first
+ */
+std::array<MonthCharges, NB_QUARTERS_IN_YEAR> sumByQuarter(const std::array<MonthCharges, NB_MONTH_IN_YEAR> & _aByPaymentMonth);
 
 /**
  * @brief Tell if the app must suggest enabling VAT

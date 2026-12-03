@@ -41,6 +41,18 @@ double netIncome(uint32_t _u32Revenue, double _dUrssafRate, double _dIncomeTaxRa
     return _u32Revenue - (_u32Revenue * (_dUrssafRate + _dIncomeTaxRate)) - _dCosts;
 }
 
+std::array<MonthCharges, NB_QUARTERS_IN_YEAR> sumByQuarter(const std::array<MonthCharges, NB_MONTH_IN_YEAR> & _aByPaymentMonth)
+{
+    std::array<MonthCharges, NB_QUARTERS_IN_YEAR> _aQuarters{};
+
+    for(uint8_t _u8MonthIndex = 0; _u8MonthIndex < NB_MONTH_IN_YEAR; _u8MonthIndex++)
+    {
+        _aQuarters[_u8MonthIndex / NB_MONTHS_IN_QUARTER] += _aByPaymentMonth[_u8MonthIndex];
+    }
+
+    return _aQuarters;
+}
+
 bool shouldSuggestTva(uint32_t _u32CaOtherMonthsThisYear, uint32_t _u32CaThisMonth, uint32_t _u32CaPreviousYear, bool _bTvaEnabled)
 {
     if(_bTvaEnabled)

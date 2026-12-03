@@ -21,6 +21,7 @@ add_executable(freelance_tests
     test_invoice_vat.cpp
     test_month_charges.cpp
     test_month_revenue.cpp
+    test_quarters.cpp
 )
 
 target_link_libraries(freelance_tests PRIVATE

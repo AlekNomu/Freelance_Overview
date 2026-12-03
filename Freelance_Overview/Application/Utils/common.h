@@ -7,6 +7,8 @@
 /************ Defines ************/
 #define NB_DAYS_IN_WEEK (7)
 #define NB_MONTH_IN_YEAR (12)
+#define NB_QUARTERS_IN_YEAR (4)
+#define NB_MONTHS_IN_QUARTER (NB_MONTH_IN_YEAR / NB_QUARTERS_IN_YEAR)
 #define FIRST_DAY_IN_MONTH (1)
 #define WEEK_END_DAY (6)
 #define YEAR_TO_SHOW (16)
