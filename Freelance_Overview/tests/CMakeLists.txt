@@ -16,6 +16,7 @@ include(GoogleTest)
 add_executable(freelance_tests
     main.cpp
     test_activity_validation.cpp
+    test_average.cpp
     test_bill_term.cpp
     test_billing_database.cpp
     test_invoice_vat.cpp

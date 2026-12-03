@@ -95,6 +95,14 @@ double netIncome(uint32_t _u32Revenue, double _dUrssafRate, double _dIncomeTaxRa
 std::array<MonthCharges, NB_QUARTERS_IN_YEAR> sumByQuarter(const std::array<MonthCharges, NB_MONTH_IN_YEAR> & _aByPaymentMonth);
 
 /**
+ * @brief Average per month of a yearly total
+ * @param _sTotal : Total of the year
+ * @param _u8MonthCount : Number of months paid
+ * @return Average per month, 0 when no month was paid
+ */
+MonthCharges averagePerMonth(const MonthCharges & _sTotal, uint8_t _u8MonthCount);
+
+/**
  * @brief Tell if the app must suggest enabling VAT
  * @param _u32CaOtherMonthsThisYear : Revenue already saved this year, without the month being saved (€)
  * @param _u32CaThisMonth : Revenue of the month being saved (€)

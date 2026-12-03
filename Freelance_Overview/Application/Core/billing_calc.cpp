@@ -53,6 +53,27 @@ std::array<MonthCharges, NB_QUARTERS_IN_YEAR> sumByQuarter(const std::array<Mont
     return _aQuarters;
 }
 
+MonthCharges averagePerMonth(const MonthCharges & _sTotal, uint8_t _u8MonthCount)
+{
+    MonthCharges _sMean = _sTotal;
+
+    // Nothing paid during the year (e.g. activity started in December)
+    if(_u8MonthCount == 0)
+    {
+        return MonthCharges();
+    }
+
+    _sMean.revenue /= _u8MonthCount;
+    _sMean.urssaf /= _u8MonthCount;
+    _sMean.tva /= _u8MonthCount;
+    _sMean.taxes /= _u8MonthCount;
+    _sMean.costs /= _u8MonthCount;
+    _sMean.total /= _u8MonthCount;
+    _sMean.net /= _u8MonthCount;
+
+    return _sMean;
+}
+
 bool shouldSuggestTva(uint32_t _u32CaOtherMonthsThisYear, uint32_t _u32CaThisMonth, uint32_t _u32CaPreviousYear, bool _bTvaEnabled)
 {
     if(_bTvaEnabled)

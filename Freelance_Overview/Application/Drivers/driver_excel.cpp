@@ -330,7 +330,8 @@ uint8_t Driver_Excel::setArrayYear(uint16_t _u16Year)
     QList<sBillData> _qListData;
     QStringList _qslTitles;
     double _dData[E_ARRAY_NB] = { 0 };
-    double _dTotalData[E_ARRAY_NB] = { 0 };
+    BillingCalc::MonthCharges _sMonth;
+    BillingCalc::MonthCharges _sTotal;
     uint8_t _u8MonthsNb = 0;
 
     // To not overwrite data in future moments
@@ -351,34 +352,25 @@ uint8_t Driver_Excel::setArrayYear(uint16_t _u16Year)
             continue;
         }
 
-        chargesToArray(chargesOfBills(_qListData), _dData);
-
-        // Write the data into excel
+        // Write the data of all the bills paid this month into excel
+        _sMonth = chargesOfBills(_qListData);
+        chargesToArray(_sMonth, _dData);
         writeInFile(asMonth[(_u8Month - 1)], _dData, EXCEL_TEXT_NORMAL);
 
         // Store the data for the total
-        for(uint8_t _u8I = 0; _u8I < E_ARRAY_NB; _u8I++)
-        {
-            _dTotalData[_u8I] += _dData[_u8I];
-        }
-
+        _sTotal += _sMonth;
         _u8MonthsNb++;
 
         // Reset values for the next occurences
         _qListData.clear();
-        memset(_dData, 0, sizeof(double[E_ARRAY_NB]));
     }
 
     // Write the total and mean data at the end of the table
-    writeInFile(TEXT_TOTAL, _dTotalData, EXCEL_TEXT_BOLD);
+    chargesToArray(_sTotal, _dData);
+    writeInFile(TEXT_TOTAL, _dData, EXCEL_TEXT_BOLD);
 
-    // Prepare the data to be a mean for the current year
-    for(uint8_t _u8I = 0; _u8I < E_ARRAY_NB; _u8I++)
-    {
-        _dTotalData[_u8I] /= _u8MonthsNb;
-    }
-
-    writeInFile(TEXT_MEAN, _dTotalData, EXCEL_TEXT_NORMAL);
+    chargesToArray(BillingCalc::averagePerMonth(_sTotal, _u8MonthsNb), _dData);
+    writeInFile(TEXT_MEAN, _dData, EXCEL_TEXT_NORMAL);
 
     // Reset for next uses
     u16Row = 1;
