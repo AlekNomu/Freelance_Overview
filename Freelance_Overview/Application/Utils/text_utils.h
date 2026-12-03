@@ -49,6 +49,7 @@
 #define TEXT_CONFIRM "Confirmer"
 #define TEXT_TVA "TVA"
 #define TEXT_CONFIRM_TVA "Votre C.A. est supérieur à 39.100€ en ajoutant ce mois, voulez-vous activer la gestion de la TVA ?"
+#define TEXT_MONTH_ALREADY_SAVED " existe déjà, voulez-vous le remplacer ?"
 #define TEXT_DAYS_BEFORE_OVER "Nombre de jour(s) restant(s)"
 #define TEXT_BILL_NAME "Nom de la facture"
 #define TEXT_BILL_CHOICE "Quel numéro de facture souhaitez-vous choisir ?"

@@ -95,6 +95,22 @@ void Controller_Activities::init(Ui::MainWindow * _pUI, MD_User_Infos * _poMdUse
 
 void Controller_Activities::addBilling(void)
 {
+    // The month is already saved: ask before replacing it
+    if(Driver_SQL::getBillFromGivenDate(sUserBillData.u16Year, sUserBillData.u8Month).u16Year != 0)
+    {
+        QMessageBox::StandardButton _qResult = QMessageBox::question(
+            nullptr,
+            TEXT_CONFIRM,
+            asMonth[(sUserBillData.u8Month - 1)] + " " + QString::number(sUserBillData.u16Year) + TEXT_MONTH_ALREADY_SAVED,
+            QMessageBox::Yes | QMessageBox::No
+            );
+
+        if(_qResult != QMessageBox::Yes)
+        {
+            return;
+        }
+    }
+
     updateMonthGap();
 
     if(verifyData())
@@ -363,7 +379,7 @@ void Controller_Activities::checkTVA(void)
     bool _bResult = false;
 
     // VAT thresholds: revenue of this year with this month, and revenue of last year
-    _bResult = BillingCalc::shouldSuggestTva(oDrvSQL.getTotalCAForYear(sUserBillData.u16Year),
+    _bResult = BillingCalc::shouldSuggestTva(oDrvSQL.getTotalCAForYearExceptMonth(sUserBillData.u16Year, sUserBillData.u8Month),
                                              sUserBillData.u32TotalMonth,
                                              oDrvSQL.getTotalCAForYear(sUserBillData.u16Year - 1),
                                              sUserBillData.bIsTVA);

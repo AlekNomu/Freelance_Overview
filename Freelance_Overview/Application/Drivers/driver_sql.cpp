@@ -112,6 +112,15 @@ bool Driver_SQL::addBill(sBillData _sBillData)
     bool _bResult = false;
     QSqlQuery query(qDatabase);
 
+    // A month is saved only once: saving it again replaces the previous entry
+    qDatabase.transaction();
+
+    if (!deleteBill(_sBillData.u16Year, _sBillData.u8Month))
+    {
+        qDatabase.rollback();
+        return _bResult;
+    }
+
     // Prepare the query to add a notebook
     query.prepare(QUERY_ADD_BILL);
 
@@ -137,10 +146,11 @@ bool Driver_SQL::addBill(sBillData _sBillData)
 #ifdef QT_DEBUG
         qDebug() << "Query execution error:" << query.lastError().text();
 #endif
+        qDatabase.rollback();
         return _bResult;
     }
 
-    _bResult = true;
+    _bResult = qDatabase.commit();
     return _bResult;
 }
 
@@ -352,6 +362,31 @@ uint32_t Driver_SQL::getTotalCAForYear(uint16_t _u16Year)
     while (_qQuery.next())
     {
         _u32Result = _qQuery.value(0).toInt();
+    }
+
+    return _u32Result;
+}
+
+uint32_t Driver_SQL::getTotalCAForYearExceptMonth(uint16_t _u16Year, uint8_t _u8Month)
+{
+    uint32_t _u32Result = 0;
+    QSqlQuery _qQuery;
+
+    _qQuery.prepare(QUERY_TOTAL_CA_FOR_YEAR_EXCEPT_MONTH);
+    _qQuery.bindValue(":year", _u16Year);
+    _qQuery.bindValue(":month", _u8Month);
+
+    if (!_qQuery.exec())
+    {
+#ifdef QT_DEBUG
+        qDebug() << "Query execution error:" << _qQuery.lastError().text();
+#endif
+        return _u32Result;
+    }
+
+    if (_qQuery.next())
+    {
+        _u32Result = _qQuery.value(0).toUInt();
     }
 
     return _u32Result;

@@ -74,6 +74,27 @@ TEST_F(BillingDatabase, JanuaryPaymentsIncludeDecemberWork)
     EXPECT_EQ(paidInJanuary.first().u8Month, 12);
 }
 
+// November is saved, then saved again with a correction: it replaces the first entry
+// and is counted once in the yearly revenue.
+TEST_F(BillingDatabase, SavingAMonthAgainReplacesIt)
+{
+    database->addBill(month(2026, 10, 20));
+    database->addBill(month(2026, 11, 20));
+    database->addBill(month(2026, 11, 22.5));
+
+    EXPECT_EQ(database->getTotalCAForYear(2026), 8000u + 9000u);
+    EXPECT_DOUBLE_EQ(Driver_SQL::getBillFromGivenDate(2026, 11).dWorkDays, 22.5);
+}
+
+// When November is saved again, the VAT check must only count the other months of the year.
+TEST_F(BillingDatabase, YearlyRevenueWithoutTheMonthBeingSavedAgain)
+{
+    database->addBill(month(2026, 10, 20));
+    database->addBill(month(2026, 11, 20));
+
+    EXPECT_EQ(database->getTotalCAForYearExceptMonth(2026, 11), 8000u);
+}
+
 // Half days are kept in the number of days worked in the year: 20 + 19.5 = 39.5.
 TEST_F(BillingDatabase, HalfDaysAreKeptInTheYearlyTotal)
 {

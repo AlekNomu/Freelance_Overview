@@ -33,6 +33,7 @@
 #define QUERY_DISTINCT_YEARS "SELECT DISTINCT Year FROM Billing"
 #define QUERY_DISTINCT_MONTHS_BY_YEAR "SELECT DISTINCT Month FROM Billing WHERE Year = :year"
 #define QUERY_TOTAL_CA_FOR_YEAR "SELECT SUM(TotalMonth) FROM Billing WHERE Year = :year"
+#define QUERY_TOTAL_CA_FOR_YEAR_EXCEPT_MONTH "SELECT SUM(TotalMonth) FROM Billing WHERE Year = :year AND Month != :month"
 #define QUERY_MAX_TAXE_RATE_YEAR "SELECT MAX(Taxes) FROM Billing WHERE Year = :year"
 #define QUERY_UPDATE_TAXE_RATE "UPDATE Billing SET Taxes = :taxes WHERE Year = :year AND Month = :month"
 #define QUERY_TOTALMONTH_YEAR_GAP "SELECT SUM(TotalMonth) FROM Billing WHERE (Year = :year AND (Month + MonthGap) <= 12) OR (Year = :previousYear AND (Month + MonthGap) > 12)"

@@ -88,6 +88,13 @@ public:
      */
     uint32_t getTotalCAForYear(uint16_t _u16Year);
     /**
+     * @brief Get the total CA without one month
+     * @param[in] _u16Year : Selected year
+     * @param[in] _u8Month : Month to leave out
+     * @return The total CA for the given year without this month
+     */
+    uint32_t getTotalCAForYearExceptMonth(uint16_t _u16Year, uint8_t _u8Month);
+    /**
      * @brief Get the maximum taxe rate for a given year
      * @details Static to be asked by menubar controller
      * @param[in] _u16Year : Selected year
